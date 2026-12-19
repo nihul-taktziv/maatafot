@@ -1345,16 +1345,15 @@ function monthData(ym){
   }
   return state.months[ym];
 }
-function ymShift(ym, n){ let [y, m] = ym.split("-").map(Number); m += n; while(m > 12){ m -= 12; y++; } while(m < 1){ m += 12; y--; } return y + "-" + pad(m); }
 /* Months the user did not open (no visit all month) are filled in from the plan,
    so savings, goals and loan balances keep counting. Saving in such a month = the target. */
 function fillGapMonths(){
   const cur = curYM(), keys = Object.keys(state.months).sort(), first = keys[0];
   if(!first || first >= cur) return;
   let ym = first > startYM() ? first : startYM();
-  if(monthsBetween(ym, cur) > 36) ym = ymShift(cur, -36);
+  if(monthsBetween(ym, cur) > 36) ym = shiftYM(cur, -36);
   const added = [];
-  for(; ym < cur; ym = ymShift(ym, 1)){
+  for(; ym < cur; ym = shiftYM(ym, 1)){
     if(state.months[ym]) continue;
     monthData(ym).gap = true; added.push(ym);
   }
@@ -1407,12 +1406,19 @@ function calc(ym){
   r.expensesEff = r.fixedEff + r.extraEff + variable;
   const ended = ym < curYM() || !!m.closed;
   const goal = m.saving || 0, saved = m.savedActual;
-  const hasAny = !!m.opened || !!m.gap || exps.length > 0 || ["income","fixed","extra"].some(k => m.lines[k].some(l => l.actual != null));
+  /* An ended month since the start counts even if nothing was recorded: its saving is then estimated (see below). */
+  const hasAny = !!m.opened || !!m.gap || (ended && ym >= startYM()) || exps.length > 0 || ["income","fixed","extra"].some(k => m.lines[k].some(l => l.actual != null));
   r.autoSaved = hasAny && isTracked(ym) ? Math.max(0, r.incomeEff - r.expensesEff) : null;
   /* A month from before the start, opened by hand: expenses were not recorded day by day, so count the saving target, not everything left over. */
   if(r.autoSaved != null && m.opened && ym < startYM()) r.autoSaved = Math.min(r.autoSaved, goal);
   /* A month filled in while the app was not used: spending was not recorded, so count the target, not everything left over. */
   if(r.autoSaved != null && m.gap) r.autoSaved = Math.min(r.autoSaved, goal);
+  /* Hardly any day-to-day spending was recorded (under a quarter of the variable budget): the leftover is probably
+     spending that was not written down, not saving. Count the target; the user can confirm a larger amount. */
+  r.estimated = false;
+  if(r.autoSaved != null && !m.gap && !(m.opened && ym < startYM()) && r.envPlan > 0 && variable < r.envPlan * 0.25 && r.autoSaved > goal){
+    r.autoSaved = goal; r.estimated = true;
+  }
   r.savedManual = saved != null; r.monthEnded = ended;
   r.savedActual = saved != null ? saved : (ended ? r.autoSaved : null);
   r.savingEff = saved != null ? (ended ? saved : Math.max(goal, saved)) : (ended && r.autoSaved != null ? r.autoSaved : goal);
@@ -1713,8 +1719,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 61;
+const APP_VERSION = 62;
 const WHATS_NEW = [
+  { v:62, ic:"piggy-bank", t:"חיסכון מדויק יותר", d:"בחודש שכמעט לא נרשמו בו הוצאות משתנות, החיסכון נרשם לפי היעד ולא לפי כל מה שנשאר. בתחילת החודש הבא אפשר לעדכן בלחיצה כמה העברתם בפועל." },
   { v:61, ic:"calendar-check", t:"חודשים שלא נכנסתם אליהם", d:"אם לא פתחתם את האפליקציה חודש שלם, היא משלימה אותו לפי התוכנית: תשלומים קבועים והלוואות מסומנים כחויבו, והחיסכון נרשם לפי היעד. אפשר לתקן בדף החיסכון." },
   { v:59, ic:"shield", t:"פרטיות, תנאי שימוש ונגישות", d:"בהגדרות ← מידע משפטי: מדיניות פרטיות, תנאי שימוש והצהרת נגישות. האפליקציה נוחה יותר עם מקלדת וקורא מסך, והצבעים קריאים יותר." },
   { v:58, ic:"message-circle", t:"יצירת קשר", d:"שאלה או רעיון לשיפור? הגדרות ← יצירת קשר, ומשם בלחיצה לוואטסאפ או למייל." },
@@ -3524,6 +3531,12 @@ function homeHTML(){
       <span><b>הניתוח של ${monthNameOf(prevYM)} מוכן</b>כמה נחסך, איפה חרגת, ומה כדאי לשנות.</span>
       <span class="go">לניתוח</span>
     </button>` : "";
+  const pr = pm && pm.savedActual == null && (pm.closed || prevYM < curYM()) ? calc(prevYM) : null;
+  const estNudge = (ym === curYM() && pr && pr.estimated && pmSeen) ? `
+    <button class="nudge" id="estNudge">
+      <span><b>כמה חסכתם ב${monthNameOf(prevYM)}?</b>רשמנו את היעד, ${money(pr.m.saving || 0)}, כי כמעט לא נרשמו הוצאות משתנות. העברתם סכום אחר? עדכנו כאן.</span>
+      <span class="go">לעדכון</span>
+    </button>` : "";
   const bkNudge = backupDue() ? `
     <button class="nudge nudge-brand" id="bkNudge">
       <span><b>הגיע זמן לגיבוי</b>${state.lastBackup ? `הגיבוי האחרון היה לפני ${daysSince(state.lastBackup)} ימים.` : "עוד לא נשמר גיבוי של הנתונים."}</span>
@@ -3539,6 +3552,7 @@ function homeHTML(){
     ${greetHTML()}
     ${install}
     ${nudge}
+    ${estNudge}
     ${bkNudge}
     ${preStart}
     <section class="hero2 ${avail < 0 ? "over" : ""}" aria-label="מצב החודש">
@@ -4310,7 +4324,7 @@ function openSaveSheet(ym){
     <label class="lbl" for="svNote">הערה (לא חובה)</label>
     <input class="field" id="svNote" value="${esc(m.savingNote || "")}" placeholder="למשל העברה לקרן השתלמות">
     ${ym === cur ? `<label class="switch"><span>החודש הסתיים<small class="hint" style="display:block;margin:0">מסמנים כדי לקבל תוצאה סופית מול היעד</small></span><input type="checkbox" id="svClosed" ${m.closed ? "checked" : ""}></label>` : ""}
-    ${r.m.gap ? `<div class="info">לא נכנסתם לאפליקציה בחודש הזה, ולכן החיסכון נרשם לפי היעד. אם העברתם סכום אחר, הקלידו אותו כאן.</div>` : r.leftAfterGoal > 0 ? `<div class="info">אחרי היעד וההוצאות, נשארו בחודש הזה ${money(r.leftAfterGoal)} שלא הוצאו. אם העברתם גם אותם לחיסכון, בחרו "היעד + מה שנשאר".</div>` : ""}
+    ${r.m.gap ? `<div class="info">לא נכנסתם לאפליקציה בחודש הזה, ולכן החיסכון נרשם לפי היעד. אם העברתם סכום אחר, הקלידו אותו כאן.</div>` : r.estimated ? `<div class="info">כמעט לא נרשמו הוצאות משתנות בחודש הזה, ולכן החיסכון נרשם לפי היעד. אם באמת העברתם לחיסכון גם את ${money(r.leftAfterGoal)} שנשארו, בחרו "היעד + מה שנשאר".</div>` : r.leftAfterGoal > 0 ? `<div class="info">אחרי היעד וההוצאות, נשארו בחודש הזה ${money(r.leftAfterGoal)} שלא הוצאו. אם העברתם גם אותם לחיסכון, בחרו "היעד + מה שנשאר".</div>` : ""}
     <div class="actions">
       ${m.savedActual != null ? `<button class="btn btn-ghost" id="svClear">חישוב אוטומטי</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
       <button class="btn btn-primary" id="svSave2">שמירה</button>
@@ -4640,6 +4654,7 @@ function bindApp(){
   if(seal){ const go = () => { ui.tab = "saving"; ui.year = Number(ui.month.slice(0,4)); renderApp(); }; seal.onclick = go; seal.onkeydown = e => { if(e.key === "Enter" || e.key === " ") go(); }; }
   const nd = document.getElementById("nudge"); if(nd) nd.onclick = () => openSummary(shiftYM(curYM(), -1));
   const os = document.getElementById("openSummary"); if(os) os.onclick = () => openSummary(ui.month);
+  const esn = document.getElementById("estNudge"); if(esn) esn.onclick = () => openSaveSheet(shiftYM(curYM(), -1));
   const bkn = document.getElementById("bkNudge"); if(bkn) bkn.onclick = doBackup;
   const gb = document.getElementById("goBudget"); if(gb) gb.onclick = () => { ui.tab = "budget"; renderApp(); };
   app.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { state.theme = b.dataset.themeSet; save(); renderApp(); });
