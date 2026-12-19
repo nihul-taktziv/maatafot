@@ -1939,7 +1939,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 73;
+const APP_VERSION = 74;
 const WHATS_NEW = [
   { v:71, ic:"piggy-bank", t:"קופות חיסכון ודף חיסכון אחד", d:"חודשי ומטרות התאחדו לדף אחד: חיסכון. חדש: קופות לשימוש, כמו בגדים או תחזוקת רכב. לכל קופה הפקדה חודשית ויעד. היא אדומה עד שמגיעים ליעד וירוקה כשאפשר להשתמש בכסף. ההפקדה נספרת כחיסכון ולא כהוצאה, וקנייה מהקופה נרשמת בכפתור + ויורדת מהקופה. אפשר גם להפוך קטגוריה קיימת לקופה, בעריכת הקטגוריה." },
   { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר: מה שלא הוצאתם עד סוף החודש נספר כחיסכון, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
@@ -2895,6 +2895,18 @@ function fundDep(f, ym){ if(ym < f.startYM) return 0; const t = fundTrack(f, ym)
 function fundBal(f, ym){ ym = ym || curYM(); if(ym < f.startYM) return f.initial || 0; const t = fundTrack(f, ym)[ym]; return t ? t.bal : (f.initial || 0); }
 function kupotDep(ym){ return Math.round(funds().reduce((a, f) => a + fundDep(f, ym), 0) * 100) / 100; }
 function fundsBalance(){ return funds().reduce((a, f) => a + fundBal(f), 0); }
+/* The month the pot reaches its target at the regular deposit (null if it never does). */
+function fundEta(f){
+  if(!(f.target > 0)) return null;
+  const cur = curYM(), from = f.startYM > cur ? f.startYM : cur, t = fundTrack(f, shiftYM(from, 120));
+  for(let k = from, i = 0; i <= 120; k = shiftYM(k, 1), i++) if(t[k] && t[k].bal >= f.target - 0.005) return k;
+  return null;
+}
+/* Pots in date order, nearest first: the month a pot starts, or for a pot that already started, the month it reaches its target. */
+function fundsSorted(){
+  const cur = curYM(), key = f => f.startYM > cur ? f.startYM : fundReady(f) ? cur : (fundEta(f) || "9999-99");
+  return funds().slice().sort((a,b) => key(a).localeCompare(key(b)) || (a.target - fundBal(a)) - (b.target - fundBal(b)));
+}
 function fundReady(f){ return f.target > 0 && fundBal(f) >= f.target - 0.005; }
 function debtBalance(d, upto){
   if(d.type === "overdraft"){
@@ -3493,11 +3505,12 @@ function goalsHTML(bare){
 /* ---------- saving pots: list, view, use, edit ---------- */
 function isoShort(d){ return Number(d.slice(8, 10)) + "." + Number(d.slice(5, 7)); }
 function fundsSectionHTML(){
-  const fs = funds(), cur = curYM();
+  const fs = fundsSorted(), cur = curYM();
   const row = f => {
     const bal = fundBal(f), dep = fundDep(f, cur), ready = fundReady(f), skip = !!(f.dep && f.dep[cur] === 0);
     const st = f.target > 0 ? (ready ? `<span class="st-ok">הגעתם ליעד · אפשר להשתמש</span>` : `<span class="st-no">עוד ${money(Math.round((f.target - bal) * 100) / 100)} ליעד</span>`) : "";
-    const depTxt = ready && !dep ? "" : skip ? "לא מפקידים החודש" : cur < f.startYM ? `מתחילה ב${ymLabel(f.startYM)}` : dep > 0 ? `${money(dep)} ב${monthNameOf(cur)}` : (f.monthly || 0) > 0 ? `ההפקדה הבאה ב${monthNameOf(shiftYM(cur, 1))}` : "";
+    const eta = !ready && cur >= f.startYM ? fundEta(f) : null;
+    const depTxt = ready && !dep ? "" : skip ? "לא מפקידים החודש" : cur < f.startYM ? `מתחילה ב${ymLabel(f.startYM)}` : eta ? `ליעד ב${ymLabel(eta)}` : dep > 0 ? `${money(dep)} ב${monthNameOf(cur)}` : (f.monthly || 0) > 0 ? `ההפקדה הבאה ב${monthNameOf(shiftYM(cur, 1))}` : "";
     return `
       <button class="crow fund${ready ? " ready" : ""}" data-fund="${f.id}">
         <span class="cico">${iconFor(f.name)}</span>
@@ -5680,7 +5693,7 @@ function openSheet(expId, presetCat){
     </div>
     ${!exp && funds().length ? `<span class="lbl" id="fundLbl">או מקופת חיסכון</span>
     <div class="chips" role="radiogroup" aria-labelledby="fundLbl">
-      ${funds().map(f => `<button type="button" class="chip fchip" role="radio" data-f="${f.id}" aria-checked="false"><span aria-hidden="true">${iconFor(f.name)}</span> ${esc(f.name)} · ${money(fundBal(f))}</button>`).join("")}
+      ${fundsSorted().map(f => `<button type="button" class="chip fchip" role="radio" data-f="${f.id}" aria-checked="false"><span aria-hidden="true">${iconFor(f.name)}</span> ${esc(f.name)} · ${money(fundBal(f))}</button>`).join("")}
     </div>
     <p class="hint" id="fundNote" hidden>הסכום יורד מהקופה, ולא נספר בהוצאות של החודש.</p>` : ""}
     <label class="lbl" for="sDate">תאריך</label>
