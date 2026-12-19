@@ -653,7 +653,10 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .fu-dot.mix{background:linear-gradient(90deg,#D2531A 50%,#7A3BE6 50%)}
 .st-no{color:var(--rose-ink);font-weight:600}
 .yr-long{margin-top:16px}
-.pot-seg{grid-template-columns:1fr 1fr;margin:16px 0 4px}
+.pot-pills{display:flex;gap:10px;margin:14px 0 12px}
+.yr + .em-card{margin-top:16px}
+.pot-pills button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;border:1.5px solid var(--seal);background:transparent;color:var(--seal);font-size:15px;font-weight:600;cursor:pointer}
+.pot-pills button[aria-pressed="true"]{background:var(--seal);color:var(--on-seal);box-shadow:0 4px 12px rgba(74,85,201,.28)}
 .fund-sum{margin:6px 2px 0}
 .fund-empty{padding:16px}.fund-empty .btn{width:100%;margin-top:8px}
 .fund-st{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;margin:0 0 10px;font-weight:600;font-size:14.5px;line-height:1.45}
@@ -5206,7 +5209,8 @@ function savingHTML(merged){
   const GP = goalProgress();
   const yearAlloc = yms.reduce((a, ym) => a + (GP.alloc[ym] || []).reduce((b,x) => b + x.amt, 0), 0);
 
-  const html = `
+  const html = `${merged ? `
+    <div class="pot-pills" role="group" aria-label="סוג החיסכון">${[["funds","קופות","piggy-bank"],["long","כרית ביטחון","life-buoy"]].map(([k,l,ic]) => `<button type="button" data-pt="${k}" aria-pressed="${(ui.potTab === "long" ? "long" : "funds") === k}">${svgIcon(ic, 18)}<span>${l}</span></button>`).join("")}</div>` : ""}
     <section class="yr" aria-label="סיכום שנתי">
       ${merged ? (() => { const ft = fundsBalance(), lt = before + allSaved, kn = kupotDep(cur); return `
       <div class="yr-label">סך הכול בחיסכון${qh("yrsave", true)}</div>
@@ -5214,7 +5218,6 @@ function savingHTML(merged){
       <div class="yr-of">בקופות ${money(Math.round(ft))} · לטווח ארוך ${money(Math.round(lt))}</div>
       <div class="yr-of">בכל חודש: ${money(kn)} לקופות, ${money(goalFor(cur))} לטווח ארוך</div>
     </section>
-    <div class="seg pot-seg" role="tablist" aria-label="סוג החיסכון">${[["funds","קופות"],["long","כרית ביטחון"]].map(([k,l]) => `<button role="tab" data-pt="${k}" aria-selected="${(ui.potTab === "long" ? "long" : "funds") === k}">${l}</button>`).join("")}</div>
     ${ui.potTab === "long" ? goalsHTML(true) : fundsSectionHTML() + "<!--POTCUT-->"}
     <section class="yr yr-long" aria-label="חיסכון לטווח ארוך לפי חודש">
       <div class="yr-label">חיסכון לטווח ארוך ב-${y}</div>
