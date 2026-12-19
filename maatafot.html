@@ -653,6 +653,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .fu-dot.mix{background:linear-gradient(90deg,#D2531A 50%,#7A3BE6 50%)}
 .st-no{color:var(--rose-ink);font-weight:600}
 .yr-long{margin-top:16px}
+.pot-seg{grid-template-columns:1fr 1fr;margin:16px 0 4px}
 .fund-sum{margin:6px 2px 0}
 .fund-empty{padding:16px}.fund-empty .btn{width:100%;margin-top:8px}
 .fund-st{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;margin:0 0 10px;font-weight:600;font-size:14.5px;line-height:1.45}
@@ -1931,7 +1932,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 71;
+const APP_VERSION = 72;
 const WHATS_NEW = [
   { v:71, ic:"piggy-bank", t:"קופות חיסכון ודף חיסכון אחד", d:"חודשי ומטרות התאחדו לדף אחד: חיסכון. חדש: קופות לשימוש, כמו בגדים או תחזוקת רכב. לכל קופה הפקדה חודשית ויעד. היא אדומה עד שמגיעים ליעד וירוקה כשאפשר להשתמש בכסף. ההפקדה נספרת כחיסכון ולא כהוצאה, וקנייה מהקופה נרשמת בכפתור + ויורדת מהקופה. אפשר גם להפוך קטגוריה קיימת לקופה, בעריכת הקטגוריה." },
   { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר: מה שלא הוצאתם עד סוף החודש נספר כחיסכון, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
@@ -5205,7 +5206,7 @@ function savingHTML(merged){
   const GP = goalProgress();
   const yearAlloc = yms.reduce((a, ym) => a + (GP.alloc[ym] || []).reduce((b,x) => b + x.amt, 0), 0);
 
-  return `
+  const html = `
     <section class="yr" aria-label="סיכום שנתי">
       ${merged ? (() => { const ft = fundsBalance(), lt = before + allSaved, kn = kupotDep(cur); return `
       <div class="yr-label">סך הכול בחיסכון${qh("yrsave", true)}</div>
@@ -5213,7 +5214,8 @@ function savingHTML(merged){
       <div class="yr-of">בקופות ${money(Math.round(ft))} · לטווח ארוך ${money(Math.round(lt))}</div>
       <div class="yr-of">בכל חודש: ${money(kn)} לקופות, ${money(goalFor(cur))} לטווח ארוך</div>
     </section>
-    ${fundsSectionHTML() + goalsHTML(true)}
+    <div class="seg pot-seg" role="tablist" aria-label="סוג החיסכון">${[["funds","קופות"],["long","כרית ביטחון"]].map(([k,l]) => `<button role="tab" data-pt="${k}" aria-selected="${(ui.potTab === "long" ? "long" : "funds") === k}">${l}</button>`).join("")}</div>
+    ${ui.potTab === "long" ? goalsHTML(true) : fundsSectionHTML() + "<!--POTCUT-->"}
     <section class="yr yr-long" aria-label="חיסכון לטווח ארוך לפי חודש">
       <div class="yr-label">חיסכון לטווח ארוך ב-${y}</div>
       <div class="yr-of">${annual > 0 ? `נחסכו ${money(savedTotal)} מתוך יעד שנתי של ${money(annual)}` : "אין יעד שנתי"}</div>`; })() : yearAlloc > 0 ? `
@@ -5260,6 +5262,7 @@ function savingHTML(merged){
         </button>`).join("")}
     </div>
     ${first > y + "-01" ? `<p class="sec-sub" style="margin-top:10px">חודשים לפני ${ymLabel(first)} לא נכללים ביעד השנתי. הקישו על חודש למעלה כדי להוסיף אותו.</p>` : ""}`;
+  return merged && ui.potTab !== "long" ? html.split("<!--POTCUT-->")[0] : html;
 }
 function openSaveSheet(ym){
   const m = monthData(ym), cur = curYM(), r = calc(ym);
@@ -5590,6 +5593,7 @@ function bindApp(){
     save(); renderApp(); toast("התכנון הועתק");
   };
   app.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { ui.saveTab = b.dataset.st; renderApp(); });
+  app.querySelectorAll("[data-pt]").forEach(b => b.onclick = () => { ui.potTab = b.dataset.pt; renderApp(); });
   app.querySelectorAll("[data-plev]").forEach(b => b.onclick = () => { const e = (state.events || []).find(x => x.id === b.dataset.plev); if(e && e.prepayOf) openPrepaySheet(e.id); else openEventSheet(b.dataset.plev); });
   const ppo = document.getElementById("ppOpen"); if(ppo) ppo.onclick = () => openPrepaySheet();
   const cks = document.getElementById("ckSet"); if(cks) cks.onclick = openCheckingSheet;
