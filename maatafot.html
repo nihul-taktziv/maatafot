@@ -592,6 +592,24 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .sp-legend .sp-none{color:var(--ink-2);font-size:13.5px}
 .sp-dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 .sp-fixed{margin-top:14px;border-top:1px solid var(--line)}
+.sp-fixed + .sp-fixed{margin-top:0}
+.grp-h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;color:var(--ink-2);margin:0;padding:14px 18px 8px;background:var(--paper-2, transparent);border-top:1px solid var(--line)}
+.grp-h:first-child{border-top:0;padding-top:12px}
+.grp-h span{font-weight:600}
+.ts-groups{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--ink-2)}
+.ts-groups span{display:inline-flex;align-items:center;gap:6px}
+.fu-dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block;background:var(--seal)}
+.fu-dot.inst{background:#D2531A}.fu-dot.loan{background:#7A3BE6}.fu-dot.fixed{background:#2F4FD0}
+.fu{margin-top:16px}
+.fu-list{list-style:none;margin:6px 0 0;padding:0}
+.fu-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.fu-list li:first-child{border-top:0}
+.fu-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.fu-main b{font-size:15px;font-weight:600}
+.fu-main small,.fu-amt small{font-size:13px;color:var(--ink-2)}
+.fu-amt{text-align:left;display:flex;flex-direction:column;align-items:flex-end}
+.fu-amt b{color:var(--ok);font-weight:700}
+.fu-total{margin:10px 0 0;padding:12px;border-radius:14px;background:var(--ok-soft);color:var(--ink);font-size:14.5px;line-height:1.55}
 .sp-fixed summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 0 6px;cursor:pointer;font-size:15px}
 .sp-fixed summary::-webkit-details-marker{display:none}
 .sp-fixed summary span{flex:1}
@@ -1719,8 +1737,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 62;
+const APP_VERSION = 63;
 const WHATS_NEW = [
+  { v:63, ic:"calendar-check", t:"קבועות, תשלומים והלוואות בנפרד", d:"בדף הבית ובלשונית הקבועות ההוצאות מחולקות לקבועות, עסקאות בתשלומים והלוואות. ובלשונית הקבועות: מתי כל תשלום והלוואה נגמרים, וכמה כסף יתפנה בכל חודש." },
   { v:62, ic:"piggy-bank", t:"חיסכון מדויק יותר", d:"בחודש שכמעט לא נרשמו בו הוצאות משתנות, החיסכון נרשם לפי היעד ולא לפי כל מה שנשאר. בתחילת החודש הבא אפשר לעדכן בלחיצה כמה העברתם בפועל." },
   { v:61, ic:"calendar-check", t:"חודשים שלא נכנסתם אליהם", d:"אם לא פתחתם את האפליקציה חודש שלם, היא משלימה אותו לפי התוכנית: תשלומים קבועים והלוואות מסומנים כחויבו, והחיסכון נרשם לפי היעד. אפשר לתקן בדף החיסכון." },
   { v:59, ic:"shield", t:"פרטיות, תנאי שימוש ונגישות", d:"בהגדרות ← מידע משפטי: מדיניות פרטיות, תנאי שימוש והצהרת נגישות. האפליקציה נוחה יותר עם מקלדת וקורא מסך, והצבעים קריאים יותר." },
@@ -1860,6 +1879,7 @@ const HELP = {
   spend:  ["לאן הלך הכסף", "כל ההוצאות של החודש, מהגדולה לקטנה. סכום באפור עוד לא שולם, ונספר לפי התכנון."],
   wf:     ["סיכום החודש", "תכנון מול בפועל: הכנסות, פחות חיסכון, פחות הוצאות, שווה מה שנשאר. המספר הגדול זהה לזה שבראש הדף."],
   tsvar:  ["הוצאות משתנות", "כמה הוצאתם החודש בכל הקטגוריות, מתוך מה שתכננתם. לחיצה על קטגוריה מראה את ההוצאות שלה."],
+  freeup: ["מתי יתפנה כסף", "לכל עסקה בתשלומים ולכל הלוואה: מתי התשלום האחרון, וכמה כסף מתפנה בכל חודש אחרי זה. בהלוואה בריבית משתנה המועד הוא הערכה."],
   tsfix:  ["הוצאות קבועות", "כמה מהתשלומים הקבועים כבר ירדו מהחשבון. תשלום עם יום חיוב מסומן \"שולם\" לבד ביום הזה. תשלום בלי יום חיוב מסמנים בעיגול. לחיצה על שורה פותחת עריכה, כולל יום החיוב."],
   yrsave: ["קופת החיסכון", "מה שנחסך השנה, פחות מה שעבר למטרות. החיסכון מחושב לבד בסוף כל חודש: ההכנסה פחות כל ההוצאות. העברתם בפועל סכום אחר? מעדכנים בלחיצה על החודש."],
   yrgoal: ["נצבר למטרות", "כמה כסף כבר מיועד למטרות. בסוף כל חודש, ההפרשה של כל מטרה נכנסת לבד מהחיסכון של החודש. ההפרשות נכנסות מהחודש שבו נוספה המטרה, והמטרה הראשונה ברשימה מתמלאת קודם."],
@@ -2692,6 +2712,37 @@ function addDebtLine(d, day){
 /* Loan payments are marked "paid" automatically once their charge day arrives
    (or at the start of the month when no day is set), so the balance goes down by itself. */
 function debtAutoOn(d){ return d && d.type !== "overdraft" && d.autoPay !== false; }
+/* The four expense groups: fixed, variable, installments and loans. A fixed line linked to a debt belongs to its debt's group. */
+const LINE_GROUPS = [["fixed","הוצאות קבועות"],["inst","עסקאות בתשלומים"],["loan","הלוואות"]];
+function lineGroup(l){
+  if(!l.debtId) return "fixed";
+  const d = debts().find(x => x.id === l.debtId);
+  return d && d.type === "installments" ? "inst" : "loan";
+}
+/* When each installment deal or loan ends, and how much it frees up each month. */
+function freeUpList(){
+  return debts().filter(d => !d.done && d.type !== "overdraft" && (d.payment || 0) > 0).map(d => {
+    const e = debtEta(d); if(!e || e.done || e.never) return null;
+    return { d, ym:e.ym, after:shiftYM(e.ym, 1), amt:d.payment, inst:d.type === "installments", est:d.type === "loan" && (d.rate || 0) > 0 && d.track && d.track !== "ריבית קבועה" };
+  }).filter(Boolean).sort((a,b) => a.ym.localeCompare(b.ym) || b.amt - a.amt);
+}
+function freeUpHTML(){
+  const xs = freeUpList(); if(!xs.length) return "";
+  let acc = 0;
+  const rows = xs.map(x => { acc += x.amt; return `
+      <li><span class="fu-dot ${x.inst ? "inst" : "loan"}"></span>
+        <span class="fu-main"><b>${esc(x.d.name)}</b><small>${x.inst ? "תשלום אחרון" : "החזר אחרון"} ב${ymLabel(x.ym)}${x.est ? ", בערך" : ""}</small></span>
+        <span class="fu-amt"><b>+${money(x.amt)}</b><small>מ${monthNameOf(x.after)}</small></span></li>`; }).join("");
+  const last = xs[xs.length - 1], yr = curYM().slice(0, 4);
+  const inYear = xs.filter(x => x.ym.slice(0, 4) === yr), yearSum = inYear.reduce((a,x) => a + x.amt, 0);
+  const yearPart = inYear.length && inYear.length < xs.length ? `עד סוף ${yr} יתפנו <b>${money(yearSum)}</b> בחודש. ` : "";
+  return `
+    <section class="card fu" aria-labelledby="fuT">
+      <div class="card-head"><h2 id="fuT">מתי יתפנה כסף${qh("freeup")}</h2></div>
+      <ul class="fu-list">${rows}</ul>
+      <p class="fu-total">${yearPart}בסך הכול יתפנו <b>${money(acc)}</b> בחודש, החל מ${ymLabel(last.after)}. כדאי להחליט מראש לאן הכסף הזה ילך, למשל לחיסכון.</p>
+    </section>`;
+}
 /* ---------- loan / installments form (onboarding + "new debt" sheet) ----------
    The person enters what is on the loan papers; the monthly payment, what was already paid and what is left are worked out. */
 const LOAN_TRACKS = ["פריים","ריבית קבועה","ריבית משתנה","צמודה למדד"];
@@ -3425,7 +3476,7 @@ function spendBarsHTML(r){
   ["fixed","extra"].forEach(k => m.lines[k].forEach(l => {
     const v = l.actual == null ? (l.plan || 0) : l.actual;
     if(l.actual == null && (l.plan || 0) > 0) byPlan = true;
-    if(v > 0) fixedItems.push({ name:l.name, amount:v, est:l.actual == null });
+    if(v > 0) fixedItems.push({ name:l.name, amount:v, est:l.actual == null, g:lineGroup(l) });
   }));
   Object.keys(r.byCat).forEach(id => { if(r.byCat[id] > 0){ const c = catById(id); varItems.push({ name:c.name, amount:r.byCat[id], color:c.color }); } });
   fixedItems.sort((a,b) => b.amount - a.amount);
@@ -3453,7 +3504,7 @@ function spendBarsHTML(r){
     <section class="card spend" aria-label="לאן הלך הכסף">
       <div class="card-head"><h2>לאן הלך הכסף${qh("spend")}</h2><span>סך הכול ${money(total)}</span></div>
       <div class="sp-row">
-        <svg class="sp-donut" viewBox="0 0 120 120" role="img" aria-label="הוצאות משתנות ${pct(varTotal)}%, הוצאות קבועות ${pct(fixedTotal)}%">
+        <svg class="sp-donut" viewBox="0 0 120 120" role="img" aria-label="הוצאות משתנות ${pct(varTotal)}%${LINE_GROUPS.map(([g, label]) => { const v = sum(fixedItems.filter(x => x.g === g)); return v > 0 ? `, ${label} ${pct(v)}%` : ""; }).join("")}">
           <circle r="${R}" cx="60" cy="60" fill="none" stroke-width="15" style="stroke:var(--track)"/>
           ${arcs}
           <text x="60" y="58" text-anchor="middle" direction="ltr" class="sp-num">${fmt(total)} ₪</text>
@@ -3464,11 +3515,12 @@ function spendBarsHTML(r){
           <ul class="sp-legend">${legend}</ul>
         </div>
       </div>
-      ${fixedItems.length ? `
-      <details class="sp-fixed" open>
-        <summary><span>הוצאות קבועות</span><b class="${byPlan ? "est" : ""}">${money(fixedTotal)}</b>${ICONS.next}</summary>
-        <ul>${fixedItems.map(x => `<li><i class="sp-dot" style="background:${x.color}"></i><span>${esc(x.name)}</span><b class="${x.est ? "est" : ""}">${money(x.amount)}</b></li>`).join("")}</ul>
-      </details>` : ""}
+      ${LINE_GROUPS.map(([g, label]) => { const xs = fixedItems.filter(x => x.g === g); if(!xs.length) return "";
+        return `
+      <details class="sp-fixed" ${g === "fixed" ? "open" : ""}>
+        <summary><span>${label}</span><b class="${xs.some(x => x.est) ? "est" : ""}">${money(sum(xs))}</b>${ICONS.next}</summary>
+        <ul>${xs.map(x => `<li><i class="sp-dot" style="background:${x.color}"></i><span>${esc(x.name)}</span><b class="${x.est ? "est" : ""}">${money(x.amount)}</b></li>`).join("")}</ul>
+      </details>`; }).join("")}
     </section>`;
 }
 function summaryCardHTML(r, ym){
@@ -3654,12 +3706,16 @@ function budgetHTML(){
         <div class="ts-num">${money(paidSum)}<small>שולמו מתוך ${money(planSum)}</small></div>
         <div class="ts-bar"><i style="width:${ratio*100}%"></i></div>
         <div class="ts-foot">${pending.length ? `<span class="st-none">${pending.length === 1 ? "תשלום אחד ממתין" : pending.length + " תשלומים ממתינים"}, ${money(pendSum)}</span>` : `<span class="st-ok">כל התשלומים סומנו</span>`}</div>
+        ${(() => { const parts = LINE_GROUPS.map(([g, label]) => { const v = allLines.filter(l => lineGroup(l) === g).reduce((a,l) => a + (l.actual == null ? (l.plan || 0) : l.actual), 0); return v > 0 ? `<span><i class="fu-dot ${g}"></i>${label} ${money(v)}</span>` : ""; }).filter(Boolean); return parts.length > 1 ? `<div class="ts-groups">${parts.join("")}</div>` : ""; })()}
       </section>
       <div class="list">
-        ${lines.map(l => lineRowHTML(t, l, "שולם")).join("") || `<div class="empty">אין שורות עם סכום בחודש הזה.</div>`}
+        ${(() => { const gs = LINE_GROUPS.map(([g, label]) => [g, label, lines.filter(l => lineGroup(l) === g)]).filter(x => x[2].length);
+          if(gs.length <= 1) return lines.map(l => lineRowHTML(t, l, "שולם")).join("");
+          return gs.map(([g, label, ls]) => `<h3 class="grp-h">${label}<span>${money(ls.reduce((a,l) => a + (l.actual == null ? (l.plan || 0) : l.actual), 0))}</span></h3>${ls.map(l => lineRowHTML(t, l, "שולם")).join("")}`).join(""); })() || `<div class="empty">אין שורות עם סכום בחודש הזה.</div>`}
         ${hiddenN ? `<button class="more" id="toggleEmpty">${ui.showEmpty ? "הסתרת שורות ריקות" : `הצגת עוד ${hiddenN === 1 ? "שורה ריקה אחת" : hiddenN + " שורות ריקות"}`}</button>` : ""}
         <button class="addline" data-addline="${t}">${PLUS_SM}${S.add}</button>
-      </div>`;
+      </div>
+      ${ym >= curYM() ? freeUpHTML() : ""}`;
   }
   return `
     ${seg}
