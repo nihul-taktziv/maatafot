@@ -33,7 +33,7 @@
   --kraft:#E9DBBF; --kraft-ink:#7A6440;
   --seal:#2F7D62; --seal-soft:#DCEBE3; --on-seal:#FFFFFF;
   --amber:#A8721A; --amber-soft:#F5EAD3;
-  --rose:#B4465A; --rose-soft:#F6E2E5;
+  --rose:#B4465A; --rose-soft:#F6E2E5; --rose-ink:#9B2335;
   --spent:#46635E; --track:#EBEFEC;
   --shadow:0 1px 2px rgba(30,42,40,.06), 0 8px 24px rgba(30,42,40,.06);
   --font:"Rubik", -apple-system, "SF Hebrew", "Arial Hebrew", Arial, sans-serif;
@@ -47,7 +47,7 @@
     --kraft:#3F3626; --kraft-ink:#E3CFA6;
     --seal:#5FB592; --seal-soft:#1F3A30; --on-seal:#0E1A15;
     --amber:#E0A84A; --amber-soft:#3A2E17;
-    --rose:#E07A8C; --rose-soft:#3B2026;
+    --rose:#E07A8C; --rose-soft:#3B2026; --rose-ink:#F2A3B0;
     --spent:#8FB0A9; --track:#24302D;
     --shadow:none;
     color-scheme:dark;
@@ -58,7 +58,7 @@
   --kraft:#3F3626; --kraft-ink:#E3CFA6;
   --seal:#5FB592; --seal-soft:#1F3A30; --on-seal:#0E1A15;
   --amber:#E0A84A; --amber-soft:#3A2E17;
-  --rose:#E07A8C; --rose-soft:#3B2026;
+  --rose:#E07A8C; --rose-soft:#3B2026; --rose-ink:#F2A3B0;
   --spent:#8FB0A9; --track:#24302D;
   --shadow:none;
   color-scheme:dark;
@@ -444,7 +444,7 @@ select.field{appearance:none;-webkit-appearance:none}
   --kraft:#ECEEFC; --kraft-ink:#4A55C9;
   --ok:#187A50; --ok-soft:#E4F4EC;
   --amber:#946010; --amber-soft:#FBF0DD;
-  --rose:#C83E50; --rose-soft:#FCE8EB;
+  --rose:#C83E50; --rose-soft:#FCE8EB; --rose-ink:#9B2335;
   --spent:#A9B0F0; --track:#EDEEF4; --fixed-bar:#9AA1C9;
   --hero-a:#4450C2; --hero-b:#6F79E2;
   --shadow:0 1px 2px rgba(20,22,43,.04), 0 6px 20px rgba(20,22,43,.05);
@@ -457,7 +457,7 @@ select.field{appearance:none;-webkit-appearance:none}
     --kraft:#23285A; --kraft-ink:#8B94F4;
     --ok:#4CC38A; --ok-soft:#133326;
     --amber:#E8B054; --amber-soft:#3A2C12;
-    --rose:#F07A8A; --rose-soft:#3D1A21;
+    --rose:#F07A8A; --rose-soft:#3D1A21; --rose-ink:#F5A3AE;
     --spent:#5A63B8; --track:#22253A; --fixed-bar:#59608F;
     --hero-a:#3A44A8; --hero-b:#5560C9;
     --shadow:none;
@@ -469,7 +469,7 @@ select.field{appearance:none;-webkit-appearance:none}
   --kraft:#23285A; --kraft-ink:#8B94F4;
   --ok:#4CC38A; --ok-soft:#133326;
   --amber:#E8B054; --amber-soft:#3A2C12;
-  --rose:#F07A8A; --rose-soft:#3D1A21;
+  --rose:#F07A8A; --rose-soft:#3D1A21; --rose-ink:#F5A3AE;
   --spent:#5A63B8; --track:#22253A; --fixed-bar:#59608F;
   --hero-a:#3A44A8; --hero-b:#5560C9;
   --shadow:none;
@@ -603,6 +603,42 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .fu-dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block;background:var(--seal)}
 .fu-dot.inst{background:#D2531A}.fu-dot.loan{background:#7A3BE6}.fu-dot.fixed{background:#2F4FD0}
 .fu{margin-top:16px}
+.fu-dot.var{background:#008C7A}
+.fc-sub{margin-top:6px;font-size:14px;opacity:.9}
+.fc-chart{width:100%;height:auto;display:block;margin-top:6px}
+.fc-chart .fc-line{fill:none;stroke:var(--ok);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.fc-chart .fc-goal{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:4 4}
+.fc-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-top:6px}
+.fc-legend span{display:inline-flex;align-items:center;gap:7px}
+.fc-legend i{display:inline-block;width:20px;height:0;border-top:3px solid var(--ok);border-radius:2px}
+.fc-legend i.l-goal{border-top:2px dashed var(--ink-2)}
+.fc-chart .fc-zero{stroke:var(--line);stroke-width:1}
+.fc-chart .fc-now{stroke:var(--seal);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+.fc-axis{display:flex;justify-content:space-between;flex-direction:row-reverse;font-size:12px;color:var(--ink-2);margin:2px 2px 6px}
+.fc-list{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.fc-head,.fc-row summary,.fc-off{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;align-items:center;gap:6px;padding:11px 16px}
+.fc-head{font-size:12.5px;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.fc-head span:not(:first-child),.fc-v{text-align:left}
+.fc-row{border-top:1px solid var(--line)}
+.fc-row:first-of-type{border-top:0}
+.fc-row summary{list-style:none;cursor:pointer}
+.fc-row summary::-webkit-details-marker{display:none}
+.fc-row.now{background:var(--seal-soft)}
+.fc-m{font-weight:600;font-size:15px;display:flex;flex-direction:column}
+.fc-m small{font-weight:400;font-size:12px;color:var(--ink-2)}
+.fc-v{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fc-v.pos{color:var(--ok);font-weight:600}.fc-v.neg{color:var(--rose);font-weight:600}
+.fc-acc{font-weight:700}
+.fc-off{color:var(--ink-2);font-size:14px;border-top:1px solid var(--line)}
+.fc-na{grid-column:2 / 5;text-align:left;font-size:13px}
+.fc-det{margin:0;padding:2px 16px 12px}
+.fc-det div{display:flex;justify-content:space-between;padding:5px 0;font-size:14px}
+.fc-det dt{color:var(--ink-2);display:flex;align-items:center;gap:7px}
+.fc-det dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.fc-year{padding:0}
+.fc-year .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:9px}
+.fc-year .tot dt,.fc-year .tot dd{color:var(--ink);font-weight:800}
+.fc-hint{margin:10px 6px 0}
 .fu-list{list-style:none;margin:6px 0 0;padding:0}
 .fu-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .fu-list li:first-child{border-top:0}
@@ -657,7 +693,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .wf-total .wf-val b.neg{color:var(--rose)}
 .wf-note{margin:12px 0 0;font-size:14px;padding:10px 12px;border-radius:12px}
 .wf-note.ok{background:var(--ok-soft);color:var(--ok)}
-.wf-note.over{background:var(--rose-soft);color:var(--rose)}
+.wf-note.over{background:var(--rose-soft);color:var(--rose-ink, var(--rose))}
 
 .rows{margin-top:14px}
 .row-link{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:14px 16px;text-align:right;border-bottom:1px solid var(--line)}
@@ -1698,6 +1734,10 @@ const COACH = {
     { sel:".flow", t:"מאיפה הגיע הכסף?", what:"איך החיסכון של החודש האחרון התחלק בין המטרות.", why:"שקיפות מלאה: כל שקל במקום.", act:"מתעדכן לבד." },
     { sel:"#addGoal", t:"הוספת מטרה", what:"רכב, חופשה, דירה, לימודים.", why:"אפשר כמה מטרות במקביל.", act:"שם, סכום יעד והפרשה חודשית." }
   ],
+  saving_plan: [
+    { sel:".fc-hero", t:"תחזית לשנה", what:"כמה צפוי להצטבר עד סוף השנה, לפי התכנון שלכם.", why:"רואים מראש אם תגיעו ליעד, ואיפה צפוי חוסר.", act:"כשמשנים תכנון, התחזית מתעדכנת לבד." },
+    { sel:".fc-list", t:"חודש אחר חודש", what:"הוצאות, עודף וחיסכון מצטבר בכל חודש.", why:"רואים איך תשלומים והלוואות שנגמרים משפרים את החודשים הבאים.", act:"לחיצה על חודש מציגה פירוט לפי קבוצות." }
+  ],
   saving_debts: [
     { sel:".empty-month", t:"מעקב חובות", what:"הלוואות, עסקאות בתשלומים ומינוס בבנק.", why:"רואים כל חוב יורד, ומתי הוא ייגמר.", act:"מוסיפים כל חוב פעם אחת." },
     { sel:".db-hero", t:"סך החובות", what:"כמה אתם חייבים בסך הכול, וכמה ההחזרים בחודש.", why:"רואים כמה ירד מאז שהתחלתם.", act:"מתעדכן לבד מכל סימון \"שולם\"." },
@@ -1739,8 +1779,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 63;
+const APP_VERSION = 64;
 const WHATS_NEW = [
+  { v:64, ic:"chart-column", t:"תחזית שנתית", d:"בחיסכון ← תחזית: כמה צפוי להצטבר עד סוף השנה, איפה צפוי חוסר, וטבלה של כל חודש עם הוצאות, עודף וחיסכון מצטבר. תשלומים והלוואות נספרים רק עד שהם נגמרים." },
   { v:63, ic:"calendar-check", t:"קבועות, תשלומים והלוואות בנפרד", d:"בדף הבית ובלשונית הקבועות ההוצאות מחולקות לקבועות, עסקאות בתשלומים והלוואות. ובלשונית הקבועות: מתי כל תשלום והלוואה נגמרים, וכמה כסף יתפנה בכל חודש." },
   { v:62, ic:"piggy-bank", t:"חיסכון מדויק יותר", d:"בחודש שכמעט לא נרשמו בו הוצאות משתנות, החיסכון נרשם לפי היעד ולא לפי כל מה שנשאר. בתחילת החודש הבא אפשר לעדכן בלחיצה כמה העברתם בפועל." },
   { v:61, ic:"calendar-check", t:"חודשים שלא נכנסתם אליהם", d:"אם לא פתחתם את האפליקציה חודש שלם, היא משלימה אותו לפי התוכנית: תשלומים קבועים והלוואות מסומנים כחויבו, והחיסכון נרשם לפי היעד. אפשר לתקן בדף החיסכון." },
@@ -1881,6 +1922,7 @@ const HELP = {
   spend:  ["לאן הלך הכסף", "כל ההוצאות של החודש, מהגדולה לקטנה. סכום באפור עוד לא שולם, ונספר לפי התכנון."],
   wf:     ["סיכום החודש", "תכנון מול בפועל: הכנסות, פחות חיסכון, פחות הוצאות, שווה מה שנשאר. המספר הגדול זהה לזה שבראש הדף."],
   tsvar:  ["הוצאות משתנות", "כמה הוצאתם החודש בכל הקטגוריות, מתוך מה שתכננתם. לחיצה על קטגוריה מראה את ההוצאות שלה."],
+  fcast:  ["תחזית שנתית", "כמה צפוי להישאר בכל חודש: ההכנסות פחות כל ההוצאות. בחודשים שעברו רואים מה קרה בפועל, ובחודשים הבאים את התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד שהן נגמרות. הקו המקווקו הוא יעד החיסכון החודשי, מצטבר."],
   freeup: ["מתי יתפנה כסף", "לכל עסקה בתשלומים ולכל הלוואה: מתי התשלום האחרון, וכמה כסף מתפנה בכל חודש אחרי זה. בהלוואה בריבית משתנה המועד הוא הערכה."],
   tsfix:  ["הוצאות קבועות", "כמה מהתשלומים הקבועים כבר ירדו מהחשבון. תשלום עם יום חיוב מסומן \"שולם\" לבד ביום הזה. תשלום בלי יום חיוב מסמנים בעיגול. לחיצה על שורה פותחת עריכה, כולל יום החיוב."],
   yrsave: ["קופת החיסכון", "מה שנחסך השנה, פחות מה שעבר למטרות. החיסכון מחושב לבד בסוף כל חודש: ההכנסה פחות כל ההוצאות. העברתם בפועל סכום אחר? מעדכנים בלחיצה על החודש."],
@@ -3191,11 +3233,120 @@ function openGoalSheet(id, preset){
 }
 function renumberGoals(){ goals().slice().sort((a,b) => a.order - b.order).forEach((x, i) => x.order = i); }
 
+/* ---------- yearly forecast ----------
+   Past months: what happened. The current month: the plan, or what was spent if it is more.
+   Future months: the latest month's plan, with installment deals and loans only until they end. */
+function forecastMonth(ym){
+  const cur = curYM(), o = { ym, fixed:0, inst:0, loan:0, variable:0, income:0, kind: ym < cur ? "past" : ym === cur ? "now" : "future" };
+  if(ym <= cur){
+    if(!state.months[ym] || !isTracked(ym)){ o.kind = "none"; return o; }
+    const r = calc(ym), m = r.m;
+    ["fixed","extra"].forEach(k => m.lines[k].forEach(l => { o[lineGroup(l)] += l.actual == null ? (l.plan || 0) : l.actual; }));
+    o.variable = ym < cur || m.closed ? r.variable : Math.max(r.envPlan, r.variable);
+    o.income = r.incomeEff;
+    if(ym < cur){ const v = savedValue(ym); o.saved = v; }
+  } else {
+    const src = state.months[ym] || state.months[sourceKeyFor(ym)] || state.template;
+    ["fixed","extra"].forEach(k => (src.lines[k] || []).forEach(l => { if(!l.debtId) o.fixed += l.plan || 0; }));
+    o.variable = Object.keys(src.env || {}).reduce((a, id) => { const c = state.cats.find(x => x.id === id); return a + (c && !c.archived ? (src.env[id] || 0) : 0); }, 0);
+    o.income = (src.lines.income || []).reduce((a, l) => a + (l.plan || 0), 0);
+    debts().forEach(d => {
+      if(d.done || d.type === "overdraft" || !((d.payment || 0) > 0) || (d.startYM && ym < d.startYM)) return;
+      const e = debtEta(d); if(e && (e.done || (e.ym && ym > e.ym))) return;
+      o[d.type === "installments" ? "inst" : "loan"] += d.payment;
+    });
+  }
+  o.total = o.fixed + o.inst + o.loan + o.variable;
+  o.surplus = o.income - o.total;
+  return o;
+}
+function forecastHTML(){
+  const y = ui.year, cur = curYM();
+  let acc = 0, goalAcc = 0;
+  const rows = MONTHS.map((_, i) => {
+    const ym = y + "-" + pad(i + 1), f = forecastMonth(ym);
+    if(f.kind !== "none"){ acc += f.kind === "past" && f.saved != null ? f.saved : f.surplus; goalAcc += goalFor(ym); }
+    f.acc = acc; f.goalAcc = goalAcc; f.i = i; return f;
+  });
+  const live = rows.filter(f => f.kind !== "none");
+  if(!live.length) return `<section class="card empty-month"><div class="em-ill">${ill("month")}</div><h2>אין תחזית ל-${y}</h2><p>התחזית מתחילה מהחודש שבו התחלתם להשתמש באפליקציה.</p></section>`;
+  const R = n => money(Math.round(n));
+  const sum = k => live.reduce((a, f) => a + f[k], 0);
+  const end = live[live.length - 1].acc, goalYear = goalAcc;
+  const neg = live.filter(f => f.kind !== "past" && f.surplus < 0);
+  const verdict = goalYear > 0
+    ? (end >= goalYear ? `<p class="wf-note ok">לפי התחזית תעמדו ביעד החיסכון השנתי של ${R(goalYear)}, ואף יותר.</p>` : `<p class="wf-note over">לפי התחזית יחסרו ${R(goalYear - end)} כדי להגיע ליעד החיסכון השנתי של ${R(goalYear)}.</p>`)
+    : "";
+  /* chart: cumulative forecast against the cumulative saving target */
+  const W = 300, H = 120, P = 6, vals = rows.map(f => f.acc).concat(rows.map(f => f.goalAcc), [0]);
+  const mx = Math.max(...vals), mn = Math.min(...vals), span = (mx - mn) || 1;
+  const X = i => P + i * (W - 2 * P) / 11, Yv = v => H - P - (v - mn) / span * (H - 2 * P);
+  const pts = rows.filter(f => f.kind !== "none").map(f => `${X(f.i).toFixed(1)},${Yv(f.acc).toFixed(1)}`).join(" ");
+  const gpts = rows.filter(f => f.kind !== "none").map(f => `${X(f.i).toFixed(1)},${Yv(f.goalAcc).toFixed(1)}`).join(" ");
+  const nowI = cur.slice(0, 4) === String(y) ? Number(cur.slice(5)) - 1 : -1;
+  const chart = `
+    <svg class="fc-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="חיסכון מצטבר צפוי: ${R(end)} בסוף ${y}${goalYear > 0 ? `, מול יעד של ${R(goalYear)}` : ""}">
+      <line x1="${P}" x2="${W - P}" y1="${Yv(0).toFixed(1)}" y2="${Yv(0).toFixed(1)}" class="fc-zero"/>
+      ${nowI >= 0 ? `<line x1="${X(nowI).toFixed(1)}" x2="${X(nowI).toFixed(1)}" y1="${P}" y2="${H - P}" class="fc-now"/>` : ""}
+      ${goalYear > 0 ? `<polyline points="${gpts}" class="fc-goal"/>` : ""}
+      <polyline points="${pts}" class="fc-line"/>
+    </svg>
+    <div class="fc-axis"><span>ינו׳</span><span>יוני</span><span>דצמ׳</span></div>
+    <div class="fc-legend"><span><i class="l-line"></i>חיסכון מצטבר צפוי</span>${goalYear > 0 ? `<span><i class="l-goal"></i>יעד מצטבר</span>` : ""}</div>`;
+  const tag = f => f.kind === "past" ? "בפועל" : f.kind === "now" ? "החודש" : "צפי";
+  const list = rows.map(f => f.kind === "none" ? `
+      <div class="fc-row fc-off"><span class="fc-m">${MONTHS[f.i]}</span><span class="fc-na">לפני שהתחלתם</span></div>` : `
+      <details class="fc-row${f.kind === "now" ? " now" : ""}">
+        <summary>
+          <span class="fc-m">${MONTHS[f.i]}<small>${tag(f)}</small></span>
+          <span class="fc-v">${R(f.total)}</span>
+          <span class="fc-v ${f.surplus < 0 ? "neg" : "pos"}">${f.surplus < 0 ? "−" : ""}${R(Math.abs(f.surplus))}</span>
+          <span class="fc-v fc-acc ${f.acc < 0 ? "neg" : ""}">${f.acc < 0 ? "−" : ""}${R(Math.abs(f.acc))}</span>
+        </summary>
+        <dl class="fc-det">
+          <div><dt>הכנסות</dt><dd>${R(f.income)}</dd></div>
+          <div><dt><i class="fu-dot fixed"></i>קבועות</dt><dd>${R(f.fixed)}</dd></div>
+          <div><dt><i class="fu-dot var"></i>משתנות</dt><dd>${R(f.variable)}</dd></div>
+          ${f.inst ? `<div><dt><i class="fu-dot inst"></i>תשלומים</dt><dd>${R(f.inst)}</dd></div>` : ""}
+          ${f.loan ? `<div><dt><i class="fu-dot loan"></i>הלוואות</dt><dd>${R(f.loan)}</dd></div>` : ""}
+          ${f.kind === "past" && f.saved != null ? `<div><dt>נחסך בפועל</dt><dd>${R(f.saved)}</dd></div>` : ""}
+        </dl>
+      </details>`).join("");
+  return `
+    <section class="yr fc-hero" aria-label="תחזית שנתית">
+      <div class="yr-label">חיסכון צפוי עד סוף ${y}${qh("fcast", true)}</div>
+      <div class="yr-num">${end < 0 ? "−" : ""}${R(Math.abs(end))}</div>
+      <div class="fc-sub">הכנסות ${R(sum("income"))} · הוצאות ${R(sum("total"))}</div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>החיסכון לאורך השנה</h2></div>
+      ${chart}
+      ${verdict}
+      ${neg.length ? `<p class="wf-note over">צפוי חוסר ב${neg.map(f => MONTHS[f.i]).join(", ")}, ${R(-neg.reduce((a, f) => a + f.surplus, 0))} בסך הכול. כדאי להיערך מראש, למשל לא להתחייב לחיסכון בחודשים האלה.</p>` : ""}
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>ההוצאות של ${y}</h2></div>
+      <dl class="fc-det fc-year">
+        <div><dt><i class="fu-dot fixed"></i>הוצאות קבועות</dt><dd>${R(sum("fixed"))}</dd></div>
+        <div><dt><i class="fu-dot var"></i>הוצאות משתנות</dt><dd>${R(sum("variable"))}</dd></div>
+        <div><dt><i class="fu-dot inst"></i>עסקאות בתשלומים</dt><dd>${R(sum("inst"))}</dd></div>
+        <div><dt><i class="fu-dot loan"></i>החזרי הלוואות</dt><dd>${R(sum("loan"))}</dd></div>
+        <div class="tot"><dt>סה״כ הוצאות</dt><dd>${R(sum("total"))}</dd></div>
+      </dl>
+    </section>
+    <div class="sec-head"><h2>חודש אחר חודש</h2></div>
+    <div class="fc-list">
+      <div class="fc-head" aria-hidden="true"><span>חודש</span><span>הוצאות</span><span>עודף</span><span>מצטבר</span></div>
+      ${list}
+    </div>
+    <p class="hint fc-hint">חודשים עתידיים מחושבים לפי התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד החודש שבו הן נגמרות. לחיצה על חודש מציגה פירוט.</p>`;
+}
+
 /* ---------- savings tab wrapper ---------- */
 function savingTabHTML(){
   const t = ui.saveTab || "monthly";
-  const seg = `<div class="seg seg-top" role="tablist" aria-label="חיסכון">${[["monthly","חודשי"],["goals","מטרות"],["debts","חובות"]].map(([k,l]) => `<button role="tab" data-st="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>`;
-  return seg + (t === "goals" ? goalsHTML() : t === "debts" ? debtsHTML() : savingHTML());
+  const seg = `<div class="seg seg-top" role="tablist" aria-label="חיסכון">${[["monthly","חודשי"],["goals","מטרות"],["debts","חובות"],["plan","תחזית"]].map(([k,l]) => `<button role="tab" data-st="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>`;
+  return seg + (t === "goals" ? goalsHTML() : t === "debts" ? debtsHTML() : t === "plan" ? forecastHTML() : savingHTML());
 }
 function overdraftSummaryHTML(ym){
   const ods = debts().filter(d => d.type === "overdraft" && !d.done);
@@ -3356,7 +3507,7 @@ function renderApp(){
         <button id="mPrev" aria-label="החודש הקודם">${ICONS.prev}</button>
         <span>${ymLabel(ui.month)}</span>
         <button id="mNext" aria-label="החודש הבא">${ICONS.next}</button>
-      </div>` : tab === "saving" && (ui.saveTab || "monthly") === "monthly" ? `
+      </div>` : tab === "saving" && ["monthly","plan"].includes(ui.saveTab || "monthly") ? `
       <div class="month" role="group" aria-label="בחירת שנה">
         <button id="yPrev" aria-label="השנה הקודמת">${ICONS.prev}</button>
         <span>${ui.year}</span>
