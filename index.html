@@ -1444,6 +1444,8 @@ function migrate(){
     mergeExtra(m.lines);
   });
   mergeExtra(state.template.lines);
+  /* v75: future months that were opened before a deal ended no longer carry its payment */
+  Object.keys(state.months).forEach(k => { if(!state.months[k].closed) pruneEndedDebtLines(state.months[k], k); });
   save();
 }
 function sourceKeyFor(ym){
@@ -1467,12 +1469,30 @@ function openMonth(ym, empty){
   save();
 }
 /* A new month copies the plan of the nearest month, then gets the planned changes and one-time expenses that fall in it. */
+/* A future month should not carry the payment of an installment deal or loan that ends before it.
+   Only unpaid lines in months after the current one are removed; a paid line stays as it was. */
+function pruneEndedDebtLines(m, ym){
+  if(!m || !m.lines || ym <= curYM()) return false;
+  let hit = false;
+  ["fixed","extra"].forEach(k => {
+    const L = m.lines[k] || [];
+    const keep = L.filter(l => {
+      if(!l.debtId || l.actual != null) return true;
+      const d = (state.debts || []).find(x => x.id === l.debtId); if(!d || d.type === "overdraft") return true;
+      const e = debtEta(d);
+      return !(e && (e.done || (e.ym && ym > e.ym)));
+    });
+    if(keep.length !== L.length){ m.lines[k] = keep; hit = true; }
+  });
+  return hit;
+}
 function buildMonth(ym){
   const srcKey = sourceKeyFor(ym);
   const src = srcKey ? state.months[srcKey] : state.template;
   const m = { saving: src.saving, env: Object.assign({}, src.env), lines: cloneLines(src.lines) };
   (state.changes || []).forEach(c => applyChange(m, ym, c, srcKey));
   syncEventLines(m, ym);
+  pruneEndedDebtLines(m, ym);
   return m;
 }
 function monthData(ym){
@@ -1941,7 +1961,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 74;
+const APP_VERSION = 75;
 const WHATS_NEW = [
   { v:71, ic:"piggy-bank", t:"קופות חיסכון ודף חיסכון אחד", d:"חודשי ומטרות התאחדו לדף אחד: חיסכון. חדש: קופות לשימוש, כמו בגדים או תחזוקת רכב. לכל קופה הפקדה חודשית ויעד. היא אדומה עד שמגיעים ליעד וירוקה כשאפשר להשתמש בכסף. ההפקדה נספרת כחיסכון ולא כהוצאה, וקנייה מהקופה נרשמת בכפתור + ויורדת מהקופה. אפשר גם להפוך קטגוריה קיימת לקופה, בעריכת הקטגוריה." },
   { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר: מה שלא הוצאתם עד סוף החודש נספר כחיסכון, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
