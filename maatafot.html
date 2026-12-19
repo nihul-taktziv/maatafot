@@ -653,6 +653,10 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .fu-dot.mix{background:linear-gradient(90deg,#D2531A 50%,#7A3BE6 50%)}
 .st-no{color:var(--rose-ink);font-weight:600}
 .yr-long{margin-top:16px}
+.db-group{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 4px 8px}
+.db-group h3{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px}
+.db-group>span{font-size:13.5px;color:var(--ink-2)}
+.db-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--seal-soft);color:var(--ink);font-size:12.5px;font-weight:600}
 .pot-pills{display:flex;gap:10px;margin:14px 0 12px}
 .yr + .em-card{margin-top:16px}
 .pot-pills button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;border:1.5px solid var(--seal);background:transparent;color:var(--seal);font-size:15px;font-weight:600;cursor:pointer}
@@ -1935,7 +1939,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 72;
+const APP_VERSION = 73;
 const WHATS_NEW = [
   { v:71, ic:"piggy-bank", t:"קופות חיסכון ודף חיסכון אחד", d:"חודשי ומטרות התאחדו לדף אחד: חיסכון. חדש: קופות לשימוש, כמו בגדים או תחזוקת רכב. לכל קופה הפקדה חודשית ויעד. היא אדומה עד שמגיעים ליעד וירוקה כשאפשר להשתמש בכסף. ההפקדה נספרת כחיסכון ולא כהוצאה, וקנייה מהקופה נרשמת בכפתור + ויורדת מהקופה. אפשר גם להפוך קטגוריה קיימת לקופה, בעריכת הקטגוריה." },
   { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר: מה שלא הוצאתם עד סוף החודש נספר כחיסכון, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
@@ -2929,6 +2933,18 @@ function debtSim(d, extra, skipId){
   const pre = pendingPrepays(d).filter(e => e.id !== skipId).map(e => ({ ym:e.ym, amount:e.amount, mode:e.mode })).concat(extra || []);
   return loanSim(debtBalance(d), d.rate, d.payment, debtFrom(d), base.n, pre);
 }
+/* Active debts by kind (installment deals, loans, overdraft), each kind sorted by the month it ends, nearest first. */
+function debtGroupsHTML(active, row){
+  const endKey = d => { const e = debtEta(d); return e && e.ym ? e.ym : "9999-99"; };
+  return [["installments","עסקאות בתשלומים"],["loan","הלוואות"],["overdraft","מינוס בבנק"]].map(([t, title]) => {
+    const xs = active.filter(d => d.type === t).sort((a,b) => t === "overdraft" ? debtBalance(b) - debtBalance(a) : endKey(a).localeCompare(endKey(b)) || debtBalance(a) - debtBalance(b));
+    if(!xs.length) return "";
+    const bal = xs.reduce((a, d) => a + debtBalance(d), 0), pay = t === "overdraft" ? 0 : xs.reduce((a, d) => a + (d.payment || 0), 0);
+    return `
+    <div class="db-group"><h3>${title} <span class="db-n">${xs.length}</span></h3><span>${money(Math.round(bal * 100) / 100)}${pay ? ` · ${money(Math.round(pay * 100) / 100)} בחודש` : ""}</span></div>
+    <div class="list">${xs.map(row).join("")}</div>`;
+  }).join("");
+}
 function debtEta(d){
   if(d.type !== "overdraft" && pendingPrepays(d).length){
     const sim = debtSim(d); if(!sim) return debtEtaBase(d);
@@ -3227,7 +3243,7 @@ function debtsHTML(){
     </section>
     ${series.length >= 2 ? `<section class="card" style="margin-top:14px"><div class="card-head"><h2>החובות לאורך זמן${qh("debtch")}</h2></div>${lineChartSVG(series)}</section>` : ""}
     <div class="sec-head"><h2>החובות שלי${qh("debts")}</h2><button class="link-btn" id="addDebt">${PLUS_SM}חוב</button></div>
-    <div class="list">${active.map(row).join("") || `<div class="empty">אין חובות פעילים. כל הכבוד!</div>`}</div>
+    ${active.length ? debtGroupsHTML(active, row) : `<div class="list"><div class="empty">אין חובות פעילים. כל הכבוד!</div></div>`}
     ${prepayLoans().length ? `<button class="go-list pp-go" id="ppOpen"><span><b>${svgIcon("calculator", 18)}מחשבון פירעון מוקדם</b><small>כמה תחסכו אם תפרעו חלק מהלוואה</small></span>${ICONS.next}</button>` : ""}
     ${doneDs.length ? `<div class="sec-head"><h2>שולמו</h2></div><div class="list">${doneDs.map(row).join("")}</div>` : ""}
     <p class="sec-sub" style="margin-top:12px">את יתרת המינוס בבנק מעדכנים פעם בחודש, בלחיצה עליו או בניתוח החודש.</p>`;
