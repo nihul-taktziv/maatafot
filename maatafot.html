@@ -651,6 +651,20 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .fu-later{margin-top:18px}.fu-later h3{font-size:15px;color:var(--ink-2)}
 .fu-what{font-size:14px;color:var(--ink)}.fu-what small{display:block;font-size:13px;color:var(--ink-2)}
 .fu-dot.mix{background:linear-gradient(90deg,#D2531A 50%,#7A3BE6 50%)}
+.st-no{color:var(--rose-ink);font-weight:600}
+.yr-long{margin-top:16px}
+.fund-sum{margin:6px 2px 0}
+.fund-empty{padding:16px}.fund-empty .btn{width:100%;margin-top:8px}
+.fund-st{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;margin:0 0 10px;font-weight:600;font-size:14.5px;line-height:1.45}
+.fund-st svg{flex:none}.fund-st.ok{background:var(--ok-soft);color:var(--ink)}.fund-st.ok svg{color:var(--ok)}
+.fund-st.no{background:color-mix(in srgb,var(--rose-ink) 14%,transparent);color:var(--ink)}.fund-st.no svg{color:var(--rose-ink)}
+.fund-dep{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.fund-dep .btn{font-size:14px;padding:10px 6px}
+.fund-uses{display:flex;flex-direction:column}
+.fu-use{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fu-use:first-child{border-top:0}
+.fu-use span{flex:1;min-width:0;display:flex;flex-direction:column}.fu-use small{color:var(--ink-2);font-size:13px}
+.fu-x{border:0;background:none;color:var(--ink-2);font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
+.fu-x[data-armed]{color:var(--rose-ink);font-size:14px;font-weight:700}
+.e-fund{display:inline-flex;align-items:center;gap:6px;margin:4px 0 0}
 .fu-total{margin:10px 0 0;padding:12px;border-radius:14px;background:var(--ok-soft);color:var(--ink);font-size:14.5px;line-height:1.55}
 .sp-fixed summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 0 6px;cursor:pointer;font-size:15px}
 .sp-fixed summary::-webkit-details-marker{display:none}
@@ -1598,7 +1612,9 @@ function calc(ym){
   const goal = m.saving || 0, saved = m.savedActual;
   /* An ended month since the start counts even if nothing was recorded: its saving is then estimated (see below). */
   const hasAny = !!m.opened || !!m.gap || (ended && ym >= startYM()) || exps.length > 0 || ["income","fixed","extra"].some(k => m.lines[k].some(l => l.actual != null));
-  r.autoSaved = hasAny && isTracked(ym) ? Math.max(0, r.incomeEff - r.bizHold - r.expensesEff - r.fundDelta) : null;
+  /* deposits into saving pots: saving set aside at the start of the month, not an expense */
+  r.kupot = kupotDep(ym);
+  r.autoSaved = hasAny && isTracked(ym) ? Math.max(0, r.incomeEff - r.bizHold - r.expensesEff - r.fundDelta - r.kupot) : null;
   /* A month from before the start, opened by hand: expenses were not recorded day by day, so count the saving target, not everything left over. */
   if(r.autoSaved != null && m.opened && ym < startYM()) r.autoSaved = Math.min(r.autoSaved, goal);
   /* A month filled in while the app was not used: spending was not recorded, so count the target, not everything left over. */
@@ -1612,7 +1628,8 @@ function calc(ym){
   r.savedManual = saved != null; r.monthEnded = ended;
   r.savedActual = saved != null ? saved : (ended ? r.autoSaved : null);
   r.savingEff = saved != null ? (ended ? saved : Math.max(goal, saved)) : (ended && r.autoSaved != null ? r.autoSaved : goal);
-  r.leftAfterGoal = r.incomeEff - r.bizHold - goal - r.expensesEff - r.fundDelta;
+  r.savingLong = r.savingEff; r.savingEff += r.kupot; r.saving = goal + r.kupot;
+  r.leftAfterGoal = r.incomeEff - r.bizHold - goal - r.kupot - r.expensesEff - r.fundDelta;
   r.avail = r.incomeEff - r.bizHold - r.savingEff - r.expensesEff - r.fundDelta;
   r.planLeft = r.incomePlan - r.bizHoldPlan - r.fixedPlan - r.extraPlan - r.envPlan;
   r.actLeft = r.incomeAct - r.fixedAct - r.extraAct - variable;
@@ -1849,11 +1866,12 @@ const COACH = {
     { sel:"#sSave", t:"4. שמירה", what:"שומרים, והכול מתעדכן.", why:"טעיתם? כפתור \"ביטול\" מופיע לכמה שניות.", act:"לוחצים, וזהו." }
   ],
   saving_monthly: [
-    { sel:".seg-top", t:"שלוש לשוניות", what:"חודשי (כמה נחסך), מטרות (בשביל מה), וחובות (הלוואות ומינוס).", why:"כל מה שמתקדם לאורך זמן נמצא כאן.", act:"עוברים בין הלשוניות בלחיצה." },
-    { sel:".yr", t:"קופת החיסכון", what:"כמה נחסך השנה, וכמה מזה עבר למטרות.", why:"רואים את הכסף שנשאר אצלכם, חודש אחרי חודש.", act:"לא צריך להזין: מחושב לבד בסוף כל חודש." },
+    { sel:".seg-top", t:"שלוש לשוניות", what:"חיסכון (קופות ומטרות), חובות (הלוואות ומינוס), ותחזית לשנה.", why:"כל מה שמתקדם לאורך זמן נמצא כאן.", act:"עוברים בין הלשוניות בלחיצה." },
+    { sel:".yr", t:"סך הכול בחיסכון", what:"כמה יש בקופות ובחיסכון לטווח ארוך, וכמה נכנס בכל חודש.", why:"כל החיסכון במקום אחד.", act:"מחושב לבד." },
+    { sel:"#addFund, #addFund2", t:"קופות לשימוש", what:"כסף בצד להוצאה שלא מגיעה כל חודש, כמו בגדים או תחזוקת רכב.", why:"כשמגיעים ליעד הקופה ירוקה, ואפשר לקנות בלי לפגוע בתקציב.", act:"שם, יעד והפקדה בחודש." },
     { sel:".seals", t:"חותמות החודשים", what:"עיגול לכל חודש: וי = עמדתם ביעד, ! = לא.", why:"רצף של וי מראה הרגל טוב.", act:"לחיצה על חודש פותחת את הפרטים שלו." },
     { sel:".list .env", t:"שורת חודש", what:"יעד, כמה נחסך, ולאן הלך.", why:"רואים בדיוק מה קרה בכל חודש.", act:"העברתם לחיסכון סכום אחר? לוחצים ומעדכנים." },
-    { sel:"#saveTarget", t:"שינוי יעד החיסכון", what:"כמה לחסוך בכל חודש, מהחודש הזה והלאה.", why:"כשהמטרות משתנות, גם היעד צריך להשתנות.", act:"יש שם כפתור \"לפי המטרות\", ותיקון של מה שהיה בחיסכון לפני." }
+    { sel:"#saveTarget", t:"חיסכון לטווח ארוך", what:"כמה לחסוך בכל חודש לכרית הביטחון ולמטרות הגדולות, מהחודש הזה והלאה.", why:"ממנו מתמלאות המטרות לפי סדר העדיפות.", act:"לחיצה, סכום ושמירה." },
   ],
   sheet_savetarget: [
     { sel:"#stAmt", t:"יעד חודשי", what:"הסכום שנשמר בצד בכל חודש, לפני ההוצאות.", why:"ממנו מתמלאות המטרות, ומה שנשאר הוא חיסכון חופשי.", act:"מתחת רואים כמה הולך למטרות וכמה נשאר חופשי." },
@@ -1906,15 +1924,16 @@ function coachKey(){
   if(ui.summary) return "summary";
   if(ui.tab === "home") return state.months[ui.month] || ui.month === curYM() ? "home" : null;
   if(ui.tab === "budget") return state.months[ui.month] || ui.month === curYM() ? "budget_" + (ui.expTab || "var") : null;
-  if(ui.tab === "saving") return "saving_" + (ui.saveTab || "monthly");
+  if(ui.tab === "saving") return "saving_" + (["debts","plan"].includes(ui.saveTab) ? ui.saveTab : "monthly");
   if(ui.tab === "settings") return "settings";
   return null;
 }
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 70;
+const APP_VERSION = 71;
 const WHATS_NEW = [
+  { v:71, ic:"piggy-bank", t:"קופות חיסכון ודף חיסכון אחד", d:"חודשי ומטרות התאחדו לדף אחד: חיסכון. חדש: קופות לשימוש, כמו בגדים או תחזוקת רכב. לכל קופה הפקדה חודשית ויעד. היא אדומה עד שמגיעים ליעד וירוקה כשאפשר להשתמש בכסף. ההפקדה נספרת כחיסכון ולא כהוצאה, וקנייה מהקופה נרשמת בכפתור + ויורדת מהקופה. אפשר גם להפוך קטגוריה קיימת לקופה, בעריכת הקטגוריה." },
   { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר: מה שלא הוצאתם עד סוף החודש נספר כחיסכון, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
   { v:69, ic:"calendar-days", t:"מתי יתפנה כסף, לפי שנים", d:"בהוצאות ← קבועות, הכרטיס \"מתי יתפנה כסף\" מסודר עכשיו לפי שנים: לכל שנה כמה כסף יתפנה בה, תשלומים שנגמרים באותו חודש מופיעים יחד, ו״סה״כ״ מראה כמה מתפנה בחודש עד אז. שנים רחוקות מופיעות למטה, ב״בהמשך״." },
   { v:68, ic:"shield-check", t:"קרן חירום ויתרה בעו״ש", d:"במטרות רואים לכמה חודשי מחיה מספיקה קרן החירום, ואפשר לקבוע את היעד בחודשים. ובחיסכון ← תחזית מזינים את היתרה בעו״ש ומינימום, והאפליקציה מתריעה מראש על חודש שבו היתרה צפויה לרדת מתחתיו." },
@@ -2051,7 +2070,7 @@ const HELP = {
   list:   ["כל ההוצאות", "כל ההוצאות של החודש, משתנות וקבועות. אפשר לחפש לפי שם, לסנן לפי קטגוריה ולמיין לפי תאריך או סכום. לחיצה על הוצאה: עריכה או מחיקה."],
   sc:     ["חיסכון לפי חודש", "עמודה לכל חודש: ירוק חודש שעמד ביעד, כחול חודש שנחסך בו פחות, ומקווקו החיסכון הצפוי בחודש הנוכחי. הקו הכתום הוא היעד החודשי."],
   months: ["חודש אחר חודש", "היעד והחיסכון של כל חודש, ומה נצבר עד אליו. לחיצה על חודש: עדכון כמה הועבר בפועל, או סימון שהחודש הסתיים."],
-  goals:  ["המטרות שלי", "לכל מטרה: סכום יעד, הפרשה חודשית, וצפי מתי מגיעים. הפס מראה כמה כבר נצבר. לחיצה על מטרה: עריכה, שינוי סדר או מחיקה."],
+  goals:  ["חיסכון לטווח ארוך", "כרית ביטחון ומטרות גדולות, כמו רכב או דירה. הכסף מגיע מהחיסכון החודשי לטווח ארוך, לפי סדר העדיפות. לכל מטרה: סכום יעד, הפרשה חודשית, וצפי מתי מגיעים. הפס מראה כמה כבר נצבר. לחיצה על מטרה: עריכה, שינוי סדר או מחיקה."],
   debts:  ["החובות שלי", "כל הלוואה, עסקה בתשלומים ומינוס, עם היתרה ומתי צפוי לסיים. ההחזר החודשי נכנס לבד להוצאות הקבועות ומסומן \"שולם\" ביום החיוב."],
   debtch: ["החובות לאורך זמן", "סך כל החובות בסוף כל חודש. קו שיורד אומר שהחובות קטנים."],
   smhero: ["השורה התחתונה", "האם החודש עמדתם בתקציב: כמה יצא בפועל, כמה תוכנן, ומה נשאר. בחודש שעוד לא נגמר זה ניתוח ביניים."],
@@ -2068,6 +2087,7 @@ const HELP = {
   fcast:  ["תחזית שנתית", "כמה צפוי להישאר בכל חודש: ההכנסות פחות כל ההוצאות. בחודשים שעברו רואים מה קרה בפועל, ובחודשים הבאים את התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד שהן נגמרות. הקו המקווקו הוא יעד החיסכון החודשי, מצטבר."],
   freeup: ["מתי יתפנה כסף", "מסודר לפי שנים: באיזה חודש נגמרת כל עסקה בתשלומים וכל הלוואה, כמה כסף מתפנה מאותו חודש, ו״סה״כ״ הוא כמה מתפנה בחודש עד אז, לעומת היום. שנים רחוקות יותר מופיעות למטה, ב״בהמשך״. בהלוואה בריבית משתנה המועד הוא הערכה."],
   tsfix:  ["הוצאות קבועות", "כמה מהתשלומים הקבועים כבר ירדו מהחשבון. תשלום עם יום חיוב מסומן \"שולם\" לבד ביום הזה. תשלום בלי יום חיוב מסמנים בעיגול. לחיצה על שורה פותחת עריכה, כולל יום החיוב."],
+  funds: ["קופות לשימוש", "קופה היא כסף שנשמר בצד כל חודש להוצאה שלא מגיעה כל חודש, כמו בגדים, תחזוקת רכב או מוצרים לדירה. ההפקדה נספרת כחיסכון ולא כהוצאה. כל עוד לא הגעתם ליעד הקופה אדומה, וכשמגיעים אליו היא ירוקה ואפשר להשתמש בכסף. קנייה מהקופה נרשמת בכפתור + (או בלחיצה על הקופה), יורדת מהקופה ולא נספרת בהוצאות של החודש. אין כסף החודש? לוחצים על הקופה ובוחרים \"לא מפקיד החודש\"."],
   yrsave: ["קופת החיסכון", "מה שנחסך השנה, פחות מה שעבר למטרות. החיסכון מחושב לבד בסוף כל חודש: ההכנסה פחות כל ההוצאות. העברתם בפועל סכום אחר? מעדכנים בלחיצה על החודש."],
   yrgoal: ["נצבר למטרות", "כמה כסף כבר מיועד למטרות. בסוף כל חודש, ההפרשה של כל מטרה נכנסת לבד מהחיסכון של החודש. ההפרשות נכנסות מהחודש שבו נוספה המטרה, והמטרה הראשונה ברשימה מתמלאת קודם."],
   yrdebt: ["סך החובות", "כל ההלוואות, התשלומים והמינוס יחד. כל סימון \"שולם\" בהוצאות הקבועות מוריד את היתרה."],
@@ -2846,6 +2866,28 @@ function isStandalone(){ return window.navigator.standalone === true || (window.
 const DEBT_TYPES = { loan:{ t:"הלוואה", ic:svgIcon("landmark") }, overdraft:{ t:"מינוס בבנק", ic:svgIcon("trending-down") }, installments:{ t:"עסקה בתשלומים", ic:svgIcon("receipt") } };
 function debts(){ return state.debts || (state.debts = []); }
 function goals(){ return state.goals || (state.goals = []); }
+/* ---------- saving pots (קופות) ----------
+   A pot is money put aside each month for a known kind of spending, like clothes or car maintenance.
+   The deposit is saving, not an expense. It is the monthly amount, or this month's own amount (0 = skip),
+   and stops once the pot reaches its target. Spending from the pot comes out of the pot, not out of the month. */
+function funds(){ return state.funds || (state.funds = []); }
+function fundTrack(f, toYM){
+  const out = {}, usesBy = {}; let bal = f.initial || 0;
+  (f.uses || []).forEach(u => usesBy[u.ym] = (usesBy[u.ym] || 0) + u.amount);
+  for(let k = f.startYM, i = 0; k <= toYM && i < 600; k = shiftYM(k, 1), i++){
+    const want = f.dep && f.dep[k] != null ? f.dep[k] : (f.monthly || 0);
+    const room = f.target > 0 ? Math.max(0, f.target - bal) : want;
+    const dep = Math.round(Math.max(0, Math.min(want, room)) * 100) / 100;
+    bal = Math.round((bal + dep - (usesBy[k] || 0)) * 100) / 100;
+    out[k] = { dep, bal, want };
+  }
+  return out;
+}
+function fundDep(f, ym){ if(ym < f.startYM) return 0; const t = fundTrack(f, ym)[ym]; return t ? t.dep : 0; }
+function fundBal(f, ym){ ym = ym || curYM(); if(ym < f.startYM) return f.initial || 0; const t = fundTrack(f, ym)[ym]; return t ? t.bal : (f.initial || 0); }
+function kupotDep(ym){ return Math.round(funds().reduce((a, f) => a + fundDep(f, ym), 0) * 100) / 100; }
+function fundsBalance(){ return funds().reduce((a, f) => a + fundBal(f), 0); }
+function fundReady(f){ return f.target > 0 && fundBal(f) >= f.target - 0.005; }
 function debtBalance(d, upto){
   if(d.type === "overdraft"){
     const ks = Object.keys(d.history || {}).filter(k => !upto || k <= upto).sort();
@@ -3363,13 +3405,20 @@ function emergencyCardHTML(g, c){
       <p class="hint" style="margin:8px 0 0">${msg} חודש מחיה אצלכם: ${money(L)}, לפי התכנון של ${monthNameOf(curYM())}.</p>
     </section>`;
 }
-function goalsHTML(){
+function goalsHTML(bare){
   const { gs, cur, alloc, saved } = goalProgress();
   const firstGoal = gs.length ? gs.map(g => g.startYM).sort()[0] : null;
   const savedSince = firstGoal ? Object.keys(saved).filter(k => k >= firstGoal).reduce((a,k) => a + saved[k], 0) : 0;
   const allocSince = Object.keys(alloc).reduce((a,k) => a + alloc[k].reduce((b,x) => b + x.amt, 0), 0);
   const freeSince = Math.max(0, savedSince - allocSince);
   const lastK = Object.keys(alloc).filter(k => alloc[k].length).sort().pop();
+  if(!gs.length && bare) return `
+    <div class="sec-head"><h2>חיסכון לטווח ארוך${qh("goals")}</h2></div>
+    <section class="card fund-empty">
+      <p class="hint" style="margin:0 0 10px">כרית ביטחון, או מטרה גדולה כמו רכב או דירה. הכסף מגיע מהחיסכון החודשי לטווח ארוך.</p>
+      <button class="btn btn-primary" id="goalEmergency">להתחיל בקרן חירום</button>
+      <button class="btn btn-outline" id="addGoal">מטרה אחרת</button>
+    </section>`;
   if(!gs.length) return `
     <section class="card empty-month">
       <div class="em-ill">${ill("goals")}</div>
@@ -3399,16 +3448,17 @@ function goalsHTML(){
         <span class="cbar"><i style="width:${Math.min(100, c / g.target * 100)}%;background:${done ? "var(--ok)" : "var(--seal)"}"></i></span>
       </button>`;
   };
-  return `
+  return `${bare ? "" : `
     <section class="yr">
       <div class="yr-label">נצבר למטרות${qh("yrgoal", true)}</div>
       <div class="yr-num">${money(totalC)}</div>
       <div class="yr-of">מתוך ${money(totalT)}${allocSince > 0 ? `. ${money(allocSince)} מתוכם הגיעו מהחיסכון החודשי` : ""}</div>
       <div class="bar" aria-hidden="true"><i style="width:${totalT ? totalC / totalT * 100 : 0}%"></i></div>
       <div class="yr-msg">${monthlySum > goalSaving && goalSaving > 0 ? `ההפרשות למטרות (${money(monthlySum)}) גבוהות מיעד החיסכון החודשי (${money(goalSaving)}). המטרות הראשונות יתמלאו קודם.` : `בכל חודש נכנסים למטרות ${money(monthlySum)} מתוך החיסכון, לפי סדר העדיפות.`}</div>
-    </section>
+    </section>`}
     ${(() => { const eg = gs.find(isEmergencyGoal); return eg ? emergencyCardHTML(eg, Math.min(cur[eg.id], eg.target)) : ""; })()}
-    <div class="sec-head"><h2>המטרות שלי${qh("goals")}</h2><button class="link-btn" id="addGoal">${PLUS_SM}מטרה</button></div>
+    <div class="sec-head"><h2>${bare ? "חיסכון לטווח ארוך" : "המטרות שלי"}${qh("goals")}</h2><button class="link-btn" id="addGoal">${PLUS_SM}מטרה</button></div>
+    ${bare && monthlySum > goalSaving ? `<p class="hint" style="margin:-4px 0 8px">ההפרשות למטרות (${money(monthlySum)}) גבוהות מהחיסכון החודשי לטווח ארוך (${money(goalSaving)}). המטרות הראשונות יתמלאו קודם.</p>` : ""}
     <div class="list">${gs.map(row).join("")}
       ${savedSince > 0 ? `
       <div class="free-row">
@@ -3419,6 +3469,149 @@ function goalsHTML(){
     </div>
     ${lastK ? `<div class="flow"><b>מאיפה הגיע הכסף?</b> ב${monthNameOf(lastK)} נחסכו ${money(saved[lastK])}. ${allocText(alloc[lastK], saved[lastK])}.</div>` : `<div class="flow">ההפרשה הראשונה תיכנס בסוף החודש הנוכחי, מתוך החיסכון שלו.</div>`}
 `;
+}
+/* ---------- saving pots: list, view, use, edit ---------- */
+function isoShort(d){ return Number(d.slice(8, 10)) + "." + Number(d.slice(5, 7)); }
+function fundsSectionHTML(){
+  const fs = funds(), cur = curYM();
+  const row = f => {
+    const bal = fundBal(f), dep = fundDep(f, cur), ready = fundReady(f), skip = !!(f.dep && f.dep[cur] === 0);
+    const st = f.target > 0 ? (ready ? `<span class="st-ok">הגעתם ליעד · אפשר להשתמש</span>` : `<span class="st-no">עוד ${money(Math.round((f.target - bal) * 100) / 100)} ליעד</span>`) : "";
+    const depTxt = ready && !dep ? "" : skip ? "לא מפקידים החודש" : cur < f.startYM ? `מתחילה ב${ymLabel(f.startYM)}` : dep > 0 ? `${money(dep)} ב${monthNameOf(cur)}` : (f.monthly || 0) > 0 ? `ההפקדה הבאה ב${monthNameOf(shiftYM(cur, 1))}` : "";
+    return `
+      <button class="crow fund${ready ? " ready" : ""}" data-fund="${f.id}">
+        <span class="cico">${iconFor(f.name)}</span>
+        <span class="cmain"><b>${esc(f.name)}</b><small>${st}${st && depTxt ? `<span class="sep"></span>` : ""}${depTxt}</small></span>
+        <span class="camt"><b>${money(bal)}</b><small>${f.target > 0 ? "מתוך " + money(f.target) : "בקופה"}</small></span>
+        <span class="cbar"><i style="width:${f.target > 0 ? Math.min(100, Math.max(0, bal) / f.target * 100) : 0}%;background:${ready ? "var(--ok)" : "var(--rose-ink)"}"></i></span>
+      </button>`;
+  };
+  return `
+    <div class="sec-head"><h2>קופות לשימוש${qh("funds")}</h2><button class="link-btn" id="addFund">${PLUS_SM}קופה</button></div>
+    ${fs.length ? `<div class="list">${fs.map(row).join("")}</div>
+    <p class="hint fund-sum">ב${monthNameOf(cur)} נכנסים לקופות ${money(kupotDep(cur))}. זה חיסכון, ולא נספר בהוצאות.</p>` : `
+    <section class="card fund-empty">
+      <p class="hint" style="margin:0 0 10px">קופה היא כסף שנשמר בצד כל חודש להוצאה שלא מגיעה כל חודש, כמו בגדים או תחזוקת רכב. כשמגיעים ליעד, הקופה נהיית ירוקה ואפשר להשתמש בכסף.</p>
+      <button class="ob-adddebt" id="addFund2" style="margin:0">${PLUS_SM}קופה חדשה</button>
+    </section>`}`;
+}
+function openFundView(id){
+  const f = funds().find(x => x.id === id); if(!f) return;
+  const cur = curYM(), bal = fundBal(f), ready = fundReady(f), dep = fundDep(f, cur), own = !!(f.dep && f.dep[cur] != null);
+  const full = ready && !dep && !own, before = cur < f.startYM;
+  const uses = (f.uses || []).slice().sort((a,b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0)).slice(0, 8);
+  showSheet(`
+    <h3 id="sheetTitle">${esc(f.name)}</h3>
+    ${f.target > 0 ? `<div class="fund-st ${ready ? "ok" : "no"}">${ready ? `${svgIcon("circle-check", 18)}<span>הגעתם ליעד. אפשר להשתמש בכסף.</span>` : `${svgIcon("lock", 18)}<span>עוד ${money(Math.round((f.target - bal) * 100) / 100)} ליעד. עדיף לא להשתמש בכסף עדיין.</span>`}</div>` : ""}
+    <div class="ck-row"><span>יש בקופה</span><b>${money(bal)}</b></div>
+    ${f.target > 0 ? `<div class="ck-row"><span>יעד</span><b>${money(f.target)}</b></div>` : ""}
+    <div class="ck-row"><span>${before ? "הפקדה" : "הפקדה ב" + monthNameOf(cur)}</span><b>${before ? `מ${ymLabel(f.startYM)}, ${money(f.monthly || 0)} בחודש` : full ? "אין, הקופה מלאה" : money(dep)}${own ? `<small>במקום ${money(f.monthly || 0)} הרגיל</small>` : ""}</b></div>
+    ${before || full ? "" : `<div class="fund-dep">${own ? `<button class="btn btn-outline" id="fdReset">חזרה ל-${money(f.monthly || 0)}</button>` : `<button class="btn btn-outline" id="fdSkip">לא מפקיד החודש</button>`}<button class="btn btn-outline" id="fdOther">סכום אחר החודש</button></div>`}
+    ${uses.length ? `<span class="lbl">שימושים אחרונים</span><div class="fund-uses">${uses.map(u => `<div class="fu-use"><span>${esc(u.name)}<small>${isoShort(u.date)}</small></span><b>${money(u.amount)}</b><button type="button" class="fu-x" data-fux="${u.id}" aria-label="מחיקת השימוש ${esc(u.name)}">×</button></div>`).join("")}</div>` : ""}
+    <div class="actions" style="margin-top:12px">
+      <button class="btn btn-ghost" id="fdEdit">עריכה</button>
+      <button class="btn btn-primary" id="fdUse" ${bal > 0 ? "" : "disabled"}>שימוש בכסף</button>
+    </div>`);
+  const again = msg => { save(); renderApp(); openFundView(f.id); if(msg) toast(msg); };
+  const sk = document.getElementById("fdSkip"); if(sk) sk.onclick = () => { f.dep = f.dep || {}; f.dep[cur] = 0; again(`החודש לא מפקידים ל${f.name}`); };
+  const rs = document.getElementById("fdReset"); if(rs) rs.onclick = () => { delete f.dep[cur]; again("חזרה להפקדה הרגילה"); };
+  const ot = document.getElementById("fdOther"); if(ot) ot.onclick = () => openFundDepSheet(f);
+  document.querySelectorAll("[data-fux]").forEach(b => armDelete(b, "למחוק?", () => { f.uses = f.uses.filter(u => u.id !== b.dataset.fux); again("השימוש נמחק, והסכום חזר לקופה"); }));
+  document.getElementById("fdEdit").onclick = () => openFundSheet(f.id);
+  document.getElementById("fdUse").onclick = () => openFundUse(f.id);
+}
+function openFundDepSheet(f){
+  const cur = curYM();
+  showSheet(`
+    <h3 id="sheetTitle">הפקדה ל${esc(f.name)} ב${monthNameOf(cur)}</h3>
+    <div class="amount"><input id="fdAmt" inputmode="decimal" placeholder="0" value="${fundDep(f, cur) || ""}" aria-label="סכום ההפקדה החודש"><span>₪</span></div>
+    <p class="hint" style="text-align:center">רק לחודש הזה. בחודש הבא חוזרים ל-${money(f.monthly || 0)}.</p>
+    <div class="actions"><button class="btn btn-ghost" id="fdBack">ביטול</button><button class="btn btn-primary" id="fdOk">שמירה</button></div>`);
+  document.getElementById("fdBack").onclick = () => openFundView(f.id);
+  document.getElementById("fdOk").onclick = () => { f.dep = f.dep || {}; f.dep[cur] = Math.max(0, num(document.getElementById("fdAmt").value)); save(); renderApp(); openFundView(f.id); toast("ההפקדה החודש עודכנה"); };
+}
+/* A use before the target is reached asks once more; more than what is in the pot is not allowed. */
+function fundUseCheck(f, a, err, btn){
+  const bal = fundBal(f);
+  if(a > bal + 0.005){ err.innerHTML = `בקופה יש רק ${money(bal)}. את ההפרש רושמים כהוצאה רגילה.`; return false; }
+  if(f.target > 0 && !fundReady(f) && !btn.dataset.armed){
+    btn.dataset.armed = "1"; btn.textContent = "להשתמש בכל זאת";
+    err.innerHTML = `עוד לא הגעתם ליעד של ${esc(f.name)}: יש ${money(bal)} מתוך ${money(f.target)}. להשתמש בכל זאת?`;
+    return false;
+  }
+  return true;
+}
+function addFundUse(f, a, name, date){
+  const ym = cycleOf(date);
+  (f.uses = f.uses || []).push({ id:uid(), ym: ym < f.startYM ? f.startYM : ym, date, amount: Math.round(a * 100) / 100, name, created: Date.now() });
+}
+function openFundUse(id){
+  const f = funds().find(x => x.id === id); if(!f) return;
+  const bal = fundBal(f);
+  showSheet(`
+    <h3 id="sheetTitle">שימוש בכסף: ${esc(f.name)}</h3>
+    <p class="hint" style="text-align:center;margin:-4px 0 10px">יש בקופה ${money(bal)}${f.target > 0 ? ` מתוך יעד של ${money(f.target)}` : ""}</p>
+    <div class="amount"><input id="fuAmt" inputmode="decimal" placeholder="0" aria-label="סכום"><span>₪</span></div>
+    <label class="lbl" for="fuName">על מה?</label>
+    <input class="field" id="fuName" placeholder="למשל מכנסיים">
+    <label class="lbl" for="fuDate">תאריך</label>
+    <input class="field" type="date" id="fuDate" value="${defaultDate()}">
+    <p class="hint">הסכום יורד מהקופה, ולא נספר בהוצאות של החודש.</p>
+    <div class="err" id="sErr"></div>
+    <div class="actions"><button class="btn btn-ghost" id="fuBack">ביטול</button><button class="btn btn-primary" id="fuSave">שמירה</button></div>`);
+  setTimeout(() => document.getElementById("fuAmt").focus(), 280);
+  document.getElementById("fuBack").onclick = () => openFundView(f.id);
+  const btn = document.getElementById("fuSave");
+  btn.onclick = () => {
+    const err = document.getElementById("sErr"), a = num(document.getElementById("fuAmt").value), name = document.getElementById("fuName").value.trim(), date = document.getElementById("fuDate").value;
+    if(a <= 0){ err.textContent = "הזינו סכום גדול מאפס"; return; }
+    if(!name){ err.textContent = "הזינו על מה"; return; }
+    if(!date){ err.textContent = "בחרו תאריך"; return; }
+    if(!fundUseCheck(f, a, err, btn)) return;
+    addFundUse(f, a, name, date); save(); closeSheet(); renderApp(); toast(`${money(a)} ירדו מהקופה ${f.name}`);
+  };
+}
+function openFundSheet(id, preset){
+  const f = id ? funds().find(x => x.id === id) : null, p = preset || {};
+  const cur = curYM(), startLocked = !!f && f.startYM < cur, startNow = f ? f.startYM : cur;
+  const cat = p.catId ? state.cats.find(c => c.id === p.catId) : null;
+  showSheet(`
+    <h3 id="sheetTitle">${f ? "עריכת קופה" : cat ? "קטגוריה לקופת חיסכון" : "קופה חדשה"}</h3>
+    <label class="lbl" for="fName">שם הקופה</label>
+    <input class="field" id="fName" value="${esc(f ? f.name : p.name || "")}" placeholder="למשל בגדים, תחזוקת רכב">
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div><label class="lbl" for="fTarget">יעד</label><input class="field" id="fTarget" inputmode="decimal" placeholder="₪" value="${f ? f.target || "" : p.target || ""}"></div>
+      <div><label class="lbl" for="fMonthly">הפקדה בחודש</label><input class="field" id="fMonthly" inputmode="decimal" placeholder="₪" value="${f ? f.monthly || "" : p.monthly || ""}"></div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div><label class="lbl" for="fInit">כבר יש בקופה</label><input class="field" id="fInit" inputmode="decimal" placeholder="₪" value="${f ? f.initial || "" : ""}"></div>
+      ${startLocked ? `<div><label class="lbl">התחילה</label><div class="field g-fixed">${ymLabel(startNow)}</div></div>` : `<div><label class="lbl" for="fStart">מתחילה</label><select class="field" id="fStart">${Array.from({length:12}, (_, i) => shiftYM(cur, i)).map(v => `<option value="${v}" ${v === startNow ? "selected" : ""}>${ymLabel(v)}</option>`).join("")}</select></div>`}
+    </div>
+    <p class="hint" id="fCalc"></p>
+    ${cat ? `<p class="hint">הקטגוריה "${esc(cat.name)}" תוסר מההוצאות המשתנות מ${monthNameOf(ui.month)}. הוצאות שכבר נרשמו בה נשארות.</p>` : ""}
+    <div class="err" id="sErr" style="margin-top:8px"></div>
+    <div class="actions" style="margin-top:8px">
+      ${f ? `<button class="btn btn-danger" id="fDel">מחיקה</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
+      <button class="btn btn-primary" id="fSave">שמירה</button>
+    </div>`);
+  const fT = document.getElementById("fTarget"), fM = document.getElementById("fMonthly"), fI = document.getElementById("fInit"), fC = document.getElementById("fCalc");
+  const hint = () => {
+    const t = num(fT.value), m = num(fM.value), have = f ? fundBal(f) : num(fI.value), left = t - have;
+    fC.innerHTML = t > 0 && m > 0 ? (left <= 0 ? "הקופה כבר ביעד." : `ב-${money(m)} בחודש מגיעים ליעד אחרי ${Math.ceil(left / m)} חודשים.`) : "";
+  };
+  [fT, fM, fI].forEach(x => x.addEventListener("input", hint)); hint();
+  const del = document.getElementById("fDel");
+  if(del) armDelete(del, "למחוק את הקופה?", () => { state.funds = funds().filter(x => x !== f); save(); closeSheet(); renderApp(); toast("הקופה נמחקה"); });
+  document.getElementById("fSave").onclick = () => {
+    const err = document.getElementById("sErr"), name = document.getElementById("fName").value.trim(), target = num(fT.value);
+    if(!name){ err.textContent = "הזינו שם לקופה"; return; }
+    if(target <= 0){ err.textContent = "הזינו יעד לקופה"; return; }
+    const data = { name, target, monthly: Math.max(0, num(fM.value)), initial: Math.max(0, num(fI.value)) };
+    const fs = document.getElementById("fStart"); if(fs) data.startYM = fs.value;
+    if(f) Object.assign(f, data); else funds().push(Object.assign({ id:uid(), startYM:cur, dep:{}, uses:[] }, data));
+    if(cat){ cat.archived = true; Object.keys(state.months).filter(k => k >= ui.month && !state.months[k].closed).forEach(k => delete state.months[k].env[cat.id]); delete state.template.env[cat.id]; }
+    save(); closeSheet(); renderApp(); toast(f ? "הקופה נשמרה" : "הקופה נוספה");
+  };
 }
 function openGoalSheet(id, preset){
   const g = id ? goals().find(x => x.id === id) : null;
@@ -3537,9 +3730,9 @@ function checkingEnds(toYM){
   const cur = curYM(), r = calc(cur), m = r.m, out = {};
   const inLeft = m.lines.income.filter(l => l.actual == null).reduce((a, l) => a + (l.plan || 0) - bizHoldOf(l, false), 0);
   const outLeft = ["fixed","extra"].reduce((a, k) => a + m.lines[k].filter(l => l.actual == null).reduce((b, l) => b + (l.plan || 0), 0), 0);
-  let b = ck.bal + inLeft - outLeft - Math.max(0, r.envPlan - r.variable) - (m.savedActual == null ? (m.saving || 0) : 0);
+  let b = ck.bal + inLeft - outLeft - Math.max(0, r.envPlan - r.variable) - (m.savedActual == null ? (m.saving || 0) : 0) - r.kupot;
   out[cur] = b;
-  for(let k = shiftYM(cur, 1), i = 0; k <= toYM && i < 120; k = shiftYM(k, 1), i++){ const f = forecastMonth(k); b += f.surplus - goalFor(k); out[k] = b; }
+  for(let k = shiftYM(cur, 1), i = 0; k <= toYM && i < 120; k = shiftYM(k, 1), i++){ const f = forecastMonth(k); b += f.surplus - goalFor(k) - kupotDep(k); out[k] = b; }
   return out;
 }
 function checkingCardHTML(y){
@@ -3561,6 +3754,7 @@ function checkingCardHTML(y){
       <div class="ck-row"><span>היום</span><b class="${ck.bal < min ? "neg" : ""}">${ck.bal < 0 ? "−" : ""}${money(Math.abs(Math.round(ck.bal)))}</b></div>
       <div class="ck-row"><span>הנקודה הנמוכה ב-${y}</span><b class="${ends[low] < min ? "neg" : ""}">${ends[low] < 0 ? "−" : ""}${money(Math.abs(Math.round(ends[low])))}<small>סוף ${monthNameOf(low)}</small></b></div>
       <div class="ck-row"><span>מינימום שקבעתם</span><b>${money(min)}</b></div>
+      ${funds().length && fundsBalance() > 0 ? `<p class="hint" style="margin:6px 0 0">${money(Math.round(fundsBalance()))} שמורים בקופות החיסכון. אם הם בעו״ש, הם חלק מהיתרה של היום, והתחזית לא סופרת אותם ככסף פנוי.</p>` : ""}
       ${below.length ? `<p class="wf-note over">${below.length > 3 ? `החל מסוף ${monthNameOf(below[0])}, ב-${below.length} חודשים ב-${y},` : `בסוף ${below.map(monthNameOf).join(", ")}`} היתרה צפויה לרדת מתחת ל-${money(min)}. כדאי להיערך מראש: להקטין הוצאה, להזיז תשלום או לחסוך פחות בחודש הזה.</p>`
         : `<p class="wf-note ok">לפי התחזית, היתרה לא תרד מתחת ל-${money(min)} ב-${y}.</p>`}
       ${stale ? `<p class="hint" style="margin:8px 0 0">היתרה עודכנה ב${ymLabel(ck.asOf.slice(0, 7))}. כדאי לעדכן אותה לפי אפליקציית הבנק.</p>` : ""}
@@ -3880,9 +4074,10 @@ function openPrepaySheet(evId, debtId){
 }
 /* ---------- savings tab wrapper ---------- */
 function savingTabHTML(){
-  const t = ui.saveTab || "monthly";
-  const seg = `<div class="seg seg-top" role="tablist" aria-label="חיסכון">${[["monthly","חודשי"],["goals","מטרות"],["debts","חובות"],["plan","תחזית"]].map(([k,l]) => `<button role="tab" data-st="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>`;
-  return seg + (t === "goals" ? goalsHTML() : t === "debts" ? debtsHTML() : t === "plan" ? forecastHTML() : savingHTML());
+  if(!["debts","plan"].includes(ui.saveTab)) ui.saveTab = "monthly";
+  const t = ui.saveTab;
+  const seg = `<div class="seg seg-top" role="tablist" aria-label="חיסכון">${[["monthly","חיסכון"],["debts","חובות"],["plan","תחזית"]].map(([k,l]) => `<button role="tab" data-st="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>`;
+  return seg + (t === "debts" ? debtsHTML() : t === "plan" ? forecastHTML() : savingHTML(true));
 }
 function overdraftSummaryHTML(ym){
   const ods = debts().filter(d => d.type === "overdraft" && !d.done);
@@ -4976,7 +5171,7 @@ function saveChartHTML(rows, cur){
       <div class="sc-legend"><span><i class="ok"></i>נחסך</span><span><i class="met"></i>עמד ביעד</span><span><i class="proj"></i>צפוי</span><span><i class="goal"></i>יעד</span></div>
     </section>`;
 }
-function savingHTML(){
+function savingHTML(merged){
   const y = ui.year, cur = curYM(), first = firstTracked();
   const yms = MONTHS.map((_, i) => y + "-" + pad(i+1));
   let annual = 0, savedTotal = 0, met = 0, ended = 0, cum = 0;
@@ -4995,7 +5190,7 @@ function savingHTML(){
   const left = Math.max(0, annual - savedTotal);
   const monthsLeft = yms.filter(ym => ym >= first && (ym > cur || (ym === cur && !(state.months[ym] && state.months[ym].closed)))).length;
   let msg;
-  if(annual <= 0) msg = "עוד לא הוגדר יעד חיסכון. מגדירים אותו בכפתור למטה.";
+  if(annual <= 0) msg = merged ? "עוד לא הוגדר חיסכון חודשי לטווח ארוך. מגדירים אותו בכפתור למטה." : "עוד לא הוגדר יעד חיסכון. מגדירים אותו בכפתור למטה.";
   else if(savedTotal >= annual) msg = `הגעתם ליעד השנתי של ${y}. כל שקל נוסף הוא בונוס.`;
   else {
     const parts = [];
@@ -5012,7 +5207,16 @@ function savingHTML(){
 
   return `
     <section class="yr" aria-label="סיכום שנתי">
-      ${yearAlloc > 0 ? `
+      ${merged ? (() => { const ft = fundsBalance(), lt = before + allSaved, kn = kupotDep(cur); return `
+      <div class="yr-label">סך הכול בחיסכון${qh("yrsave", true)}</div>
+      <div class="yr-num">${money(Math.round(ft + lt))}</div>
+      <div class="yr-of">בקופות ${money(Math.round(ft))} · לטווח ארוך ${money(Math.round(lt))}</div>
+      <div class="yr-of">בכל חודש: ${money(kn)} לקופות, ${money(goalFor(cur))} לטווח ארוך</div>
+    </section>
+    ${fundsSectionHTML() + goalsHTML(true)}
+    <section class="yr yr-long" aria-label="חיסכון לטווח ארוך לפי חודש">
+      <div class="yr-label">חיסכון לטווח ארוך ב-${y}</div>
+      <div class="yr-of">${annual > 0 ? `נחסכו ${money(savedTotal)} מתוך יעד שנתי של ${money(annual)}` : "אין יעד שנתי"}</div>`; })() : yearAlloc > 0 ? `
       <div class="yr-label">בקופת החיסכון${qh("yrsave", true)}</div>
       <div class="yr-num">${money(Math.max(0, savedTotal - yearAlloc))}</div>
       <div class="yr-flow">
@@ -5038,7 +5242,7 @@ function savingHTML(){
           <i>${r.st.key === "met" ? CHECK : r.st.key === "miss" ? "!" : ""}</i><span>${MONTHS[r.i].slice(0,3)}</span></button>`).join("")}
       </div>
       <div class="yr-msg">${msg}</div>
-      ${y === new Date().getFullYear() ? `<button type="button" class="yr-btn" id="saveTarget">${svgIcon("pen-line", 16)} שינוי יעד החיסכון</button>` : ""}
+      ${y === new Date().getFullYear() ? `<button type="button" class="yr-btn" id="saveTarget">${svgIcon("pen-line", 16)} ${merged ? "שינוי החיסכון לטווח ארוך" : "שינוי יעד החיסכון"}</button>` : ""}
     </section>
 
     ${saveChartHTML(rows, cur)}
@@ -5396,6 +5600,8 @@ function bindApp(){
   app.querySelectorAll("#addDebt").forEach(b => b.onclick = () => openDebtSheet());
   app.querySelectorAll("[data-debt]").forEach(b => b.onclick = () => { const d = debts().find(x => x.id === b.dataset.debt); if(d.type === "overdraft" && !d.done) openOverdraftSheet(d); else openDebtSheet(d.id); });
   app.querySelectorAll("#addGoal").forEach(b => b.onclick = () => openGoalSheet());
+  app.querySelectorAll("#addFund, #addFund2").forEach(b => b.onclick = () => openFundSheet());
+  app.querySelectorAll("[data-fund]").forEach(b => b.onclick = () => openFundView(b.dataset.fund));
   const stb = document.getElementById("saveTarget"); if(stb) stb.onclick = openSavingTargetSheet;
   const pst = document.getElementById("preStart"); if(pst) pst.onclick = () => openSaveSheet(ui.month);
   const ge = document.getElementById("goalEmergency"); if(ge) ge.onclick = () => openGoalSheet(null, { name:"קרן חירום", target:3000, monthly:500, hint:"המדריך ממליץ להתחיל בסכום קטן, למשל 3,000 ₪, ולהגדיל בהמשך עד 3 עד 6 חודשי מחיה." });
@@ -5449,6 +5655,11 @@ function openSheet(expId, presetCat){
     <div class="chips" role="radiogroup" aria-labelledby="catLbl">
       ${chipCats.map(c => `<button type="button" class="chip" role="radio" data-c="${c.id}" aria-checked="${c.id===sel.cat}"><span aria-hidden="true">${iconFor(c.name)}</span> ${esc(c.name)}</button>`).join("")}
     </div>
+    ${!exp && funds().length ? `<span class="lbl" id="fundLbl">או מקופת חיסכון</span>
+    <div class="chips" role="radiogroup" aria-labelledby="fundLbl">
+      ${funds().map(f => `<button type="button" class="chip fchip" role="radio" data-f="${f.id}" aria-checked="false"><span aria-hidden="true">${iconFor(f.name)}</span> ${esc(f.name)} · ${money(fundBal(f))}</button>`).join("")}
+    </div>
+    <p class="hint" id="fundNote" hidden>הסכום יורד מהקופה, ולא נספר בהוצאות של החודש.</p>` : ""}
     <label class="lbl" for="sDate">תאריך</label>
     <input class="field" type="date" id="sDate" value="${exp ? exp.date : defaultDate()}">
     <div class="actions">
@@ -5457,8 +5668,11 @@ function openSheet(expId, presetCat){
     </div>`);
   const amt = document.getElementById("sAmt"), nm = document.getElementById("sName");
   if(!exp) setTimeout(() => amt.focus(), 280);
-  const setCat = id => { sel.cat = id; sheet.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-checked", x.dataset.c === sel.cat)); };
-  sheet.querySelectorAll(".chip").forEach(ch => ch.onclick = () => setCat(ch.dataset.c));
+  const fNote = document.getElementById("fundNote"), sv = document.getElementById("sSave");
+  const setCat = id => { sel.cat = id; sel.fund = null; sheet.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-checked", !!x.dataset.c && x.dataset.c === sel.cat)); if(fNote) fNote.hidden = true; delete sv.dataset.armed; sv.textContent = "שמירה"; };
+  const setFund = id => { sel.fund = id; sheet.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-checked", !!x.dataset.f && x.dataset.f === id)); if(fNote) fNote.hidden = false; delete sv.dataset.armed; sv.textContent = "שמירה"; };
+  sheet.querySelectorAll(".chip[data-c]").forEach(ch => ch.onclick = () => setCat(ch.dataset.c));
+  sheet.querySelectorAll(".chip[data-f]").forEach(ch => ch.onclick = () => setFund(ch.dataset.f));
   nm.addEventListener("change", () => { const c = hist.lastCat[nm.value.trim()]; if(!exp && pick(c)) setCat(c); });
   const del = document.getElementById("sDel");
   if(del) del.onclick = () => {
@@ -5472,6 +5686,11 @@ function openSheet(expId, presetCat){
     if(a <= 0){ err.textContent = "הזינו סכום גדול מאפס"; amt.focus(); return; }
     if(!name){ err.textContent = "הזינו שם להוצאה"; nm.focus(); return; }
     if(!date){ err.textContent = "בחרו תאריך"; return; }
+    if(sel.fund){
+      const f = funds().find(x => x.id === sel.fund);
+      if(!fundUseCheck(f, a, err, document.getElementById("sSave"))) return;
+      addFundUse(f, a, name, date); save(); closeSheet(); renderApp(); toast(`${money(a)} ירדו מהקופה ${f.name}`); return;
+    }
     const k = cycleOf(date);
     if(!state.months[k]) monthData(k);
     state.lastCat = sel.cat;
@@ -5560,12 +5779,15 @@ function openEnvSheet(catId){
     <label class="lbl" for="eBudget">יעד ל${monthNameOf(ui.month)}</label>
     <input class="field" id="eBudget" inputmode="decimal" placeholder="₪" value="${c && m.env[c.id] ? m.env[c.id] : ""}">
     <p class="hint">${c ? "הסרה מסתירה את הקטגוריה מהחודשים הבאים. הוצאות שכבר נרשמו בה נשארות." : "הסכום בפועל מחושב מההוצאות שנרשמות בכפתור +."}</p>
+    ${c ? `<button type="button" class="link-btn e-fund" id="eFund">${svgIcon("piggy-bank", 16)} להפוך לקופת חיסכון</button>` : ""}
     <div class="err" id="sErr" style="margin-top:8px"></div>
     <div class="actions" style="margin-top:8px">
       ${c ? `<button class="btn btn-danger" id="eDel">הסרה</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
       <button class="btn btn-primary" id="eSave">שמירה</button>
     </div>`);
   if(!c) setTimeout(() => document.getElementById("eName").focus(), 280);
+  const ef = document.getElementById("eFund");
+  if(ef) ef.onclick = () => openFundSheet(null, { name:c.name, monthly:m.env[c.id] || "", catId:c.id });
   const del = document.getElementById("eDel");
   if(del) armDelete(del, "להסיר?", () => { c.archived = true; delete m.env[c.id]; save(); closeSheet(); renderApp(); toast("הקטגוריה הוסרה"); });
   document.getElementById("eSave").onclick = () => {
