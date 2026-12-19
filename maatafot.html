@@ -862,6 +862,9 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .pl-row:last-child{border-bottom:0}
 .pl-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none}
 .pl-ic.ev{background:#B5179E1f;color:#B5179E}
+.pl-ic.inc{background:var(--seal-soft);color:var(--seal)}
+.pl-amt.pos{color:var(--seal)}
+.fu-dot.tax{background:#8A6D1F}
 .pl-ic.ch{background:var(--seal-soft, #E9EDFB);color:var(--seal)}
 .pl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pl-main b{font-weight:600;font-size:15px}
@@ -1344,7 +1347,7 @@ function mkLine(name, plan){ return { id:uid(), name, plan:plan||0, actual:null,
 function cloneLines(lines){
   const out = {};
   const doneIds = new Set((state && state.debts || []).filter(d => d.done).map(d => d.id));
-  ["income","fixed","extra"].forEach(k => out[k] = (lines[k] || []).filter(l => !(l.debtId && doneIds.has(l.debtId)) && !l.eventId).map(l => Object.assign({ id:uid(), name:l.name, plan:l.plan, actual:null, note:l.note || "", day:l.day || null }, l.debtId ? { debtId:l.debtId } : {}, l.chgId ? { chgId:l.chgId } : {})));
+  ["income","fixed","extra"].forEach(k => out[k] = (lines[k] || []).filter(l => !(l.debtId && doneIds.has(l.debtId)) && !l.eventId).map(l => Object.assign({ id:uid(), name:l.name, plan:l.plan, actual:null, note:l.note || "", day:l.day || null }, l.debtId ? { debtId:l.debtId } : {}, l.chgId ? { chgId:l.chgId } : {}, l.biz ? { biz:true, bizPct:l.bizPct } : {})));
   return out;
 }
 function defaultLines(income){
@@ -1424,7 +1427,8 @@ function monthData(ym){
 }
 /* ---------- planned changes (a budget for a period) and one-time expenses ---------- */
 const inPeriod = (c, k) => !!k && k >= c.from && (!c.to || k <= c.to);
-function chgLine(m, c){ return m.lines.fixed.find(x => x.chgId === c.id) || m.lines.fixed.find(x => !x.debtId && !x.eventId && x.name === c.ref); }
+const chgSec = c => c.kind === "inc" ? "income" : "fixed";
+function chgLine(m, c){ const L = m.lines[chgSec(c)]; return L.find(x => x.chgId === c.id) || L.find(x => !x.debtId && !x.eventId && x.name === c.ref); }
 /* In the period: the new amount. A month after (or before) the period that was copied from a month inside it: back to the amount from before. */
 function applyChange(m, ym, c, srcYm){
   const now = inPeriod(c, ym);
@@ -1433,16 +1437,16 @@ function applyChange(m, ym, c, srcYm){
   const l = chgLine(m, c);
   if(now){
     if(l){ if(l.actual == null) l.plan = c.amount; }
-    else m.lines.fixed.push({ id:uid(), name:c.ref, plan:c.amount, actual:null, note:"", day:null, chgId:c.id });
+    else m.lines[chgSec(c)].push({ id:uid(), name:c.ref, plan:c.amount, actual:null, note:"", day:null, chgId:c.id });
   } else if(l && l.actual == null){
-    if(l.chgId === c.id && !(c.before > 0)) m.lines.fixed = m.lines.fixed.filter(x => x !== l);
+    if(l.chgId === c.id && !(c.before > 0)) m.lines[chgSec(c)] = m.lines[chgSec(c)].filter(x => x !== l);
     else l.plan = c.before || 0;
   }
 }
 function changeValueNow(kind, ref, ym){
   const m = state.months[ym] || state.months[sourceKeyFor(ym)] || state.template;
   if(kind === "cat") return (m.env || {})[ref] || 0;
-  const l = (m.lines.fixed || []).find(x => !x.debtId && !x.eventId && x.name === ref);
+  const l = (m.lines[kind === "inc" ? "income" : "fixed"] || []).find(x => !x.debtId && !x.eventId && x.name === ref);
   return l ? (l.plan || 0) : 0;
 }
 /* Open months from this month on (not closed) follow the change right away; months that already ended stay as they were. */
@@ -1454,7 +1458,7 @@ function removeChange(id){
     const m = state.months[k];
     if(c.kind === "cat"){ m.env[c.ref] = c.before || 0; return; }
     const l = chgLine(m, c); if(!l || l.actual != null) return;
-    if(l.chgId === c.id) m.lines.fixed = m.lines.fixed.filter(x => x !== l); else l.plan = c.before || 0;
+    if(l.chgId === c.id) m.lines[chgSec(c)] = m.lines[chgSec(c)].filter(x => x !== l); else l.plan = c.before || 0;
   });
   state.changes = state.changes.filter(x => x.id !== id);
 }
@@ -1464,14 +1468,17 @@ function addChange(c){
   liveMonths().forEach(k => { if(inPeriod(c, k)) applyChange(state.months[k], k, c, null); });
 }
 function syncEventLines(m, ym){
-  const evs = (state.events || []).filter(e => e.ym === ym);
-  m.lines.fixed = m.lines.fixed.filter(l => !l.eventId || l.actual != null || evs.some(e => e.id === l.eventId));
+  const evs = (state.events || []).filter(e => e.ym === ym), sec = e => e.type === "income" ? "income" : "fixed";
+  ["income","fixed"].forEach(k => { m.lines[k] = m.lines[k].filter(l => !l.eventId || l.actual != null || evs.some(e => e.id === l.eventId && sec(e) === k)); });
   evs.forEach(e => {
-    const l = m.lines.fixed.find(x => x.eventId === e.id);
+    const L = m.lines[sec(e)], l = L.find(x => x.eventId === e.id);
     if(l){ l.name = e.name; if(l.actual == null) l.plan = e.amount; }
-    else m.lines.fixed.push({ id:uid(), name:e.name, plan:e.amount, actual:null, note:"", day:null, eventId:e.id });
+    else L.push({ id:uid(), name:e.name, plan:e.amount, actual:null, note:"", day:null, eventId:e.id });
   });
 }
+/* Business income: part of it (40% unless set otherwise) is put aside for income tax and national insurance, so it is not counted as money to spend or save. */
+const BIZ_PCT = 40;
+function bizHoldOf(l, useActual){ if(!l.biz) return 0; const v = useActual && l.actual != null ? l.actual : (l.plan || 0); return Math.round(v * (l.bizPct != null ? l.bizPct : BIZ_PCT)) / 100; }
 function syncAllEvents(){ liveMonths().forEach(k => syncEventLines(state.months[k], k)); }
 /* ---------- accumulating envelopes: what is left in the category moves to the next month ---------- */
 function rollBalance(c, ym){
@@ -1545,6 +1552,8 @@ function calc(ym){
     envPlan
   };
   r.expensesEff = r.fixedEff + r.extraEff + variable;
+  r.bizHold = m.lines.income.reduce((a, l) => a + bizHoldOf(l, true), 0);
+  r.bizHoldPlan = m.lines.income.reduce((a, l) => a + bizHoldOf(l, false), 0);
   /* Accumulating envelopes: the month's budget goes into the envelope (not into saving), and spending from it comes out of the envelope. */
   r.fundIn = 0; r.fundDelta = 0; r.fundCat = {};
   state.cats.forEach(c => {
@@ -1556,7 +1565,7 @@ function calc(ym){
   const goal = m.saving || 0, saved = m.savedActual;
   /* An ended month since the start counts even if nothing was recorded: its saving is then estimated (see below). */
   const hasAny = !!m.opened || !!m.gap || (ended && ym >= startYM()) || exps.length > 0 || ["income","fixed","extra"].some(k => m.lines[k].some(l => l.actual != null));
-  r.autoSaved = hasAny && isTracked(ym) ? Math.max(0, r.incomeEff - r.expensesEff - r.fundDelta) : null;
+  r.autoSaved = hasAny && isTracked(ym) ? Math.max(0, r.incomeEff - r.bizHold - r.expensesEff - r.fundDelta) : null;
   /* A month from before the start, opened by hand: expenses were not recorded day by day, so count the saving target, not everything left over. */
   if(r.autoSaved != null && m.opened && ym < startYM()) r.autoSaved = Math.min(r.autoSaved, goal);
   /* A month filled in while the app was not used: spending was not recorded, so count the target, not everything left over. */
@@ -1570,9 +1579,9 @@ function calc(ym){
   r.savedManual = saved != null; r.monthEnded = ended;
   r.savedActual = saved != null ? saved : (ended ? r.autoSaved : null);
   r.savingEff = saved != null ? (ended ? saved : Math.max(goal, saved)) : (ended && r.autoSaved != null ? r.autoSaved : goal);
-  r.leftAfterGoal = r.incomeEff - goal - r.expensesEff - r.fundDelta;
-  r.avail = r.incomeEff - r.savingEff - r.expensesEff - r.fundDelta;
-  r.planLeft = r.incomePlan - r.fixedPlan - r.extraPlan - r.envPlan;
+  r.leftAfterGoal = r.incomeEff - r.bizHold - goal - r.expensesEff - r.fundDelta;
+  r.avail = r.incomeEff - r.bizHold - r.savingEff - r.expensesEff - r.fundDelta;
+  r.planLeft = r.incomePlan - r.bizHoldPlan - r.fixedPlan - r.extraPlan - r.envPlan;
   r.actLeft = r.incomeAct - r.fixedAct - r.extraAct - variable;
   return r;
 }
@@ -1871,8 +1880,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 65;
+const APP_VERSION = 66;
 const WHATS_NEW = [
+  { v:66, ic:"piggy-bank", t:"תכנון הכנסות", d:"בחיסכון ← תחזית מוסיפים הכנסה חד־פעמית, כמו מענק או החזר מס, ושינוי בהכנסה מחודש מסוים, כמו העלאה במשכורת. ולעצמאים: בעריכת מקור הכנסה מסמנים \"הכנסה מעסק\", ו-40% ממנה נשמרים בצד למס ולביטוח לאומי." },
   { v:65, ic:"calendar-check", t:"תכנון מראש וקופות מצטברות", d:"בחיסכון ← תחזית מוסיפים הוצאה חד־פעמית לחודש מסוים, או תקציב אחר לתקופה, והחודשים והתחזית מתעדכנים לבד. ובעריכת קטגוריה אפשר לסמן \"קופה מצטברת\": מה שלא הוצאתם עובר לחודש הבא." },
   { v:64, ic:"chart-column", t:"תחזית שנתית", d:"בחיסכון ← תחזית: כמה צפוי להצטבר עד סוף השנה, איפה צפוי חוסר, וטבלה של כל חודש עם הוצאות, עודף וחיסכון מצטבר. תשלומים והלוואות נספרים רק עד שהם נגמרים." },
   { v:63, ic:"calendar-check", t:"קבועות, תשלומים והלוואות בנפרד", d:"בדף הבית ובלשונית הקבועות ההוצאות מחולקות לקבועות, עסקאות בתשלומים והלוואות. ובלשונית הקבועות: מתי כל תשלום והלוואה נגמרים, וכמה כסף יתפנה בכל חודש." },
@@ -2015,7 +2025,7 @@ const HELP = {
   spend:  ["לאן הלך הכסף", "כל ההוצאות של החודש, מהגדולה לקטנה. סכום באפור עוד לא שולם, ונספר לפי התכנון."],
   wf:     ["סיכום החודש", "תכנון מול בפועל: הכנסות, פחות חיסכון, פחות הוצאות, שווה מה שנשאר. המספר הגדול זהה לזה שבראש הדף."],
   tsvar:  ["הוצאות משתנות", "כמה הוצאתם החודש בכל הקטגוריות, מתוך מה שתכננתם. לחיצה על קטגוריה מראה את ההוצאות שלה."],
-  fcplan: ["מה מתוכנן", "הוצאה חד־פעמית מופיעה רק בחודש שבחרתם, בהוצאות הקבועות ובתחזית. תקציב לתקופה משנה סכום של הוצאה משתנה או קבועה מחודש מסוים, ואם בחרתם חודש סיום, אחריו חוזרים לסכום הקודם. חודשים שכבר עברו לא משתנים."],
+  fcplan: ["מה מתוכנן", "הוצאה או הכנסה חד־פעמית מופיעה רק בחודש שבחרתם, ובתחזית. שינוי לתקופה משנה סכום של הוצאה משתנה, הוצאה קבועה או הכנסה מחודש מסוים, ואם בחרתם חודש סיום, אחריו חוזרים לסכום הקודם. חודשים שכבר עברו לא משתנים."],
   fcast:  ["תחזית שנתית", "כמה צפוי להישאר בכל חודש: ההכנסות פחות כל ההוצאות. בחודשים שעברו רואים מה קרה בפועל, ובחודשים הבאים את התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד שהן נגמרות. הקו המקווקו הוא יעד החיסכון החודשי, מצטבר."],
   freeup: ["מתי יתפנה כסף", "לכל עסקה בתשלומים ולכל הלוואה: מתי התשלום האחרון, וכמה כסף מתפנה בכל חודש אחרי זה. בהלוואה בריבית משתנה המועד הוא הערכה."],
   tsfix:  ["הוצאות קבועות", "כמה מהתשלומים הקבועים כבר ירדו מהחשבון. תשלום עם יום חיוב מסומן \"שולם\" לבד ביום הזה. תשלום בלי יום חיוב מסמנים בעיגול. לחיצה על שורה פותחת עריכה, כולל יום החיוב."],
@@ -3332,7 +3342,7 @@ function renumberGoals(){ goals().slice().sort((a,b) => a.order - b.order).forEa
    Past months: what happened. The current month: the plan, or what was spent if it is more.
    Future months: the latest month's plan, with installment deals and loans only until they end. */
 function forecastMonth(ym){
-  const cur = curYM(), o = { ym, fixed:0, inst:0, loan:0, event:0, variable:0, income:0, kind: ym < cur ? "past" : ym === cur ? "now" : "future" };
+  const cur = curYM(), o = { ym, fixed:0, inst:0, loan:0, event:0, tax:0, variable:0, income:0, kind: ym < cur ? "past" : ym === cur ? "now" : "future" };
   if(ym <= cur){
     if(!state.months[ym] || !isTracked(ym)){ o.kind = "none"; return o; }
     const r = calc(ym), m = r.m;
@@ -3340,20 +3350,21 @@ function forecastMonth(ym){
     /* an accumulating envelope counts what was put into it (its budget), not what was taken out */
     const varEff = Math.max(0, r.variable + r.fundDelta);
     o.variable = ym < cur || m.closed ? varEff : Math.max(r.envPlan, varEff);
-    o.income = r.incomeEff;
+    o.income = r.incomeEff; o.tax = r.bizHold;
     if(ym < cur){ const v = savedValue(ym); o.saved = v; }
   } else {
     const src = state.months[ym] || buildMonth(ym);
     ["fixed","extra"].forEach(k => (src.lines[k] || []).forEach(l => { if(!l.debtId) o[lineGroup(l)] += l.plan || 0; }));
     o.variable = Object.keys(src.env || {}).reduce((a, id) => { const c = state.cats.find(x => x.id === id); return a + (c && !c.archived ? (src.env[id] || 0) : 0); }, 0);
     o.income = (src.lines.income || []).reduce((a, l) => a + (l.plan || 0), 0);
+    o.tax = (src.lines.income || []).reduce((a, l) => a + bizHoldOf(l, false), 0);
     debts().forEach(d => {
       if(d.done || d.type === "overdraft" || !((d.payment || 0) > 0) || (d.startYM && ym < d.startYM)) return;
       const e = debtEta(d); if(e && (e.done || (e.ym && ym > e.ym))) return;
       o[d.type === "installments" ? "inst" : "loan"] += d.payment;
     });
   }
-  o.total = o.fixed + o.inst + o.loan + o.event + o.variable;
+  o.total = o.fixed + o.inst + o.loan + o.event + o.tax + o.variable;
   o.surplus = o.income - o.total;
   return o;
 }
@@ -3407,6 +3418,7 @@ function forecastHTML(){
           ${f.inst ? `<div><dt><i class="fu-dot inst"></i>תשלומים</dt><dd>${R(f.inst)}</dd></div>` : ""}
           ${f.loan ? `<div><dt><i class="fu-dot loan"></i>הלוואות</dt><dd>${R(f.loan)}</dd></div>` : ""}
           ${f.event ? `<div><dt><i class="fu-dot event"></i>חד־פעמיות</dt><dd>${R(f.event)}</dd></div>` : ""}
+          ${f.tax ? `<div><dt><i class="fu-dot tax"></i>בצד למס</dt><dd>${R(f.tax)}</dd></div>` : ""}
           ${f.kind === "past" && f.saved != null ? `<div><dt>נחסך בפועל</dt><dd>${R(f.saved)}</dd></div>` : ""}
         </dl>
       </details>`).join("");
@@ -3430,6 +3442,7 @@ function forecastHTML(){
         <div><dt><i class="fu-dot inst"></i>עסקאות בתשלומים</dt><dd>${R(sum("inst"))}</dd></div>
         <div><dt><i class="fu-dot loan"></i>החזרי הלוואות</dt><dd>${R(sum("loan"))}</dd></div>
         ${sum("event") > 0 ? `<div><dt><i class="fu-dot event"></i>הוצאות חד־פעמיות</dt><dd>${R(sum("event"))}</dd></div>` : ""}
+        ${sum("tax") > 0 ? `<div><dt><i class="fu-dot tax"></i>בצד למס וביטוח לאומי</dt><dd>${R(sum("tax"))}</dd></div>` : ""}
         <div class="tot"><dt>סה״כ הוצאות</dt><dd>${R(sum("total"))}</dd></div>
       </dl>
     </section>
@@ -3443,6 +3456,7 @@ function forecastHTML(){
 }
 
 /* ---------- what is planned: one-time expenses and budgets for a period ---------- */
+const CHG_KIND = { cat:"הוצאה משתנה", line:"הוצאה קבועה", inc:"הכנסה" };
 function changeName(c){ if(c.kind === "cat"){ const k = state.cats.find(x => x.id === c.ref); return k ? k.name : "קטגוריה"; } return c.ref; }
 function periodText(c){
   if(!c.to) return `החל מ${ymLabel(c.from)}`;
@@ -3453,24 +3467,25 @@ function planCardHTML(y){
   const ys = String(y), cur = curYM();
   const evs = (state.events || []).filter(e => e.ym.slice(0, 4) === ys).map(e => ({ k:e.ym, html:`
         <button class="pl-row" data-plev="${e.id}">
-          <span class="pl-ic ev">${svgIcon("calendar-check", 18)}</span>
-          <span class="pl-main"><b>${esc(e.name)}</b><small>הוצאה חד־פעמית ב${ymLabel(e.ym)}${e.ym < cur ? ", עבר" : ""}</small></span>
-          <span class="pl-amt">${money(e.amount)}</span>
+          <span class="pl-ic ${e.type === "income" ? "inc" : "ev"}">${svgIcon(e.type === "income" ? "piggy-bank" : "calendar-check", 18)}</span>
+          <span class="pl-main"><b>${esc(e.name)}</b><small>${e.type === "income" ? "הכנסה" : "הוצאה"} חד־פעמית ב${ymLabel(e.ym)}${e.ym < cur ? ", עבר" : ""}</small></span>
+          <span class="pl-amt${e.type === "income" ? " pos" : ""}"><span>${e.type === "income" ? "+" : ""}${money(e.amount)}</span></span>
         </button>` }));
   const chs = (state.changes || []).filter(c => c.from.slice(0, 4) <= ys && (!c.to || c.to.slice(0, 4) >= ys)).map(c => ({ k:c.from, html:`
         <button class="pl-row" data-plch="${c.id}">
           <span class="pl-ic ch">${svgIcon("pen-line", 18)}</span>
-          <span class="pl-main"><b>${esc(changeName(c))}</b><small>${c.kind === "cat" ? "הוצאה משתנה" : "הוצאה קבועה"}, ${periodText(c)}${c.before > 0 ? `, במקום ${money(c.before)}` : ""}</small></span>
+          <span class="pl-main"><b>${esc(changeName(c))}</b><small>${CHG_KIND[c.kind]}, ${periodText(c)}${c.before > 0 ? `, במקום ${money(c.before)}` : ""}</small></span>
           <span class="pl-amt">${money(c.amount)}<small>בחודש</small></span>
         </button>` }));
   const items = evs.concat(chs).sort((a, b) => a.k.localeCompare(b.k));
   return `
     <section class="card fc-plan">
       <div class="card-head"><h2>מה מתוכנן ב-${y}${qh("fcplan")}</h2></div>
-      ${items.length ? `<div class="pl-list">${items.map(x => x.html).join("")}</div>` : `<p class="hint" style="margin:0 0 12px">הוסיפו הוצאה שתגיע בחודש מסוים, כמו ביטוח שנתי או חופשה, או תקציב אחר לתקופה, כמו קייטנה ביולי ובאוגוסט. התחזית והחודשים יתעדכנו לבד.</p>`}
+      ${items.length ? `<div class="pl-list">${items.map(x => x.html).join("")}</div>` : `<p class="hint" style="margin:0 0 12px">הוסיפו הוצאה או הכנסה שתגיע בחודש מסוים, כמו ביטוח שנתי או מענק, או שינוי לתקופה, כמו קייטנה ביולי ובאוגוסט או העלאה במשכורת. התחזית והחודשים יתעדכנו לבד.</p>`}
       <div class="pl-add">
         <button class="ob-adddebt" id="plAddEv">${PLUS_SM}הוצאה חד־פעמית</button>
-        <button class="ob-adddebt" id="plAddCh">${PLUS_SM}תקציב לתקופה</button>
+        <button class="ob-adddebt" id="plAddInc">${PLUS_SM}הכנסה חד־פעמית</button>
+        <button class="ob-adddebt" id="plAddCh">${PLUS_SM}שינוי לתקופה (הוצאה או הכנסה)</button>
       </div>
     </section>`;
 }
@@ -3479,18 +3494,19 @@ function monthOptions(from, sel, n){
   for(let i = 0, k = from; i < n; i++, k = shiftYM(k, 1)) out += `<option value="${k}" ${k === sel ? "selected" : ""}>${ymLabel(k)}</option>`;
   return out;
 }
-function openEventSheet(id){
+function openEventSheet(id, type){
   const e = id ? (state.events || []).find(x => x.id === id) : null, cur = curYM();
+  const inc = (e ? e.type : type) === "income", W = inc ? "הכנסה" : "הוצאה";
   const start = e && e.ym < cur ? e.ym : cur;
   showSheet(`
-    <h3 id="sheetTitle">${e ? "עריכת הוצאה חד־פעמית" : "הוצאה חד־פעמית"}</h3>
-    <label class="lbl" for="evName">על מה</label>
-    <input class="field" id="evName" value="${e ? esc(e.name) : ""}" placeholder="למשל ביטוח רכב שנתי">
+    <h3 id="sheetTitle">${e ? `עריכת ${W} חד־פעמית` : `${W} חד־פעמית`}</h3>
+    <label class="lbl" for="evName">${inc ? "מה נכנס" : "על מה"}</label>
+    <input class="field" id="evName" value="${e ? esc(e.name) : ""}" placeholder="${inc ? "למשל מענק, החזר מס או בונוס" : "למשל ביטוח רכב שנתי"}">
     <div class="row2" style="grid-template-columns:1fr 1fr">
       <div><label class="lbl" for="evAmt">סכום</label><input class="field" id="evAmt" inputmode="decimal" placeholder="₪" value="${e ? e.amount : ""}"></div>
       <div><label class="lbl" for="evYM">באיזה חודש</label><select class="field" id="evYM">${monthOptions(start, e ? e.ym : cur, 36 + monthsBetween(start, cur))}</select></div>
     </div>
-    <p class="hint">בחודש הזה ההוצאה תופיע בהוצאות הקבועות, ותיספר בתחזית. בחודשים אחרים היא לא חוזרת.</p>
+    <p class="hint">${inc ? "בחודש הזה ההכנסה תופיע בהכנסות, ותיספר בתחזית. כשהכסף נכנס, מסמנים \"התקבל\". בחודשים אחרים היא לא חוזרת." : "בחודש הזה ההוצאה תופיע בהוצאות הקבועות, ותיספר בתחזית. בחודשים אחרים היא לא חוזרת."}</p>
     <div class="err" id="sErr" style="margin-top:8px"></div>
     <div class="actions" style="margin-top:8px">
       ${e ? `<button class="btn btn-danger" id="evDel">מחיקה</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
@@ -3498,13 +3514,13 @@ function openEventSheet(id){
     </div>`);
   if(!e) setTimeout(() => document.getElementById("evName").focus(), 280);
   const del = document.getElementById("evDel");
-  if(del) armDelete(del, "למחוק?", () => { state.events = state.events.filter(x => x.id !== e.id); syncAllEvents(); save(); closeSheet(); renderApp(); toast("ההוצאה נמחקה"); });
+  if(del) armDelete(del, "למחוק?", () => { state.events = state.events.filter(x => x.id !== e.id); syncAllEvents(); save(); closeSheet(); renderApp(); toast(inc ? "ההכנסה נמחקה" : "ההוצאה נמחקה"); });
   document.getElementById("evSave").onclick = () => {
     const name = document.getElementById("evName").value.trim(), amount = num(document.getElementById("evAmt").value), ym = document.getElementById("evYM").value;
-    if(!name){ document.getElementById("sErr").textContent = "הזינו על מה ההוצאה"; return; }
+    if(!name){ document.getElementById("sErr").textContent = inc ? "הזינו מה נכנס" : "הזינו על מה ההוצאה"; return; }
     if(!(amount > 0)){ document.getElementById("sErr").textContent = "הזינו סכום"; return; }
-    if(e) Object.assign(e, { name, amount, ym }); else (state.events = state.events || []).push({ id:uid(), name, amount, ym });
-    syncAllEvents(); save(); closeSheet(); renderApp(); toast(e ? "השינוי נשמר" : "ההוצאה נוספה לתוכנית");
+    if(e) Object.assign(e, { name, amount, ym }); else (state.events = state.events || []).push(Object.assign({ id:uid(), name, amount, ym }, inc ? { type:"income" } : {}));
+    syncAllEvents(); save(); closeSheet(); renderApp(); toast(e ? "השינוי נשמר" : inc ? "ההכנסה נוספה לתוכנית" : "ההוצאה נוספה לתוכנית");
   };
 }
 function openChangeSheet(id){
@@ -3512,17 +3528,20 @@ function openChangeSheet(id){
   const base = state.months[cur] || monthData(cur);
   const lineNames = Array.from(new Set(base.lines.fixed.filter(l => !l.debtId && !l.eventId && !l.chgId).map(l => l.name)));
   if(c && c.kind === "line" && !lineNames.includes(c.ref)) lineNames.push(c.ref);
-  const selVal = c ? (c.kind === "cat" ? "cat:" + c.ref : "line:" + c.ref) : "";
+  const incNames = Array.from(new Set(base.lines.income.filter(l => !l.eventId && !l.chgId).map(l => l.name)));
+  if(c && c.kind === "inc" && !incNames.includes(c.ref)) incNames.push(c.ref);
+  const selVal = c ? c.kind + ":" + c.ref : "";
   const start = c && c.from < cur ? c.from : cur;
   showSheet(`
-    <h3 id="sheetTitle">${c ? "עריכת תקציב לתקופה" : "תקציב לתקופה"}</h3>
+    <h3 id="sheetTitle">${c ? "עריכת שינוי לתקופה" : "שינוי לתקופה"}</h3>
     <label class="lbl" for="chWhat">מה משתנה</label>
     <select class="field" id="chWhat">
       <option value="" ${selVal ? "" : "selected"} disabled>בחרו</option>
       <optgroup label="הוצאות משתנות">${activeCats().map(k => `<option value="cat:${k.id}" ${selVal === "cat:" + k.id ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</optgroup>
       <optgroup label="הוצאות קבועות">${lineNames.map(n => `<option value="line:${esc(n)}" ${selVal === "line:" + n ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="new">הוצאה קבועה חדשה…</option></optgroup>
+      <optgroup label="הכנסות">${incNames.map(n => `<option value="inc:${esc(n)}" ${selVal === "inc:" + n ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="newinc">הכנסה חדשה…</option></optgroup>
     </select>
-    <div id="chNewWrap" hidden><label class="lbl" for="chNew">שם ההוצאה החדשה</label><input class="field" id="chNew" placeholder="למשל קייטנה"></div>
+    <div id="chNewWrap" hidden><label class="lbl" for="chNew" id="chNewLbl">שם ההוצאה החדשה</label><input class="field" id="chNew" placeholder="למשל קייטנה"></div>
     <p class="hint" id="chNow"></p>
     <label class="lbl" for="chAmt">סכום בחודש בתקופה הזו</label>
     <input class="field" id="chAmt" inputmode="decimal" placeholder="₪" value="${c ? c.amount : ""}">
@@ -3530,7 +3549,7 @@ function openChangeSheet(id){
       <div><label class="lbl" for="chFrom">מחודש</label><select class="field" id="chFrom">${monthOptions(start, c ? c.from : cur, 36 + monthsBetween(start, cur))}</select></div>
       <div><label class="lbl" for="chTo">עד חודש</label><select class="field" id="chTo"><option value="">בלי סוף</option>${monthOptions(start, c ? c.to : null, 48 + monthsBetween(start, cur))}</select></div>
     </div>
-    <p class="hint">החודשים בתקופה יקבלו את הסכום הזה, גם בתחזית. אחרי התקופה חוזרים לסכום הקודם. חודשים שכבר עברו לא משתנים.</p>
+    <p class="hint">החודשים בתקופה יקבלו את הסכום הזה, גם בתחזית. אחרי התקופה חוזרים לסכום הקודם. בלי חודש סיום, השינוי נשאר הלאה, למשל העלאה במשכורת. חודשים שכבר עברו לא משתנים.</p>
     <div class="err" id="sErr" style="margin-top:8px"></div>
     <div class="actions" style="margin-top:8px">
       ${c ? `<button class="btn btn-danger" id="chDel">מחיקה</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
@@ -3538,8 +3557,10 @@ function openChangeSheet(id){
     </div>`);
   const what = document.getElementById("chWhat"), from = document.getElementById("chFrom");
   const upd = () => {
-    const v = what.value, isNew = v === "new";
+    const v = what.value, isNew = v === "new" || v === "newinc";
     document.getElementById("chNewWrap").hidden = !isNew;
+    document.getElementById("chNewLbl").textContent = v === "newinc" ? "שם ההכנסה החדשה" : "שם ההוצאה החדשה";
+    document.getElementById("chNew").placeholder = v === "newinc" ? "למשל עבודה נוספת" : "למשל קייטנה";
     const nowEl = document.getElementById("chNow");
     if(!v || isNew){ nowEl.textContent = ""; return; }
     const [kind, ...rest] = v.split(":"), ref = rest.join(":");
@@ -3553,7 +3574,7 @@ function openChangeSheet(id){
     const err = document.getElementById("sErr"), v = what.value;
     if(!v){ err.textContent = "בחרו מה משתנה"; return; }
     let kind, ref;
-    if(v === "new"){ kind = "line"; ref = document.getElementById("chNew").value.trim(); if(!ref){ err.textContent = "הזינו שם להוצאה"; return; } }
+    if(v === "new" || v === "newinc"){ kind = v === "new" ? "line" : "inc"; ref = document.getElementById("chNew").value.trim(); if(!ref){ err.textContent = "הזינו שם"; return; } }
     else { const p = v.split(":"); kind = p[0]; ref = p.slice(1).join(":"); }
     const amount = Math.max(0, num(document.getElementById("chAmt").value)), f = from.value, t = document.getElementById("chTo").value || null;
     if(document.getElementById("chAmt").value.trim() === ""){ err.textContent = "הזינו סכום (אפשר 0)"; return; }
@@ -3561,7 +3582,7 @@ function openChangeSheet(id){
     const nid = c ? c.id : uid();
     if(c) removeChange(c.id);
     addChange({ id:nid, kind, ref, amount, from:f, to:t });
-    save(); closeSheet(); renderApp(); toast(c ? "השינוי נשמר" : "התקציב לתקופה נשמר");
+    save(); closeSheet(); renderApp(); toast(c ? "השינוי נשמר" : "השינוי לתקופה נשמר");
   };
 }
 /* ---------- savings tab wrapper ---------- */
@@ -3903,9 +3924,9 @@ function summaryCardHTML(r, ym){
   const incomeEst = m.lines.income.some(l => l.actual == null && (l.plan || 0) > 0);
   const fixedEst = ["fixed","extra"].some(k => m.lines[k].some(l => l.actual == null && (l.plan || 0) > 0));
   const fixedPlan = r.fixedPlan + r.extraPlan, fixedEff = r.fixedEff + r.extraEff;
-  const planRem = r.incomePlan - r.saving - fixedPlan - r.envPlan;
+  const planRem = r.incomePlan - r.bizHoldPlan - r.saving - fixedPlan - r.envPlan;
   const tile = (cls, label, val, plan, est) => `
-    <div class="wf-tile ${cls}"><span>${label}</span><b class="${est ? "est" : ""}">${money(val)}</b><small>תכנון ${money(plan)}</small></div>`;
+    <div class="wf-tile ${cls}"><span>${label}</span><b class="${est ? "est" : ""}">${money(Math.round(val))}</b><small>תכנון ${money(Math.round(plan))}</small></div>`;
   const verdict = r.incomePlan <= 0
     ? `<p class="wf-note over">עוד לא הוגדרה הכנסה לחודש הזה.</p>`
     : planRem > 0
@@ -3943,7 +3964,7 @@ function homeHTML(){
   else if(ym < curYM()) sub = `מה שנשאר בסוף ${monthNameOf(ym)}, אחרי החיסכון וההוצאות.`;
   else sub = `תכנון לחודש שעוד לא התחיל.`;
 
-  const usedRatio = income > 0 ? Math.min(1, (r.savingEff + spent) / income) : 0;
+  const usedRatio = income > 0 ? Math.min(1, Math.max(0, income - Math.max(0, avail)) / income) : 0;
   const savRatio = income > 0 ? Math.min(1, r.savingEff / income) : 0;
 
   const install = (BUILD !== "file" && isIOS() && !isStandalone() && !state.hideInstall) ? `
@@ -3969,7 +3990,7 @@ function homeHTML(){
       <span><b>הגיע זמן לגיבוי</b>${state.lastBackup ? `הגיבוי האחרון היה לפני ${daysSince(state.lastBackup)} ימים.` : "עוד לא נשמר גיבוי של הנתונים."}</span>
       <span class="go">לגיבוי</span>
     </button>` : "";
-  const incomeNote = r.incomeAct > 0 ? "לפי מה שנכנס בפועל" : "לפי התכנון";
+  const incomeNote = (r.incomeAct > 0 ? "לפי מה שנכנס בפועל" : "לפי התכנון") + (r.bizHold > 0 ? `, מתוכן ${money(r.bizHold)} בצד למס` : "");
   const preStart = ym < curYM() && !isTracked(ym) ? `
     <button class="nudge" id="preStart">
       <span><b>${monthNameOf(ym)} לפני שהתחלתם</b>החיסכון של החודש הזה לא נספר לבד. חסכתם בו? לחצו והזינו כמה.</span>
@@ -4144,7 +4165,7 @@ function lineRowHTML(k, l, paidLabel){
       <button class="fmain" data-line="${k}:${l.id}">
         <span class="cico">${(() => { const d = l.debtId && (state.debts || []).find(x => x.id === l.debtId); return d ? DEBT_TYPES[d.type].ic : iconFor(l.name); })()}</span>
         <span class="cmain"><b>${esc(l.name)}</b><small class="st-${meta.cls}">${meta.text}</small></span>
-        <span class="camt"><b class="${paid ? "" : "est"}">${amt ? money(amt) : "–"}</b>${paid && l.actual !== (l.plan || 0) && l.plan ? `<small>תכנון ${money(l.plan)}</small>` : ""}</span>
+        <span class="camt"><b class="${paid ? "" : "est"}">${amt ? money(amt) : "–"}</b>${l.biz && k === "income" ? `<small>${money(bizHoldOf(l, true))} בצד למס</small>` : paid && l.actual !== (l.plan || 0) && l.plan ? `<small>תכנון ${money(l.plan)}</small>` : ""}</span>
       </button>
     </div>`;
 }
@@ -5075,6 +5096,7 @@ function bindApp(){
   app.querySelectorAll("[data-plev]").forEach(b => b.onclick = () => openEventSheet(b.dataset.plev));
   app.querySelectorAll("[data-plch]").forEach(b => b.onclick = () => openChangeSheet(b.dataset.plch));
   const pe = document.getElementById("plAddEv"); if(pe) pe.onclick = () => openEventSheet();
+  const pi = document.getElementById("plAddInc"); if(pi) pi.onclick = () => openEventSheet(null, "income");
   const plc = document.getElementById("plAddCh"); if(plc) plc.onclick = () => openChangeSheet();
   app.querySelectorAll("#addDebt").forEach(b => b.onclick = () => openDebtSheet());
   app.querySelectorAll("[data-debt]").forEach(b => b.onclick = () => { const d = debts().find(x => x.id === b.dataset.debt); if(d.type === "overdraft" && !d.done) openOverdraftSheet(d); else openDebtSheet(d.id); });
@@ -5202,6 +5224,8 @@ function openLineSheet(k, id){
     </div>
     ${S.isIncome ? "" : `<label class="lbl" for="lDay">יום חיוב בחודש (לא חובה)</label>
     <select class="field" id="lDay"><option value="">לא מוגדר</option>${Array.from({length:31}, (_, i) => `<option value="${i+1}" ${l && l.day === i+1 ? "selected" : ""}>${i+1} בחודש</option>`).join("")}</select>`}
+    ${S.isIncome ? `<label class="tgl-row"><input type="checkbox" id="lBiz" ${l && l.biz ? "checked" : ""}><span>הכנסה מעסק (עצמאי)<small>חלק מההכנסה נשמר בצד למס הכנסה ולביטוח לאומי, ולא נספר ככסף פנוי.</small></span></label>
+    <div id="lBizWrap" ${l && l.biz ? "" : "hidden"}><label class="lbl" for="lBizPct">כמה אחוז לשמור בצד</label><input class="field" id="lBizPct" inputmode="decimal" value="${l && l.bizPct != null ? l.bizPct : BIZ_PCT}"><p class="hint">ההמלצה הרגילה היא כ-40%. רואה החשבון יכול לומר לכם את האחוז המדויק.</p></div>` : ""}
     <p class="hint">${S.isIncome ? "את הסכום בפועל מזינים כשהכסף נכנס לחשבון." : "משאירים ריק עד שהתשלום יורד. עד אז נספר הסכום המתוכנן."}</p>
     <label class="lbl" for="lNote">הערה (לא חובה)</label>
     <input class="field" id="lNote" value="${l ? esc(l.note || "") : ""}">
@@ -5211,6 +5235,7 @@ function openLineSheet(k, id){
       <button class="btn btn-primary" id="lSave">שמירה</button>
     </div>`);
   if(!l) setTimeout(() => document.getElementById("lName").focus(), 280);
+  const bz = document.getElementById("lBiz"); if(bz) bz.onchange = () => document.getElementById("lBizWrap").hidden = !bz.checked;
   const del = document.getElementById("lDel");
   if(del) armDelete(del, "למחוק?", () => { m.lines[k] = m.lines[k].filter(x => x.id !== l.id); if(l.eventId) state.events = (state.events || []).filter(e => e.id !== l.eventId); save(); closeSheet(); renderApp(); toast("השורה נמחקה"); });
   document.getElementById("lSave").onclick = () => {
@@ -5220,6 +5245,7 @@ function openLineSheet(k, id){
     const dSel = document.getElementById("lDay");
     const data = { name, plan:num(document.getElementById("lPlan").value), actual: actRaw === "" ? null : num(actRaw), note:document.getElementById("lNote").value.trim() };
     if(dSel) data.day = dSel.value ? Number(dSel.value) : null;
+    if(bz){ data.biz = bz.checked; if(bz.checked){ const pc = num(document.getElementById("lBizPct").value); data.bizPct = Math.min(90, Math.max(0, pc)); } else delete data.bizPct; }
     if(l && k !== "income"){ if(data.actual == null && l.actual != null) data.noAuto = true; else if(data.actual != null) data.noAuto = false; if(data.actual !== l.actual) data.autoPaid = false; }
     const wasAct = l ? l.actual : null;
     if(l) Object.assign(l, data); else m.lines[k].push(Object.assign({ id:uid() }, data));
