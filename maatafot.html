@@ -645,6 +645,12 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .fu-main small,.fu-amt small{font-size:13px;color:var(--ink-2)}
 .fu-amt{text-align:left;display:flex;flex-direction:column;align-items:flex-end}
 .fu-amt b{color:var(--ok);font-weight:700}
+.fu-year{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.fu-year h3{margin:0;font-size:17px;font-weight:700}
+.fu-year span{font-size:14px;color:var(--ink-2)}.fu-year span b{color:var(--ok);font-weight:700}
+.fu-later{margin-top:18px}.fu-later h3{font-size:15px;color:var(--ink-2)}
+.fu-what{font-size:14px;color:var(--ink)}.fu-what small{display:block;font-size:13px;color:var(--ink-2)}
+.fu-dot.mix{background:linear-gradient(90deg,#D2531A 50%,#7A3BE6 50%)}
 .fu-total{margin:10px 0 0;padding:12px;border-radius:14px;background:var(--ok-soft);color:var(--ink);font-size:14.5px;line-height:1.55}
 .sp-fixed summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 0 6px;cursor:pointer;font-size:15px}
 .sp-fixed summary::-webkit-details-marker{display:none}
@@ -1905,8 +1911,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 68;
+const APP_VERSION = 69;
 const WHATS_NEW = [
+  { v:69, ic:"calendar-days", t:"מתי יתפנה כסף, לפי שנים", d:"בהוצאות ← קבועות, הכרטיס \"מתי יתפנה כסף\" מסודר עכשיו לפי שנים: לכל שנה כמה כסף יתפנה בה, תשלומים שנגמרים באותו חודש מופיעים יחד, ו״סה״כ״ מראה כמה מתפנה בחודש עד אז. שנים רחוקות מופיעות למטה, ב״בהמשך״." },
   { v:68, ic:"shield-check", t:"קרן חירום ויתרה בעו״ש", d:"במטרות רואים לכמה חודשי מחיה מספיקה קרן החירום, ואפשר לקבוע את היעד בחודשים. ובחיסכון ← תחזית מזינים את היתרה בעו״ש ומינימום, והאפליקציה מתריעה מראש על חודש שבו היתרה צפויה לרדת מתחתיו." },
   { v:67, ic:"calculator", t:"פירעון מוקדם של הלוואה", d:"בחיסכון ← חובות: מחשבון שמראה כמה תחסכו בריבית אם תפרעו חלק מהלוואה, ואם עדיף לקצר את התקופה או להקטין את ההחזר. בלחיצה מוסיפים את הפירעון לתוכנית, והתחזית מתעדכנת." },
   { v:66, ic:"piggy-bank", t:"תכנון הכנסות", d:"בחיסכון ← תחזית מוסיפים הכנסה חד־פעמית, כמו מענק או החזר מס, ושינוי בהכנסה מחודש מסוים, כמו העלאה במשכורת. ולעצמאים: בעריכת מקור הכנסה מסמנים \"הכנסה מעסק\", ו-40% ממנה נשמרים בצד למס ולביטוח לאומי." },
@@ -2056,7 +2063,7 @@ const HELP = {
   checking: ["יתרה בעו״ש", "מזינים כמה יש היום בעו״ש ואת הסכום שלא רוצים לרדת ממנו. היתרה בסוף החודש הזה מחושבת לפי מה שעוד צפוי להיכנס ולצאת, ובכל חודש אחריו: הכנסות, פחות הוצאות, פחות יעד החיסכון. זו הערכה לפי התכנון, וכדאי לעדכן את היתרה מדי פעם לפי אפליקציית הבנק."],
   fcplan: ["מה מתוכנן", "הוצאה או הכנסה חד־פעמית מופיעה רק בחודש שבחרתם, ובתחזית. שינוי לתקופה משנה סכום של הוצאה משתנה, הוצאה קבועה או הכנסה מחודש מסוים, ואם בחרתם חודש סיום, אחריו חוזרים לסכום הקודם. חודשים שכבר עברו לא משתנים."],
   fcast:  ["תחזית שנתית", "כמה צפוי להישאר בכל חודש: ההכנסות פחות כל ההוצאות. בחודשים שעברו רואים מה קרה בפועל, ובחודשים הבאים את התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד שהן נגמרות. הקו המקווקו הוא יעד החיסכון החודשי, מצטבר."],
-  freeup: ["מתי יתפנה כסף", "לכל עסקה בתשלומים ולכל הלוואה: מתי התשלום האחרון, וכמה כסף מתפנה בכל חודש אחרי זה. בהלוואה בריבית משתנה המועד הוא הערכה."],
+  freeup: ["מתי יתפנה כסף", "מסודר לפי שנים: באיזה חודש נגמרת כל עסקה בתשלומים וכל הלוואה, כמה כסף מתפנה מאותו חודש, ו״סה״כ״ הוא כמה מתפנה בחודש עד אז, לעומת היום. שנים רחוקות יותר מופיעות למטה, ב״בהמשך״. בהלוואה בריבית משתנה המועד הוא הערכה."],
   tsfix:  ["הוצאות קבועות", "כמה מהתשלומים הקבועים כבר ירדו מהחשבון. תשלום עם יום חיוב מסומן \"שולם\" לבד ביום הזה. תשלום בלי יום חיוב מסמנים בעיגול. לחיצה על שורה פותחת עריכה, כולל יום החיוב."],
   yrsave: ["קופת החיסכון", "מה שנחסך השנה, פחות מה שעבר למטרות. החיסכון מחושב לבד בסוף כל חודש: ההכנסה פחות כל ההוצאות. העברתם בפועל סכום אחר? מעדכנים בלחיצה על החודש."],
   yrgoal: ["נצבר למטרות", "כמה כסף כבר מיועד למטרות. בסוף כל חודש, ההפרשה של כל מטרה נכנסת לבד מהחיסכון של החודש. ההפרשות נכנסות מהחודש שבו נוספה המטרה, והמטרה הראשונה ברשימה מתמלאת קודם."],
@@ -2966,21 +2973,41 @@ function freeUpList(){
     return { d, ym:e.ym, after:shiftYM(e.ym, 1), amt:Math.round((e.lastP || d.payment) * 100) / 100, inst:d.type === "installments", est:d.type === "loan" && (d.rate || 0) > 0 && d.track && d.track !== "ריבית קבועה" };
   }).filter(Boolean).sort((a,b) => a.ym.localeCompare(b.ym) || b.amt - a.amt);
 }
+/* Grouped by the year the money frees up: this year and next in full, later years in a short "later" list.
+   Deals that end in the same month share one row; the small line shows how much is freed in total by then. */
 function freeUpHTML(){
   const xs = freeUpList(); if(!xs.length) return "";
+  const months = [];
+  xs.forEach(x => { const g = months[months.length - 1]; if(g && g.after === x.after) g.items.push(x); else months.push({ after:x.after, items:[x] }); });
   let acc = 0;
-  const rows = xs.map(x => { acc += x.amt; return `
-      <li><span class="fu-dot ${x.inst ? "inst" : "loan"}"></span>
-        <span class="fu-main"><b>${esc(x.d.name)}</b><small>${x.inst ? "תשלום אחרון" : "החזר אחרון"} ב${ymLabel(x.ym)}${x.est ? ", בערך" : ""}</small></span>
-        <span class="fu-amt"><b>+${money(x.amt)}</b><small>מ${monthNameOf(x.after)}</small></span></li>`; }).join("");
-  const last = xs[xs.length - 1], yr = curYM().slice(0, 4);
-  const inYear = xs.filter(x => x.ym.slice(0, 4) === yr), yearSum = inYear.reduce((a,x) => a + x.amt, 0);
-  const yearPart = inYear.length && inYear.length < xs.length ? `עד סוף ${yr} יתפנו <b>${money(yearSum)}</b> בחודש. ` : "";
+  months.forEach(g => { g.amt = Math.round(g.items.reduce((a,x) => a + x.amt, 0) * 100) / 100; acc += g.amt; g.acc = Math.round(acc * 100) / 100; });
+  const y0 = Number(curYM().slice(0, 4));
+  let nearMax = y0 + 1;
+  if(!months.some(g => Number(g.after.slice(0, 4)) <= nearMax)) nearMax = Number(months[0].after.slice(0, 4));
+  const near = months.filter(g => Number(g.after.slice(0, 4)) <= nearMax), later = months.filter(g => Number(g.after.slice(0, 4)) > nearMax);
+  const dot = g => { const t = new Set(g.items.map(x => x.inst ? "inst" : "loan")); return t.size === 1 ? [...t][0] : "mix"; };
+  const what = g => {
+    const one = g.items.length === 1, x = g.items[0];
+    const kind = g.items.every(i => i.inst) ? "תשלום אחרון" : g.items.every(i => !i.inst) ? "החזר אחרון" : "סיום";
+    return `${esc(g.items.map(i => i.d.name).join(", "))}<small>${kind} ב${ymLabel(x.ym)}${g.items.some(i => i.est) ? ", בערך" : ""}</small>`;
+  };
+  const row = (g, withYear) => `
+      <li><span class="fu-dot ${dot(g)}"></span>
+        <span class="fu-main"><b>מ${withYear ? ymLabel(g.after) : monthNameOf(g.after)}</b><span class="fu-what">${what(g)}</span></span>
+        <span class="fu-amt"><b>+${money(g.amt)}</b>${g.acc !== g.amt ? `<small>סה״כ ${money(g.acc)}</small>` : ""}</span></li>`;
+  const years = [...new Set(near.map(g => g.after.slice(0, 4)))];
+  const yearBlocks = years.map(y => {
+    const gs = near.filter(g => g.after.slice(0, 4) === y), sum = gs.reduce((a,g) => a + g.amt, 0);
+    return `<div class="fu-year"><h3>${y}</h3><span>יתפנו <b>${money(Math.round(sum * 100) / 100)}</b> בחודש</span></div><ul class="fu-list">${gs.map(g => row(g, false)).join("")}</ul>`;
+  }).join("");
+  const lastNear = near[near.length - 1];
+  const laterBlock = later.length ? `<div class="fu-year fu-later"><h3>בהמשך</h3></div><ul class="fu-list">${later.map(g => row(g, true)).join("")}</ul>` : "";
   return `
     <section class="card fu" aria-labelledby="fuT">
       <div class="card-head"><h2 id="fuT">מתי יתפנה כסף${qh("freeup")}</h2></div>
-      <ul class="fu-list">${rows}</ul>
-      <p class="fu-total">${yearPart}בסך הכול יתפנו <b>${money(acc)}</b> בחודש, החל מ${ymLabel(last.after)}. כדאי להחליט מראש לאן הכסף הזה ילך, למשל לחיסכון.</p>
+      ${yearBlocks}
+      <p class="fu-total">מ${ymLabel(lastNear.after)} יישארו לכם כל חודש <b>${money(lastNear.acc)}</b> יותר מהיום. כדאי להחליט מראש לאן הכסף הזה ילך, למשל לחיסכון.</p>
+      ${laterBlock}
     </section>`;
 }
 /* ---------- loan / installments form (onboarding + "new debt" sheet) ----------
