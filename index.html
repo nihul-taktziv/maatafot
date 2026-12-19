@@ -865,6 +865,17 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .pl-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none}
 .pl-ic.ev{background:#B5179E1f;color:#B5179E}
 .pl-ic.inc{background:var(--seal-soft);color:var(--seal)}
+.pl-ic.pp{background:#7A3BE61f;color:#7A3BE6}
+.pp-mode{margin:6px 0 4px;grid-template-columns:1fr 1fr}
+.pp-mode button{font-size:13.5px;line-height:1.3;padding:8px 6px}
+.pp-out{margin-top:10px}
+.pp-big{display:flex;justify-content:space-between;align-items:baseline;background:var(--seal-soft);border-radius:14px;padding:12px 14px}
+.pp-big span{font-size:14px}
+.pp-big b{font-size:22px}
+.pp-list{margin:10px 0 0;padding:0 18px 0 0;font-size:14.5px;line-height:1.55}
+.pp-go span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.pp-go span b{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.pp-go span small{font-size:12.5px;color:var(--ink-2);font-weight:400}
 .pl-amt.pos{color:var(--seal)}
 .fu-dot.tax{background:#8A6D1F}
 .pl-ic.ch{background:var(--seal-soft, #E9EDFB);color:var(--seal)}
@@ -1349,7 +1360,8 @@ function mkLine(name, plan){ return { id:uid(), name, plan:plan||0, actual:null,
 function cloneLines(lines){
   const out = {};
   const doneIds = new Set((state && state.debts || []).filter(d => d.done).map(d => d.id));
-  ["income","fixed","extra"].forEach(k => out[k] = (lines[k] || []).filter(l => !(l.debtId && doneIds.has(l.debtId)) && !l.eventId).map(l => Object.assign({ id:uid(), name:l.name, plan:l.plan, actual:null, note:l.note || "", day:l.day || null }, l.debtId ? { debtId:l.debtId } : {}, l.chgId ? { chgId:l.chgId } : {}, l.biz ? { biz:true, bizPct:l.bizPct } : {})));
+  const payOf = id => { const d = (state && state.debts || []).find(x => x.id === id); return d && d.type !== "overdraft" && d.payment > 0 ? d.payment : null; };
+  ["income","fixed","extra"].forEach(k => out[k] = (lines[k] || []).filter(l => !(l.debtId && doneIds.has(l.debtId)) && !l.eventId).map(l => Object.assign({ id:uid(), name:l.name, plan:(l.debtId && payOf(l.debtId)) || l.plan, actual:null, note:l.note || "", day:l.day || null }, l.debtId ? { debtId:l.debtId } : {}, l.chgId ? { chgId:l.chgId } : {}, l.biz ? { biz:true, bizPct:l.bizPct } : {})));
   return out;
 }
 function defaultLines(income){
@@ -1475,7 +1487,7 @@ function syncEventLines(m, ym){
   evs.forEach(e => {
     const L = m.lines[sec(e)], l = L.find(x => x.eventId === e.id);
     if(l){ l.name = e.name; if(l.actual == null) l.plan = e.amount; }
-    else L.push({ id:uid(), name:e.name, plan:e.amount, actual:null, note:"", day:null, eventId:e.id });
+    else L.push(Object.assign({ id:uid(), name:e.name, plan:e.amount, actual:null, note:"", day:null, eventId:e.id }, e.prepayOf ? { prepayOf:e.prepayOf } : {}));
   });
 }
 /* Business income: part of it (40% unless set otherwise) is put aside for income tax and national insurance, so it is not counted as money to spend or save. */
@@ -1882,8 +1894,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 66;
+const APP_VERSION = 67;
 const WHATS_NEW = [
+  { v:67, ic:"calculator", t:"פירעון מוקדם של הלוואה", d:"בחיסכון ← חובות: מחשבון שמראה כמה תחסכו בריבית אם תפרעו חלק מהלוואה, ואם עדיף לקצר את התקופה או להקטין את ההחזר. בלחיצה מוסיפים את הפירעון לתוכנית, והתחזית מתעדכנת." },
   { v:66, ic:"piggy-bank", t:"תכנון הכנסות", d:"בחיסכון ← תחזית מוסיפים הכנסה חד־פעמית, כמו מענק או החזר מס, ושינוי בהכנסה מחודש מסוים, כמו העלאה במשכורת. ולעצמאים: בעריכת מקור הכנסה מסמנים \"הכנסה מעסק\", ו-40% ממנה נשמרים בצד למס ולביטוח לאומי." },
   { v:65, ic:"calendar-check", t:"תכנון מראש וקופות מצטברות", d:"בחיסכון ← תחזית מוסיפים הוצאה חד־פעמית לחודש מסוים, או תקציב אחר לתקופה, והחודשים והתחזית מתעדכנים לבד. ובעריכת קטגוריה אפשר לסמן \"קופה מצטברת\": מה שלא הוצאתם עובר לחודש הבא." },
   { v:64, ic:"chart-column", t:"תחזית שנתית", d:"בחיסכון ← תחזית: כמה צפוי להצטבר עד סוף השנה, איפה צפוי חוסר, וטבלה של כל חודש עם הוצאות, עודף וחיסכון מצטבר. תשלומים והלוואות נספרים רק עד שהם נגמרים." },
@@ -2816,10 +2829,65 @@ function debtBalance(d, upto){
     return (!upto || upto >= d.startYM) ? d.original : null;
   }
   if(upto && upto < d.startYM) return null;
-  const paid = Object.keys(d.paid || {}).filter(k => !upto || k <= upto).reduce((a,k) => a + d.paid[k], 0);
-  return Math.max(0, d.original - paid);
+  const sumOf = o => Object.keys(o || {}).filter(k => !upto || k <= upto).reduce((a,k) => a + o[k], 0);
+  return Math.max(0, d.original - sumOf(d.paid) - sumOf(d.prepaid));
+}
+/* ---------- early repayment ----------
+   A planned early repayment is a one-time expense (an event with prepayOf) in its month. Once it is marked paid,
+   the balance goes down by the amount; "payment" mode also lowers the monthly payment from the next month. */
+function pendingPrepays(d){ const cur = curYM(); return (state.events || []).filter(e => e.prepayOf === d.id && e.ym >= cur && !((d.prepaid || {})[e.ym] != null)); }
+function debtFrom(d){ return d.paid && d.paid[curYM()] != null ? shiftYM(curYM(), 1) : curYM(); }
+/* Month by month: interest, the regular payment, then any early repayment in that month. */
+function loanSim(B, ratePct, P, from, nLeft, prepays){
+  const r = (ratePct || 0) / 1200, pay = {}, pre = prepays || [];
+  let total = 0, k = from, i = 0;
+  const applyPre = x => { const a = Math.min(x.amount, Math.max(0, B)); B -= a; total += a; if(x.mode === "payment" && B > 0.5) P = loanPayment(B, ratePct, Math.max(1, nLeft - i)); };
+  pre.filter(x => x.ym < from).forEach(applyPre);
+  if(B <= 0.5) return { pay, total, end:shiftYM(from, -1), n:0, lastP:P };
+  if(r > 0 && P <= B * r) return { never:true };
+  while(i < 600){
+    const p = Math.min(P, B + B * r); B = B + B * r - p; total += p; pay[k] = (pay[k] || 0) + p;
+    i++;
+    pre.filter(x => x.ym === k).forEach(applyPre);
+    if(B <= 0.5) break;
+    k = shiftYM(k, 1);
+  }
+  return { pay, total, end:k, n:i, lastP:P };
+}
+function debtSim(d, extra, skipId){
+  const base = debtEtaBase(d); if(!base || base.done || base.never) return null;
+  const pre = pendingPrepays(d).filter(e => e.id !== skipId).map(e => ({ ym:e.ym, amount:e.amount, mode:e.mode })).concat(extra || []);
+  return loanSim(debtBalance(d), d.rate, d.payment, debtFrom(d), base.n, pre);
 }
 function debtEta(d){
+  if(d.type !== "overdraft" && pendingPrepays(d).length){
+    const sim = debtSim(d); if(!sim) return debtEtaBase(d);
+    if(sim.never) return { never:true };
+    return sim.n ? { n:sim.n, ym:sim.end, lastP:sim.lastP } : { done:true };
+  }
+  return debtEtaBase(d);
+}
+function setDebtPayment(d, P, afterYM){
+  d.payment = P;
+  liveMonths().filter(k => k > afterYM).forEach(k => state.months[k].lines.fixed.forEach(l => { if(l.debtId === d.id && l.actual == null) l.plan = P; }));
+}
+function syncPrepayLine(l, ym){
+  const d = debts().find(x => x.id === l.prepayOf); if(!d) return null;
+  const ev = (state.events || []).find(e => e.id === l.eventId);
+  d.prepaid = d.prepaid || {};
+  const had = d.prepaid[ym];
+  if(l.actual != null && l.actual > 0){
+    if(had !== l.actual){
+      d.prepaid[ym] = l.actual;
+      if(ev && ev.mode === "payment" && ev.prevPayment == null && ev.baseEnd){ ev.prevPayment = d.payment; setDebtPayment(d, loanPayment(debtBalance(d), d.rate, Math.max(1, monthsBetween(ym, ev.baseEnd))), ym); }
+    }
+  } else if(had != null){
+    delete d.prepaid[ym];
+    if(ev && ev.prevPayment != null){ setDebtPayment(d, ev.prevPayment, ym); delete ev.prevPayment; }
+  }
+  return d;
+}
+function debtEtaBase(d){
   const B = debtBalance(d), P = d.payment || 0;
   if(B <= 0) return { done:true };
   if(d.type === "overdraft" || P <= 0) return null;
@@ -2834,13 +2902,20 @@ function syncDebts(ym){
   const m = state.months[ym]; if(!m || !state.debts || !state.debts.length) return;
   let msg = null;
   ["fixed","extra"].forEach(k => (m.lines[k] || []).forEach(l => {
+    if(l.prepayOf){
+      const d = syncPrepayLine(l, ym); if(!d) return;
+      const doneNow = debtBalance(d) <= 0.5;
+      if(doneNow && !d.done){ d.done = true; d.doneYM = ym; msg = `סיימת לשלם את ${d.name}!`; }
+      else if(!doneNow && d.done){ d.done = false; d.doneYM = null; }
+      return;
+    }
     if(!l.debtId) return;
     const d = state.debts.find(x => x.id === l.debtId);
     if(!d || d.type === "overdraft") return;
     d.paid = d.paid || {};
     const had = d.paid[ym];
     if(l.actual != null && l.actual > 0){
-      const before = d.original - Object.keys(d.paid).filter(x => x !== ym).reduce((a,x) => a + d.paid[x], 0);
+      const before = d.original - Object.keys(d.paid).filter(x => x !== ym).reduce((a,x) => a + d.paid[x], 0) - Object.keys(d.prepaid || {}).filter(x => x < ym).reduce((a,x) => a + d.prepaid[x], 0);
       const interest = Math.max(0, before) * (d.rate || 0) / 1200;
       const principal = Math.min(Math.max(0, before), Math.max(0, l.actual - interest));
       if(had !== principal) d.paid[ym] = Math.round(principal * 100) / 100;
@@ -2874,7 +2949,7 @@ function lineGroup(l){
 function freeUpList(){
   return debts().filter(d => !d.done && d.type !== "overdraft" && (d.payment || 0) > 0).map(d => {
     const e = debtEta(d); if(!e || e.done || e.never) return null;
-    return { d, ym:e.ym, after:shiftYM(e.ym, 1), amt:d.payment, inst:d.type === "installments", est:d.type === "loan" && (d.rate || 0) > 0 && d.track && d.track !== "ריבית קבועה" };
+    return { d, ym:e.ym, after:shiftYM(e.ym, 1), amt:Math.round((e.lastP || d.payment) * 100) / 100, inst:d.type === "installments", est:d.type === "loan" && (d.rate || 0) > 0 && d.track && d.track !== "ריבית קבועה" };
   }).filter(Boolean).sort((a,b) => a.ym.localeCompare(b.ym) || b.amt - a.amt);
 }
 function freeUpHTML(){
@@ -3044,7 +3119,7 @@ function debtsHTML(){
     let sub;
     if(d.done) sub = `<span class="st-ok">שולם במלואו${d.doneYM ? " ב" + monthNameOf(d.doneYM) : ""}</span>`;
     else if(d.type === "overdraft"){ const ks = Object.keys(d.history || {}).sort(); sub = ks.length ? `עודכן ב${monthNameOf(ks[ks.length-1])}` : "עדכנו את היתרה פעם בחודש"; }
-    else sub = `${money(d.payment)} בחודש<span class="sep"></span>${eta && eta.never ? `<span class="st-over">ההחזר לא מכסה את הריבית</span>` : eta && eta.ym ? `צפוי להסתיים ב${ymLabel(eta.ym)}` : ""}`;
+    else sub = `${money(d.payment)} בחודש${pendingPrepays(d).length ? `<span class="sep"></span>פירעון מוקדם ב${monthNameOf(pendingPrepays(d)[0].ym)}` : ""}<span class="sep"></span>${eta && eta.never ? `<span class="st-over">ההחזר לא מכסה את הריבית</span>` : eta && eta.ym ? `צפוי להסתיים ב${ymLabel(eta.ym)}` : ""}`;
     return `
       <button class="crow" data-debt="${d.id}">
         <span class="cico">${meta.ic}</span>
@@ -3063,6 +3138,7 @@ function debtsHTML(){
     ${series.length >= 2 ? `<section class="card" style="margin-top:14px"><div class="card-head"><h2>החובות לאורך זמן${qh("debtch")}</h2></div>${lineChartSVG(series)}</section>` : ""}
     <div class="sec-head"><h2>החובות שלי${qh("debts")}</h2><button class="link-btn" id="addDebt">${PLUS_SM}חוב</button></div>
     <div class="list">${active.map(row).join("") || `<div class="empty">אין חובות פעילים. כל הכבוד!</div>`}</div>
+    ${prepayLoans().length ? `<button class="go-list pp-go" id="ppOpen"><span><b>${svgIcon("calculator", 18)}מחשבון פירעון מוקדם</b><small>כמה תחסכו אם תפרעו חלק מהלוואה</small></span>${ICONS.next}</button>` : ""}
     ${doneDs.length ? `<div class="sec-head"><h2>שולמו</h2></div><div class="list">${doneDs.map(row).join("")}</div>` : ""}
     <p class="sec-sub" style="margin-top:12px">את יתרת המינוס בבנק מעדכנים פעם בחודש, בלחיצה עליו או בניתוח החודש.</p>`;
 }
@@ -3362,8 +3438,10 @@ function forecastMonth(ym){
     o.tax = (src.lines.income || []).reduce((a, l) => a + bizHoldOf(l, false), 0);
     debts().forEach(d => {
       if(d.done || d.type === "overdraft" || !((d.payment || 0) > 0) || (d.startYM && ym < d.startYM)) return;
+      const key = d.type === "installments" ? "inst" : "loan";
+      if(pendingPrepays(d).length){ const sim = debtSim(d); if(sim && !sim.never){ o[key] += sim.pay[ym] || 0; return; } }
       const e = debtEta(d); if(e && (e.done || (e.ym && ym > e.ym))) return;
-      o[d.type === "installments" ? "inst" : "loan"] += d.payment;
+      o[key] += d.payment;
     });
   }
   o.total = o.fixed + o.inst + o.loan + o.event + o.tax + o.variable;
@@ -3469,8 +3547,8 @@ function planCardHTML(y){
   const ys = String(y), cur = curYM();
   const evs = (state.events || []).filter(e => e.ym.slice(0, 4) === ys).map(e => ({ k:e.ym, html:`
         <button class="pl-row" data-plev="${e.id}">
-          <span class="pl-ic ${e.type === "income" ? "inc" : "ev"}">${svgIcon(e.type === "income" ? "piggy-bank" : "calendar-check", 18)}</span>
-          <span class="pl-main"><b>${esc(e.name)}</b><small>${e.type === "income" ? "הכנסה" : "הוצאה"} חד־פעמית ב${ymLabel(e.ym)}${e.ym < cur ? ", עבר" : ""}</small></span>
+          <span class="pl-ic ${e.type === "income" ? "inc" : e.prepayOf ? "pp" : "ev"}">${svgIcon(e.type === "income" ? "piggy-bank" : e.prepayOf ? "landmark" : "calendar-check", 18)}</span>
+          <span class="pl-main"><b>${esc(e.name)}</b><small>${e.prepayOf ? `ב${ymLabel(e.ym)}, ${e.mode === "payment" ? "להקטנת ההחזר" : "לקיצור התקופה"}` : `${e.type === "income" ? "הכנסה" : "הוצאה"} חד־פעמית ב${ymLabel(e.ym)}`}${e.ym < cur ? ", עבר" : ""}</small></span>
           <span class="pl-amt${e.type === "income" ? " pos" : ""}"><span>${e.type === "income" ? "+" : ""}${money(e.amount)}</span></span>
         </button>` }));
   const chs = (state.changes || []).filter(c => c.from.slice(0, 4) <= ys && (!c.to || c.to.slice(0, 4) >= ys)).map(c => ({ k:c.from, html:`
@@ -3488,6 +3566,7 @@ function planCardHTML(y){
         <button class="ob-adddebt" id="plAddEv">${PLUS_SM}הוצאה חד־פעמית</button>
         <button class="ob-adddebt" id="plAddInc">${PLUS_SM}הכנסה חד־פעמית</button>
         <button class="ob-adddebt" id="plAddCh">${PLUS_SM}שינוי לתקופה (הוצאה או הכנסה)</button>
+        ${prepayLoans().length ? `<button class="ob-adddebt" id="ppOpen">${PLUS_SM}פירעון מוקדם של הלוואה</button>` : ""}
       </div>
     </section>`;
 }
@@ -3585,6 +3664,72 @@ function openChangeSheet(id){
     if(c) removeChange(c.id);
     addChange({ id:nid, kind, ref, amount, from:f, to:t });
     save(); closeSheet(); renderApp(); toast(c ? "השינוי נשמר" : "השינוי לתקופה נשמר");
+  };
+}
+/* ---------- early repayment calculator ---------- */
+function prepayLoans(){ return debts().filter(d => d.type === "loan" && !d.done && (d.payment || 0) > 0 && debtBalance(d) > 0); }
+function openPrepaySheet(evId, debtId){
+  const ev = evId ? (state.events || []).find(e => e.id === evId) : null, cur = curYM();
+  const loans = prepayLoans(); if(!loans.length && !ev) return;
+  const st = { d: ev ? ev.prepayOf : (debtId || loans[0].id), mode: ev ? ev.mode : "term" };
+  const opts = loans.map(d => `<option value="${d.id}" ${d.id === st.d ? "selected" : ""}>${esc(d.name)}</option>`).join("");
+  showSheet(`
+    <h3 id="sheetTitle">${svgIcon("calculator", 20)} פירעון מוקדם</h3>
+    <label class="lbl" for="ppDebt">איזו הלוואה</label>
+    <select class="field" id="ppDebt" ${ev ? "disabled" : ""}>${opts}</select>
+    <p class="hint" id="ppNow"></p>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div><label class="lbl" for="ppAmt">כמה לפרוע</label><input class="field" id="ppAmt" inputmode="decimal" placeholder="₪" value="${ev ? ev.amount : ""}"></div>
+      <div><label class="lbl" for="ppYM">באיזה חודש</label><select class="field" id="ppYM">${monthOptions(cur, ev ? ev.ym : cur, 36)}</select></div>
+    </div>
+    <div class="lbl" id="ppModeL">מה יקרה אחרי הפירעון</div>
+    <div class="seg pp-mode" role="group" aria-labelledby="ppModeL">
+      <button type="button" data-ppm="term" aria-pressed="${st.mode === "term"}">אותו החזר, תקופה קצרה</button>
+      <button type="button" data-ppm="payment" aria-pressed="${st.mode === "payment"}">אותה תקופה, החזר קטן</button>
+    </div>
+    <div class="pp-out" id="ppOut" aria-live="polite"></div>
+    <p class="hint">חישוב משוער לפי היתרה, ההחזר והריבית שהזנתם. הבנק עשוי לגבות עמלת פירעון מוקדם, ובריבית משתנה הסכומים יכולים להשתנות. לפני שפורעים, כדאי לבקש מהבנק דוח סילוקין.</p>
+    <div class="err" id="sErr" style="margin-top:8px"></div>
+    <div class="actions" style="margin-top:8px">
+      ${ev ? `<button class="btn btn-danger" id="ppDel">מחיקה</button>` : `<button class="btn btn-ghost" id="sCancel">סגירה</button>`}
+      <button class="btn btn-primary" id="ppSave">${ev ? "שמירה" : "הוספה לתוכנית"}</button>
+    </div>`);
+  const $ = id => document.getElementById(id);
+  let last = null;
+  const upd = () => {
+    const d = debts().find(x => x.id === st.d); if(!d) return;
+    const base = debtSim(d, [], ev && ev.id), B = debtBalance(d);
+    $("ppNow").innerHTML = base && !base.never ? `יתרה ${money(Math.round(B))} · החזר ${money(d.payment)} בחודש · עוד ${base.n} חודשים, עד ${ymLabel(base.end)}${d.rate ? ` · ריבית ${d.rate}%` : ""}` : `יתרה ${money(Math.round(B))}`;
+    const amt = num($("ppAmt").value), ym = $("ppYM").value, out = $("ppOut");
+    last = null;
+    if(!base || base.never){ out.innerHTML = `<p class="wf-note over">ההחזר הנוכחי לא מכסה את הריבית, אז אי אפשר לחשב.</p>`; return; }
+    if(!(amt > 0)){ out.innerHTML = ""; return; }
+    const sim = debtSim(d, [{ ym, amount:amt, mode:st.mode }], ev && ev.id);
+    last = { base, sim, amt, ym };
+    const saved = Math.max(0, Math.round(base.total - sim.total)), shorter = base.n - sim.n;
+    const closes = sim.n <= monthsBetween(debtFrom(d), ym) + 1;
+    out.innerHTML = `
+      <div class="pp-big"><span>חיסכון בריבית, בערך</span><b>${money(saved)}</b></div>
+      <ul class="pp-list">
+        ${closes ? `<li>ההלוואה תיסגר כולה ב${ymLabel(ym)}.</li>`
+          : st.mode === "term" ? `<li>ההלוואה תסתיים ב<b>${ymLabel(sim.end)}</b> במקום ב${ymLabel(base.end)}${shorter > 0 ? `, ${shorter === 1 ? "חודש אחד" : shorter + " חודשים"} פחות` : ""}.</li><li>ההחזר החודשי נשאר ${money(d.payment)}.</li>`
+          : `<li>ההחזר החודשי ירד ל<b>${money(sim.lastP)}</b> מ${ymLabel(shiftYM(ym, 1))}, ${money(Math.round((d.payment - sim.lastP) * 100) / 100)} פחות בכל חודש.</li><li>ההלוואה עדיין תסתיים ב${ymLabel(base.end)}.</li>`}
+        ${!d.rate ? `<li>בהלוואה בלי ריבית אין חיסכון בריבית, רק ${st.mode === "term" ? "סיום מוקדם יותר" : "החזר קטן יותר"}.</li>` : ""}
+      </ul>`;
+  };
+  $("ppDebt").onchange = () => { st.d = $("ppDebt").value; upd(); };
+  $("ppAmt").oninput = upd; $("ppYM").onchange = upd;
+  document.querySelectorAll("#sheet [data-ppm]").forEach(b => b.onclick = () => { st.mode = b.dataset.ppm; document.querySelectorAll("#sheet [data-ppm]").forEach(x => x.setAttribute("aria-pressed", x === b)); upd(); });
+  upd();
+  const del = $("ppDel");
+  if(del) armDelete(del, "למחוק?", () => { state.events = state.events.filter(x => x.id !== ev.id); syncAllEvents(); save(); closeSheet(); renderApp(); toast("הפירעון הוסר מהתוכנית"); });
+  $("ppSave").onclick = () => {
+    if(!last){ $("sErr").textContent = "הזינו סכום לפירעון"; return; }
+    const d = debts().find(x => x.id === st.d);
+    const data = { name:`פירעון מוקדם: ${d.name}`, amount:last.amt, ym:last.ym, prepayOf:d.id, mode:st.mode, baseEnd:last.base.end };
+    if(ev) Object.assign(ev, data); else (state.events = state.events || []).push(Object.assign({ id:uid() }, data));
+    syncAllEvents(); save(); closeSheet(); renderApp();
+    toast(ev ? "השינוי נשמר" : `נוסף לתוכנית: ${money(last.amt)} ב${ymLabel(last.ym)}`);
   };
 }
 /* ---------- savings tab wrapper ---------- */
@@ -5095,7 +5240,8 @@ function bindApp(){
     save(); renderApp(); toast("התכנון הועתק");
   };
   app.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { ui.saveTab = b.dataset.st; renderApp(); });
-  app.querySelectorAll("[data-plev]").forEach(b => b.onclick = () => openEventSheet(b.dataset.plev));
+  app.querySelectorAll("[data-plev]").forEach(b => b.onclick = () => { const e = (state.events || []).find(x => x.id === b.dataset.plev); if(e && e.prepayOf) openPrepaySheet(e.id); else openEventSheet(b.dataset.plev); });
+  const ppo = document.getElementById("ppOpen"); if(ppo) ppo.onclick = () => openPrepaySheet();
   app.querySelectorAll("[data-plch]").forEach(b => b.onclick = () => openChangeSheet(b.dataset.plch));
   const pe = document.getElementById("plAddEv"); if(pe) pe.onclick = () => openEventSheet();
   const pi = document.getElementById("plAddInc"); if(pi) pi.onclick = () => openEventSheet(null, "income");
@@ -5239,7 +5385,7 @@ function openLineSheet(k, id){
   if(!l) setTimeout(() => document.getElementById("lName").focus(), 280);
   const bz = document.getElementById("lBiz"); if(bz) bz.onchange = () => document.getElementById("lBizWrap").hidden = !bz.checked;
   const del = document.getElementById("lDel");
-  if(del) armDelete(del, "למחוק?", () => { m.lines[k] = m.lines[k].filter(x => x.id !== l.id); if(l.eventId) state.events = (state.events || []).filter(e => e.id !== l.eventId); save(); closeSheet(); renderApp(); toast("השורה נמחקה"); });
+  if(del) armDelete(del, "למחוק?", () => { if(l.prepayOf){ l.actual = null; syncPrepayLine(l, ui.month); } m.lines[k] = m.lines[k].filter(x => x.id !== l.id); if(l.eventId) state.events = (state.events || []).filter(e => e.id !== l.eventId); save(); closeSheet(); renderApp(); toast("השורה נמחקה"); });
   document.getElementById("lSave").onclick = () => {
     const name = document.getElementById("lName").value.trim();
     const actRaw = document.getElementById("lAct").value.trim();
