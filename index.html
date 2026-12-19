@@ -1412,6 +1412,8 @@ function migrate(){
     state.cleanedBrowse = true;
   }
   if(!state.theme) state.theme = "auto";
+  /* v70: accumulating envelopes were removed. Every category is a regular one: what is left at the end of the month counts as saving. */
+  (state.cats || []).forEach(c => { if("roll" in c || "rollFrom" in c){ delete c.roll; delete c.rollFrom; } });
   state.cats.forEach(c => { const i = OLD_COLORS.indexOf(c.color); if(i >= 0) c.color = COLORS[i]; });
   const mergeExtra = L => { if(L && L.extra && L.extra.length){ L.fixed = (L.fixed || []).concat(L.extra); L.extra = []; } };
   Object.keys(state.months).forEach(k => {
@@ -1913,13 +1915,14 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 69;
+const APP_VERSION = 70;
 const WHATS_NEW = [
+  { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר: מה שלא הוצאתם עד סוף החודש נספר כחיסכון, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
   { v:69, ic:"calendar-days", t:"מתי יתפנה כסף, לפי שנים", d:"בהוצאות ← קבועות, הכרטיס \"מתי יתפנה כסף\" מסודר עכשיו לפי שנים: לכל שנה כמה כסף יתפנה בה, תשלומים שנגמרים באותו חודש מופיעים יחד, ו״סה״כ״ מראה כמה מתפנה בחודש עד אז. שנים רחוקות מופיעות למטה, ב״בהמשך״." },
   { v:68, ic:"shield-check", t:"קרן חירום ויתרה בעו״ש", d:"במטרות רואים לכמה חודשי מחיה מספיקה קרן החירום, ואפשר לקבוע את היעד בחודשים. ובחיסכון ← תחזית מזינים את היתרה בעו״ש ומינימום, והאפליקציה מתריעה מראש על חודש שבו היתרה צפויה לרדת מתחתיו." },
   { v:67, ic:"calculator", t:"פירעון מוקדם של הלוואה", d:"בחיסכון ← חובות: מחשבון שמראה כמה תחסכו בריבית אם תפרעו חלק מהלוואה, ואם עדיף לקצר את התקופה או להקטין את ההחזר. בלחיצה מוסיפים את הפירעון לתוכנית, והתחזית מתעדכנת." },
   { v:66, ic:"piggy-bank", t:"תכנון הכנסות", d:"בחיסכון ← תחזית מוסיפים הכנסה חד־פעמית, כמו מענק או החזר מס, ושינוי בהכנסה מחודש מסוים, כמו העלאה במשכורת. ולעצמאים: בעריכת מקור הכנסה מסמנים \"הכנסה מעסק\", ו-40% ממנה נשמרים בצד למס ולביטוח לאומי." },
-  { v:65, ic:"calendar-check", t:"תכנון מראש וקופות מצטברות", d:"בחיסכון ← תחזית מוסיפים הוצאה חד־פעמית לחודש מסוים, או תקציב אחר לתקופה, והחודשים והתחזית מתעדכנים לבד. ובעריכת קטגוריה אפשר לסמן \"קופה מצטברת\": מה שלא הוצאתם עובר לחודש הבא." },
+  { v:65, ic:"calendar-check", t:"תכנון מראש", d:"בחיסכון ← תחזית מוסיפים הוצאה חד־פעמית לחודש מסוים, או תקציב אחר לתקופה, והחודשים והתחזית מתעדכנים לבד." },
   { v:64, ic:"chart-column", t:"תחזית שנתית", d:"בחיסכון ← תחזית: כמה צפוי להצטבר עד סוף השנה, איפה צפוי חוסר, וטבלה של כל חודש עם הוצאות, עודף וחיסכון מצטבר. תשלומים והלוואות נספרים רק עד שהם נגמרים." },
   { v:63, ic:"calendar-check", t:"קבועות, תשלומים והלוואות בנפרד", d:"בדף הבית ובלשונית הקבועות ההוצאות מחולקות לקבועות, עסקאות בתשלומים והלוואות. ובלשונית הקבועות: מתי כל תשלום והלוואה נגמרים, וכמה כסף יתפנה בכל חודש." },
   { v:62, ic:"piggy-bank", t:"חיסכון מדויק יותר", d:"בחודש שכמעט לא נרשמו בו הוצאות משתנות, החיסכון נרשם לפי היעד ולא לפי כל מה שנשאר. בתחילת החודש הבא אפשר לעדכן בלחיצה כמה העברתם בפועל." },
@@ -5558,7 +5561,6 @@ function openEnvSheet(catId){
     <input class="field" id="eName" value="${c ? esc(c.name) : ""}" placeholder="למשל דלק">
     <label class="lbl" for="eBudget">יעד ל${monthNameOf(ui.month)}</label>
     <input class="field" id="eBudget" inputmode="decimal" placeholder="₪" value="${c && m.env[c.id] ? m.env[c.id] : ""}">
-    <label class="tgl-row"><input type="checkbox" id="eRoll" ${c && c.roll ? "checked" : ""}><span>קופה מצטברת: מה שלא מנוצל עובר לחודש הבא<small>מתאים להוצאה שלא מגיעה כל חודש, כמו מתנות, ביגוד או תיקונים לרכב. הכסף נשאר בקופה ולא נספר כחיסכון.</small></span></label>
     <p class="hint">${c ? "הסרה מסתירה את הקטגוריה מהחודשים הבאים. הוצאות שכבר נרשמו בה נשארות." : "הסכום בפועל מחושב מההוצאות שנרשמות בכפתור +."}</p>
     <div class="err" id="sErr" style="margin-top:8px"></div>
     <div class="actions" style="margin-top:8px">
@@ -5576,8 +5578,7 @@ function openEnvSheet(catId){
     if(c){ c.name = name; c.archived = false; id = c.id; }
     else { id = uid(); state.cats.push({ id, name, color:COLORS[state.cats.length % COLORS.length] }); }
     m.env[id] = b;
-    const cat = state.cats.find(x => x.id === id), roll = document.getElementById("eRoll").checked;
-    if(roll && !cat.roll){ cat.roll = true; cat.rollFrom = ui.month; } else if(!roll && cat.roll){ cat.roll = false; delete cat.rollFrom; }
+    const cat = state.cats.find(x => x.id === id);
     save(); closeSheet(); renderApp(); toast(c ? "השינוי נשמר" : "הקטגוריה נוספה");
   };
 }
