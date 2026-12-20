@@ -1242,7 +1242,7 @@ let ob = null;
 function load(){
   try{ const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
 }
-function save(){
+function save(){ carryClear();
   try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
 }
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
@@ -1600,6 +1600,31 @@ function gapNoteHTML(g){
     <p class="sh-p">אם משהו היה אחרת, אפשר לתקן: בדף החיסכון לוחצים על החודש ומזינים כמה נחסך בפועל, ובמסך הבית עוברים לחודש ומעדכנים הוצאות.</p>
     <button class="btn btn-primary" id="sCancel">הבנתי</button>`;
 }
+/* At the start of a month: what was left last month moved on. Keep it, or move it (or part of it) to saving or to a pot. */
+function maybeCarryNote(){
+  if(ui.tab !== "home" || ui.help || ui.summary || ui.locked || (state.seenVersion || 0) < APP_VERSION || state.gapNote) return;
+  const cur = curYM(), m = state.months[cur], prev = shiftYM(cur, -1), pm = state.months[prev];
+  if(!m || m.carryAsked || !pm || !isTracked(prev)) return;
+  clearTimeout(maybeCarryNote.t);
+  maybeCarryNote.t = setTimeout(() => {
+    if(m.carryAsked || coach || document.querySelector(".sheet.open") || ui.tab !== "home") return;
+    const c = Math.floor(carryIn(cur) * 100) / 100;
+    m.carryAsked = true; save();
+    if(!(c >= 1)) return;
+    showSheet(`
+      <h3 id="sheetTitle">${svgIcon("piggy-bank", 20)} נשארו לך ${money(c)} מ${monthNameOf(prev)}</h3>
+      <p class="sh-p">הסכום עבר ל${monthNameOf(cur)} ונוסף ל"נשאר להוציא". רוצים להעביר אותו, או חלק ממנו, לחיסכון?</p>
+      <div class="amount"><input id="cyAmt" inputmode="decimal" value="${c}" aria-label="כמה להעביר"><span>₪</span></div>
+      <div class="err" id="sErr"></div>
+      <button class="btn btn-primary" id="cyKeep" style="width:100%">להשאיר ל${monthNameOf(cur)}</button>
+      <button class="btn btn-outline" id="cySave" style="width:100%;margin-top:10px">להעביר לחיסכון</button>
+      ${funds().length ? `<span class="lbl" id="cyFl">או לקופה</span><div class="chips" role="group" aria-labelledby="cyFl">${fundsSorted().map(f => `<button type="button" class="chip" data-cyf="${f.id}"><span aria-hidden="true">${iconFor(f.name)}</span> ${esc(f.name)}</button>`).join("")}</div>` : ""}`).classList.add("set-sheet");
+    const amt = () => { const v = Math.round(num(document.getElementById("cyAmt").value) * 100) / 100; if(!(v > 0) || v > c + 0.005){ document.getElementById("sErr").innerHTML = `הזינו סכום בין 1 ל-${money(c)}`; return 0; } return v; };
+    document.getElementById("cyKeep").onclick = () => { closeSheet(); toast(`${money(c)} נוספו ל${monthNameOf(cur)}`); };
+    document.getElementById("cySave").onclick = () => { const v = amt(); if(!v) return; pm.carrySave = Math.round(((pm.carrySave || 0) + v) * 100) / 100; save(); closeSheet(); renderApp(); toast(`${money(v)} הועברו לחיסכון`); };
+    document.querySelectorAll("[data-cyf]").forEach(b => b.onclick = () => { const v = amt(); if(!v) return; const f = funds().find(x => x.id === b.dataset.cyf); (f.extra = f.extra || []).push({ ym: prev, amount: v }); save(); closeSheet(); renderApp(); toast(`${money(v)} הועברו לקופה ${f.name}`); });
+  }, 900);
+}
 function maybeGapNote(){
   if(!state.gapNote || ui.tab !== "home" || ui.help || ui.summary || ui.locked || (state.seenVersion || 0) < APP_VERSION) return;
   clearTimeout(maybeGapNote.t);
@@ -1610,7 +1635,41 @@ function maybeGapNote(){
   }, 900);
 }
 function activeCats(){ return state.cats.filter(c => !c.archived); }
+/* ---------- money left over moves on to the next month ----------
+   What is left at the end of a month (income − saving − expenses) starts the next month, like a bank balance.
+   A loss starts the next month below zero. Months that do not exist yet count their plan without day-to-day spending. */
+let carryCache = null;
+function carryClear(){ carryCache = null; }
+function leftOf(k){
+  if(state.months[k]) return calcBase(k).avail;
+  if(k <= curYM()) return 0;
+  const f = forecastMonth(k);
+  return f.income - f.tax - (f.total - f.variable) - goalFor(k) - kupotDep(k);
+}
+function carryIn(ym){
+  if(!carryCache){ carryCache = {}; queueMicrotask(carryClear); }
+  if(carryCache[ym] != null) return carryCache[ym];
+  const first = firstTracked(), prev = shiftYM(ym, -1);
+  let c = 0;
+  if(prev >= first && isTracked(prev)){
+    const start = Object.keys(carryCache).filter(k => k < ym && k >= first).sort().pop();
+    let k = start ? start : first; c = start ? carryCache[start] : 0;
+    for(let i = 0; k < ym && i < 240; i++){
+      if(!isTracked(k)) c = 0; else c = Math.round((c + leftOf(k)) * 100) / 100;
+      k = shiftYM(k, 1);
+      carryCache[k] = c;
+    }
+  }
+  carryCache[ym] = c;
+  return c;
+}
 function calc(ym){
+  const r = calcBase(ym);
+  r.carry = carryIn(ym);
+  r.avail += r.carry; r.leftAfterGoal += r.carry;
+  return r;
+}
+function calcBase(ym){
   const m = monthData(ym);
   const exps = monthExpenses(ym);
   const byCat = {};
@@ -1644,20 +1703,21 @@ function calc(ym){
   const hasAny = !!m.opened || !!m.gap || (ended && ym >= startYM()) || exps.length > 0 || ["income","fixed","extra"].some(k => m.lines[k].some(l => l.actual != null));
   /* deposits into saving pots: saving set aside at the start of the month, not an expense */
   r.kupot = kupotDep(ym);
-  r.autoSaved = hasAny && isTracked(ym) ? Math.max(0, r.incomeEff - r.bizHold - r.expensesEff - r.fundDelta - r.kupot) : null;
+  /* The saving of a month is what was set aside (the target) plus leftover the person chose to move to saving.
+     The rest of the leftover is not saving: it moves on to the next month. */
+  r.autoSaved = hasAny && isTracked(ym) ? goal + (m.carrySave || 0) : null;
   /* A month from before the start, opened by hand: expenses were not recorded day by day, so count the saving target, not everything left over. */
-  if(r.autoSaved != null && m.opened && ym < startYM()) r.autoSaved = Math.min(r.autoSaved, goal);
+
   /* A month filled in while the app was not used: spending was not recorded, so count the target, not everything left over. */
-  if(r.autoSaved != null && m.gap) r.autoSaved = Math.min(r.autoSaved, goal);
+
   /* Hardly any day-to-day spending was recorded (under a quarter of the variable budget): the leftover is probably
      spending that was not written down, not saving. Count the target; the user can confirm a larger amount. */
   r.estimated = false;
-  if(r.autoSaved != null && !m.gap && !(m.opened && ym < startYM()) && r.envPlan > 0 && variable < r.envPlan * 0.25 && r.autoSaved > goal){
-    r.autoSaved = goal; r.estimated = true;
-  }
+
   r.savedManual = saved != null; r.monthEnded = ended;
-  r.savedActual = saved != null ? saved : (ended ? r.autoSaved : null);
-  r.savingEff = saved != null ? (ended ? saved : Math.max(goal, saved)) : (ended && r.autoSaved != null ? r.autoSaved : goal);
+  const sv2 = saved != null ? saved + (m.carrySave || 0) : null;
+  r.savedActual = sv2 != null ? sv2 : (ended ? r.autoSaved : null);
+  r.savingEff = sv2 != null ? (ended ? sv2 : Math.max(goal, sv2)) : (ended && r.autoSaved != null ? r.autoSaved : goal + (m.carrySave || 0));
   r.savingLong = r.savingEff; r.savingEff += r.kupot; r.saving = goal + r.kupot;
   r.leftAfterGoal = r.incomeEff - r.bizHold - goal - r.kupot - r.expensesEff - r.fundDelta;
   r.avail = r.incomeEff - r.bizHold - r.savingEff - r.expensesEff - r.fundDelta;
@@ -1961,10 +2021,11 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 75;
+const APP_VERSION = 76;
 const WHATS_NEW = [
+  { v:76, ic:"calendar-days", t:"מה שנשאר עובר לחודש הבא", d:"כמו בעו״ש: מה שנשאר בסוף החודש מצטרף ל״נשאר להוציא״ של החודש הבא, וחריגה עוברת כמינוס. בתחילת כל חודש אפשר לבחור אם להשאיר את הסכום, להעביר אותו לחיסכון או לקופה. החיסכון של החודש הוא מה ששמתם בצד: היעד וההפקדות לקופות." },
   { v:71, ic:"piggy-bank", t:"קופות חיסכון ודף חיסכון אחד", d:"חודשי ומטרות התאחדו לדף אחד: חיסכון. חדש: קופות לשימוש, כמו בגדים או תחזוקת רכב. לכל קופה הפקדה חודשית ויעד. היא אדומה עד שמגיעים ליעד וירוקה כשאפשר להשתמש בכסף. ההפקדה נספרת כחיסכון ולא כהוצאה, וקנייה מהקופה נרשמת בכפתור + ויורדת מהקופה. אפשר גם להפוך קטגוריה קיימת לקופה, בעריכת הקטגוריה." },
-  { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר: מה שלא הוצאתם עד סוף החודש נספר כחיסכון, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
+  { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
   { v:69, ic:"calendar-days", t:"מתי יתפנה כסף, לפי שנים", d:"בהוצאות ← קבועות, הכרטיס \"מתי יתפנה כסף\" מסודר עכשיו לפי שנים: לכל שנה כמה כסף יתפנה בה, תשלומים שנגמרים באותו חודש מופיעים יחד, ו״סה״כ״ מראה כמה מתפנה בחודש עד אז. שנים רחוקות מופיעות למטה, ב״בהמשך״." },
   { v:68, ic:"shield-check", t:"קרן חירום ויתרה בעו״ש", d:"במטרות רואים לכמה חודשי מחיה מספיקה קרן החירום, ואפשר לקבוע את היעד בחודשים. ובחיסכון ← תחזית מזינים את היתרה בעו״ש ומינימום, והאפליקציה מתריעה מראש על חודש שבו היתרה צפויה לרדת מתחתיו." },
   { v:67, ic:"calculator", t:"פירעון מוקדם של הלוואה", d:"בחיסכון ← חובות: מחשבון שמראה כמה תחסכו בריבית אם תפרעו חלק מהלוואה, ואם עדיף לקצר את התקופה או להקטין את ההחזר. בלחיצה מוסיפים את הפירעון לתוכנית, והתחזית מתעדכנת." },
@@ -2107,7 +2168,7 @@ const HELP = {
   smcats: ["קטגוריות בחודש", "איפה חרגתם מהתקציב ואיפה נשאר כסף. זה הבסיס להצעות לחודש הבא."],
   smfix:  ["הוצאות קבועות בחודש", "תשלומים שירדו ביותר מהתכנון, ותשלומים שעוד לא סומנו כשולמו."],
   smod:   ["מינוס בבנק", "מעדכנים כאן את יתרת המינוס בבנק עכשיו. כך רואים לאורך זמן אם המינוס יורד."],
-  hero:   ["נשאר להוציא", "בפס: ירוק הוא החיסכון, אדום ההוצאות, ולבן מה שנשאר. כמה עוד אפשר להוציא החודש, אחרי החיסכון וכל ההוצאות שנרשמו. מתחתיו: כמה זה יוצא ליום עד המשכורת."],
+  hero:   ["נשאר להוציא", "בפס: ירוק הוא החיסכון, אדום ההוצאות, ולבן מה שנשאר. כמה עוד אפשר להוציא החודש, אחרי החיסכון וכל ההוצאות שנרשמו. מתחתיו: כמה זה יוצא ליום עד המשכורת. מה שנשאר בסוף החודש עובר לחודש הבא, כמו בעו״ש, וחריגה עוברת כמינוס. בתחילת החודש אפשר להעביר את מה שנשאר לחיסכון או לקופה."],
   spend:  ["לאן הלך הכסף", "כל ההוצאות של החודש, מהגדולה לקטנה. סכום באפור עוד לא שולם, ונספר לפי התכנון."],
   wf:     ["סיכום החודש", "תכנון מול בפועל: הכנסות, פחות חיסכון, פחות הוצאות, שווה מה שנשאר. המספר הגדול זהה לזה שבראש הדף."],
   tsvar:  ["הוצאות משתנות", "כמה הוצאתם החודש בכל הקטגוריות, מתוך מה שתכננתם. לחיצה על קטגוריה מראה את ההוצאות שלה."],
@@ -2118,10 +2179,10 @@ const HELP = {
   freeup: ["מתי יתפנה כסף", "מסודר לפי שנים: באיזה חודש נגמרת כל עסקה בתשלומים וכל הלוואה, כמה כסף מתפנה מאותו חודש, ו״סה״כ״ הוא כמה מתפנה בחודש עד אז, לעומת היום. שנים רחוקות יותר מופיעות למטה, ב״בהמשך״. בהלוואה בריבית משתנה המועד הוא הערכה."],
   tsfix:  ["הוצאות קבועות", "כמה מהתשלומים הקבועים כבר ירדו מהחשבון. תשלום עם יום חיוב מסומן \"שולם\" לבד ביום הזה. תשלום בלי יום חיוב מסמנים בעיגול. לחיצה על שורה פותחת עריכה, כולל יום החיוב."],
   funds: ["קופות לשימוש", "קופה היא כסף שנשמר בצד כל חודש להוצאה שלא מגיעה כל חודש, כמו בגדים, תחזוקת רכב או מוצרים לדירה. ההפקדה נספרת כחיסכון ולא כהוצאה. כל עוד לא הגעתם ליעד הקופה אדומה, וכשמגיעים אליו היא ירוקה ואפשר להשתמש בכסף. קנייה מהקופה נרשמת בכפתור + (או בלחיצה על הקופה), יורדת מהקופה ולא נספרת בהוצאות של החודש. אין כסף החודש? לוחצים על הקופה ובוחרים \"לא מפקיד החודש\"."],
-  yrsave: ["קופת החיסכון", "מה שנחסך השנה, פחות מה שעבר למטרות. החיסכון מחושב לבד בסוף כל חודש: ההכנסה פחות כל ההוצאות. העברתם בפועל סכום אחר? מעדכנים בלחיצה על החודש."],
+  yrsave: ["סך הכול בחיסכון", "החיסכון של כל חודש הוא מה ששמתם בצד בתחילתו: ההפקדות לקופות והחיסכון לטווח ארוך, ועוד מה שבחרתם להעביר לחיסכון ממה שנשאר. מה שנשאר בסוף החודש לא נספר כחיסכון: הוא עובר לחודש הבא. העברתם בפועל סכום אחר? מעדכנים בלחיצה על החודש."],
   yrgoal: ["נצבר למטרות", "כמה כסף כבר מיועד למטרות. בסוף כל חודש, ההפרשה של כל מטרה נכנסת לבד מהחיסכון של החודש. ההפרשות נכנסות מהחודש שבו נוספה המטרה, והמטרה הראשונה ברשימה מתמלאת קודם."],
   yrdebt: ["סך החובות", "כל ההלוואות, התשלומים והמינוס יחד. כל סימון \"שולם\" בהוצאות הקבועות מוריד את היתרה."],
-  smsave: ["החיסכון של החודש", "ההכנסה פחות כל ההוצאות. אם בפועל העברתם סכום אחר, לוחצים \"עדכון\"."],
+  smsave: ["החיסכון של החודש", "מה ששמתם בצד: יעד החיסכון וההפקדות לקופות, ועוד מה שהעברתם לחיסכון ממה שנשאר. אם בפועל העברתם סכום אחר, לוחצים \"עדכון\"."],
   smsug:  ["הצעות לחודש הבא", "חריגה חודשיים ברצף? מוצע להעלות יעד. יעד שלא מנוצל? מוצע להוריד ולהעביר לחיסכון. חריגה חד-פעמית מקבלת הסבר בלבד."]
 };
 function qh(key, light){ return `<button type="button" class="qh${light ? " qh-l" : ""}" data-help="${key}" aria-label="הסבר: ${HELP[key][0]}">?</button>`; }
@@ -2902,20 +2963,23 @@ function goals(){ return state.goals || (state.goals = []); }
    and stops once the pot reaches its target. Spending from the pot comes out of the pot, not out of the month. */
 function funds(){ return state.funds || (state.funds = []); }
 function fundTrack(f, toYM){
-  const out = {}, usesBy = {}; let bal = f.initial || 0;
+  const out = {}, usesBy = {}, extraBy = {}; let bal = f.initial || 0;
   (f.uses || []).forEach(u => usesBy[u.ym] = (usesBy[u.ym] || 0) + u.amount);
-  for(let k = f.startYM, i = 0; k <= toYM && i < 600; k = shiftYM(k, 1), i++){
-    const want = f.dep && f.dep[k] != null ? f.dep[k] : (f.monthly || 0);
+  (f.extra || []).forEach(x => extraBy[x.ym] = (extraBy[x.ym] || 0) + x.amount);
+  for(let k = fundStart(f), i = 0; k <= toYM && i < 600; k = shiftYM(k, 1), i++){
+    const want = k < f.startYM ? 0 : f.dep && f.dep[k] != null ? f.dep[k] : (f.monthly || 0);
     const room = f.target > 0 ? Math.max(0, f.target - bal) : want;
     const dep = Math.round(Math.max(0, Math.min(want, room)) * 100) / 100;
-    bal = Math.round((bal + dep - (usesBy[k] || 0)) * 100) / 100;
-    out[k] = { dep, bal, want };
+    bal = Math.round((bal + dep + (extraBy[k] || 0) - (usesBy[k] || 0)) * 100) / 100;
+    out[k] = { dep, bal, want, extra: extraBy[k] || 0 };
   }
   return out;
 }
+function fundStart(f){ return (f.extra || []).reduce((a, x) => x.ym < a ? x.ym : a, f.startYM); }
 function fundDep(f, ym){ if(ym < f.startYM) return 0; const t = fundTrack(f, ym)[ym]; return t ? t.dep : 0; }
-function fundBal(f, ym){ ym = ym || curYM(); if(ym < f.startYM) return f.initial || 0; const t = fundTrack(f, ym)[ym]; return t ? t.bal : (f.initial || 0); }
-function kupotDep(ym){ return Math.round(funds().reduce((a, f) => a + fundDep(f, ym), 0) * 100) / 100; }
+function fundBal(f, ym){ ym = ym || curYM(); if(ym < fundStart(f)) return f.initial || 0; const t = fundTrack(f, ym)[ym]; return t ? t.bal : (f.initial || 0); }
+function fundExtra(f, ym){ return (f.extra || []).filter(x => x.ym === ym).reduce((a, x) => a + x.amount, 0); }
+function kupotDep(ym){ return Math.round(funds().reduce((a, f) => a + fundDep(f, ym) + fundExtra(f, ym), 0) * 100) / 100; }
 function fundsBalance(){ return funds().reduce((a, f) => a + fundBal(f), 0); }
 /* The month the pot reaches its target at the regular deposit (null if it never does). */
 function fundEta(f){
@@ -3845,7 +3909,7 @@ function forecastHTML(){
   let acc = 0, goalAcc = 0;
   const rows = MONTHS.map((_, i) => {
     const ym = y + "-" + pad(i + 1), f = forecastMonth(ym);
-    if(f.kind !== "none"){ acc += f.kind === "past" && f.saved != null ? f.saved : f.surplus; goalAcc += goalFor(ym); }
+    if(f.kind !== "none"){ acc += f.surplus; goalAcc += goalFor(ym); }
     f.acc = acc; f.goalAcc = goalAcc; f.i = i; return f;
   });
   const live = rows.filter(f => f.kind !== "none");
@@ -4315,6 +4379,7 @@ function renderApp(){
   maybeCoach();
   maybeWhatsNew();
   maybeGapNote();
+  maybeCarryNote();
 }
 /* Gentle motion: bars and charts grow when a page opens, the big number counts to its new value. */
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -4504,8 +4569,9 @@ function homeHTML(){
   let sub;
   if(avail < 0) sub = `ההוצאות עברו את מה שנשאר אחרי החיסכון. כדאי לעצור הוצאות משתנות ${payNote}.`;
   else if(isCurrent) sub = daysLeft === 1 ? `היום הוא היום האחרון ${payNote}.` : `בערך ${money(Math.floor(avail / daysLeft))} ליום, ל-${daysLeft} הימים שנשארו ${payNote}.`;
-  else if(ym < curYM()) sub = `מה שנשאר בסוף ${monthNameOf(ym)}, אחרי החיסכון וההוצאות.`;
+  else if(ym < curYM()) sub = `מה שנשאר בסוף ${monthNameOf(ym)}, אחרי החיסכון וההוצאות. הסכום עבר ל${monthNameOf(shiftYM(ym, 1))}.`;
   else sub = `תכנון לחודש שעוד לא התחיל.`;
+  if(r.carry && Math.abs(r.carry) >= 0.5) sub = `${r.carry > 0 ? `כולל ${money(r.carry)} שנשארו מ${monthNameOf(shiftYM(ym, -1))}` : `כולל חריגה של ${money(-r.carry)} מ${monthNameOf(shiftYM(ym, -1))}`}${ym > curYM() ? `${ym > shiftYM(curYM(), 1) ? " ומהחודשים שלפניו" : ""}, לפי מה שנשאר עד עכשיו` : ""}. ` + sub;
 
   const usedRatio = income > 0 ? Math.min(1, Math.max(0, income - Math.max(0, avail)) / income) : 0;
   const savRatio = income > 0 ? Math.min(1, r.savingEff / income) : 0;
@@ -5020,7 +5086,7 @@ function monthSummaryHTML(ym){
         const r = d.r, manual = m.savedActual != null;
         const val = manual ? m.savedActual : r.autoSaved;
         if(val == null) return `<p class="hint" style="margin:0">עוד לא נרשמו הוצאות או הכנסות בחודש הזה, ולכן אין מה לחשב.</p>`;
-        const label = manual ? "עודכן ידנית" : (cur && !m.closed ? "חיסכון צפוי, אם ההוצאות ייעצרו כאן" : "חושב אוטומטית: ההכנסה פחות כל ההוצאות");
+        const label = manual ? "עודכן ידנית" : (cur && !m.closed ? "חיסכון צפוי, אם ההוצאות ייעצרו כאן" : "חושב אוטומטית: יעד החיסכון של החודש");
         const st2 = (!cur || m.closed || manual) ? saveStatus(ym) : null;
         return `
           <div class="sm-saved"><b class="${val < (m.saving || 0) ? "st-over" : "st-ok"}">${money(val)}</b><span>${label}</span><button class="link-btn" id="smSaveEdit">${manual ? "עריכה" : "עדכון"}</button></div>
@@ -5167,7 +5233,7 @@ function isTracked(ym){
 }
 function savedValue(ym){
   const m = state.months[ym]; if(!m) return null;
-  if(m.savedActual != null) return m.savedActual;
+  if(m.savedActual != null) return m.savedActual + (m.carrySave || 0);
   const ended = ym < curYM() || m.closed;
   return ended ? calc(ym).autoSaved : null;
 }
