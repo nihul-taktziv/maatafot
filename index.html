@@ -2029,8 +2029,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 80;
+const APP_VERSION = 81;
 const WHATS_NEW = [
+  { v:81, ic:"landmark", t:"חובות בשני כפתורים", d:"בדף חובות יש עכשיו כפתור לתשלומים וכפתור להלוואות, כל אחד עם הסכום וההחזר החודשי שלו. מחשבון הפירעון המוקדם נמצא בהלוואות." },
   { v:80, ic:"piggy-bank", t:"הכנסות מסודרות", d:"בדף הבית, ב״הכנסות״, ההכנסות מחולקות לעבודה קבועה, עסק וכסף נוסף לעו״ש. כסף מביט, העברה בנקאית, מענק או מילואים מוסיפים בכמה לחיצות, והוא נכנס מיד ל״נשאר להוציא״. את יעד החיסכון קובעים עכשיו בדף חיסכון." },
   { v:79, ic:"circle-check", t:"בלי כרטיס יתרה בעו״ש", d:"הכרטיס של היתרה בעו״ש הוסר מדף הבית. כסף נוסף שנכנס, כמו ביט או מענק, מוסיפים ב״הכנסות החודש״, והוא נכנס ל״נשאר להוציא״." },
   { v:78, ic:"calendar-check", t:"בלי דף תחזית", d:"דף התחזית בחיסכון הוסר. התכנון של השנה (הוצאות והכנסות חד־פעמיות ושינויים לתקופה) נמצא בתחתית דף הוצאות." },
@@ -3313,6 +3314,10 @@ function lineChartSVG(series){
         <text x="${p[0]}" y="${base + 18}" text-anchor="middle" class="hc-m">${MONTHS[Number(series[i].k.slice(5))-1].slice(0,3)}</text>`).join("")}
     </svg>`;
 }
+const DEBT_TABS = [
+  ["installments", "תשלומים", "receipt", "סך התשלומים", "אין כרגע עסקאות בתשלומים.", "עסקה"],
+  ["loan", "הלוואות", "landmark", "סך ההלוואות", "אין כרגע הלוואות.", "הלוואה"],
+  ["overdraft", "מינוס", "trending-down", "מינוס בבנק", "אין כרגע מינוס בבנק.", "מינוס"]];
 function debtsHTML(){
   const ds = debts();
   if(!ds.length) return `
@@ -3322,11 +3327,18 @@ function debtsHTML(){
       <p>הלוואות, מינוס בבנק ועסקאות בתשלומים. מוסיפים כל חוב פעם אחת, וההחזר החודשי נכנס לבד להוצאות הקבועות.</p>
       <button class="btn btn-primary" id="addDebt">הוספת חוב</button>
     </section>`;
-  const active = ds.filter(d => !d.done), doneDs = ds.filter(d => d.done);
-  const total = active.reduce((a,d) => a + debtBalance(d), 0);
-  const monthly = active.filter(d => d.type !== "overdraft").reduce((a,d) => a + (d.payment || 0), 0);
+  const allActive = ds.filter(d => !d.done);
+  /* two buttons (three with an overdraft): installments, loans, overdraft. The choice is remembered. */
+  const tabs = DEBT_TABS.filter(([k]) => k !== "overdraft" || ds.some(d => d.type === "overdraft"));
+  const tab = tabs.some(([k]) => k === state.debtTab) ? state.debtTab : (tabs.find(([k]) => allActive.some(d => d.type === k)) || tabs[0])[0];
+  const T = DEBT_TABS.find(([k]) => k === tab);
+  const active = allActive.filter(d => d.type === tab), doneDs = ds.filter(d => d.done && d.type === tab);
+  const R2 = v => Math.round(v * 100) / 100;
+  const grand = R2(allActive.reduce((a,d) => a + debtBalance(d), 0));
+  const total = R2(active.reduce((a,d) => a + debtBalance(d), 0));
+  const monthly = R2(active.filter(d => d.type !== "overdraft").reduce((a,d) => a + (d.payment || 0), 0));
   const series = debtTotalSeries();
-  const startTotal = series.length ? series[0].v : total, down = Math.max(0, startTotal - total);
+  const startTotal = series.length ? series[0].v : grand, down = Math.max(0, startTotal - grand);
   const row = d => {
     const B = debtBalance(d), meta = DEBT_TYPES[d.type], eta = debtEta(d);
     const ratio = d.original > 0 ? Math.min(1, Math.max(0, (d.original - B) / d.original)) : 0;
@@ -3343,29 +3355,30 @@ function debtsHTML(){
       </button>`;
   };
   return `
+    <div class="pot-pills" role="group" aria-label="סוג החוב">${tabs.map(([k, l, ic]) => `<button type="button" data-dbt="${k}" aria-pressed="${k === tab}">${svgIcon(ic, 18)}<span>${l}</span></button>`).join("")}</div>
     <section class="yr db-hero">
-      <div class="yr-label">סך החובות${qh("yrdebt", true)}</div>
+      <div class="yr-label">${T[3]}${qh("yrdebt", true)}</div>
       <div class="yr-num">${money(total)}</div>
-      <div class="yr-of">${monthly ? `החזרים חודשיים: ${money(monthly)}` : ""}</div>
-      ${down > 0 ? `<div class="yr-msg">ירד ב-${money(down)} מאז ${monthNameOf(series[0].k)}. ממשיכים ככה.</div>` : `<div class="yr-msg">כל תשלום שמסומן "שולם" בהוצאות הקבועות מוריד את היתרה כאן.</div>`}
+      <div class="yr-of">${monthly ? `החזרים חודשיים: ${money(monthly)}` : ""}${grand !== total ? `${monthly ? " · " : ""}סך כל החובות: ${money(grand)}` : ""}</div>
+      ${down >= 1 ? `<div class="yr-msg">סך כל החובות ירד ב-${money(down)} מאז ${monthNameOf(series[0].k)}. ממשיכים ככה.</div>` : `<div class="yr-msg">כל תשלום שמסומן "שולם" בהוצאות הקבועות מוריד את היתרה כאן.</div>`}
     </section>
     ${series.length >= 2 ? `<section class="card" style="margin-top:14px"><div class="card-head"><h2>החובות לאורך זמן${qh("debtch")}</h2></div>${lineChartSVG(series)}</section>` : ""}
-    <div class="sec-head"><h2>החובות שלי${qh("debts")}</h2><button class="link-btn" id="addDebt">${PLUS_SM}חוב</button></div>
-    ${active.length ? debtGroupsHTML(active, row) : `<div class="list"><div class="empty">אין חובות פעילים. כל הכבוד!</div></div>`}
-    ${prepayLoans().length ? `<button class="go-list pp-go" id="ppOpen"><span><b>${svgIcon("calculator", 18)}מחשבון פירעון מוקדם</b><small>כמה תחסכו אם תפרעו חלק מהלוואה</small></span>${ICONS.next}</button>` : ""}
+    <div class="sec-head"><h2>החובות שלי${qh("debts")}</h2><button class="link-btn" id="addDebt" data-newdt="${tab}">${PLUS_SM}${T[5]}</button></div>
+    ${active.length ? debtGroupsHTML(active, row) : `<div class="list"><div class="empty">${T[4]}</div></div>`}
+    ${tab === "loan" && prepayLoans().length ? `<button class="go-list pp-go" id="ppOpen"><span><b>${svgIcon("calculator", 18)}מחשבון פירעון מוקדם</b><small>כמה תחסכו אם תפרעו חלק מהלוואה</small></span>${ICONS.next}</button>` : ""}
     ${doneDs.length ? `<div class="sec-head"><h2>שולמו</h2></div><div class="list">${doneDs.map(row).join("")}</div>` : ""}
-    <p class="sec-sub" style="margin-top:12px">את יתרת המינוס בבנק מעדכנים פעם בחודש, בלחיצה עליו או בניתוח החודש.</p>`;
+    ${tab === "overdraft" ? `<p class="sec-sub" style="margin-top:12px">את יתרת המינוס בבנק מעדכנים פעם בחודש, בלחיצה עליו או בניתוח החודש.</p>` : ""}`;
 }
-function openDebtSheet(id){
+function openDebtSheet(id, newType){
   const d = id ? debts().find(x => x.id === id) : null;
-  const sel = { type: d ? d.type : "loan", full: !d || !!d.loan };
+  const sel = { type: d ? d.type : (newType || "loan"), full: !d || !!d.loan };
   /* Edit: the form is filled from the loan's details. "Paid so far" = what was paid before the app + every payment marked in it. */
   const appPaid = d ? Object.keys(state.months).reduce((a, k) => a + ["fixed","extra"].reduce((b, sec) => b + (state.months[k].lines[sec] || []).filter(l => l.debtId === d.id && l.actual > 0).reduce((c, l) => c + l.actual, 0), 0), 0) : 0;
   const lineDay = d ? (((state.months[curYM()] || { lines:{ fixed:[] } }).lines.fixed.find(l => l.debtId === d.id) || {}).day || d.day || "") : "";
   const tmp = d && d.loan ? { type:d.type, amount:String(d.loan.amount || ""), rate: d.rate ? String(d.rate) : "", start:d.loan.start || "", end:d.loan.end || "", count: d.type === "installments" ? String(d.loan.months || "") : "",
       track: LOAN_TRACKS.includes(d.loan.track) ? d.loan.track : d.loan.track ? "other" : "", trackOther: LOAN_TRACKS.includes(d.loan.track) ? "" : (d.loan.track || ""),
       paidBefore: String(Math.round((d.loan.paidBefore || 0) + appPaid)), pay:String(d.payment || ""), payManual:false }
-    : { type: d ? d.type : "loan", start:"", end:"", rate: d && d.rate ? String(d.rate) : "" };
+    : { type: d ? d.type : (newType || "loan"), start:"", end:"", rate: d && d.rate ? String(d.rate) : "" };
   if(d && d.loan){ const c0 = loanCalc(Object.assign({}, tmp), curYM()); if(Math.abs(c0.pay - (d.payment || 0)) > 0.5) tmp.payManual = true; }
   const draw = () => {
     const t = sel.type, od = t === "overdraft", full = !od && sel.full;
@@ -5634,7 +5647,8 @@ function bindApp(){
   const pe = document.getElementById("plAddEv"); if(pe) pe.onclick = () => openEventSheet();
   const pi = document.getElementById("plAddInc"); if(pi) pi.onclick = () => openEventSheet(null, "income");
   const plc = document.getElementById("plAddCh"); if(plc) plc.onclick = () => openChangeSheet();
-  app.querySelectorAll("#addDebt").forEach(b => b.onclick = () => openDebtSheet());
+  app.querySelectorAll("#addDebt").forEach(b => b.onclick = () => openDebtSheet(null, b.dataset.newdt));
+  app.querySelectorAll("[data-dbt]").forEach(b => b.onclick = () => { state.debtTab = b.dataset.dbt; save(); renderApp(); });
   app.querySelectorAll("[data-debt]").forEach(b => b.onclick = () => { const d = debts().find(x => x.id === b.dataset.debt); if(d.type === "overdraft" && !d.done) openOverdraftSheet(d); else openDebtSheet(d.id); });
   app.querySelectorAll("#addGoal").forEach(b => b.onclick = () => openGoalSheet());
   app.querySelectorAll("#addFund, #addFund2").forEach(b => b.onclick = () => openFundSheet());
@@ -5942,7 +5956,7 @@ document.addEventListener("keydown", e => {
 migrate();
 if(lockOn()) ui.locked = true;
 { const _os = openSheet; openSheet = function(a, b){ _os(a, b); if(!a) maybeCoach("sheet_add"); }; }
-{ const _od = openDebtSheet; openDebtSheet = function(a){ _od(a); if(!a) maybeCoach("debt_sheet"); }; }
+{ const _od = openDebtSheet; openDebtSheet = function(a, t){ _od(a, t); if(!a) maybeCoach("debt_sheet"); }; }
 render();
 })();
 </script>
