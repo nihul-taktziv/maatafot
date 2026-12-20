@@ -2021,7 +2021,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 76;
+const APP_VERSION = 77;
 const WHATS_NEW = [
   { v:76, ic:"calendar-days", t:"מה שנשאר עובר לחודש הבא", d:"כמו בעו״ש: מה שנשאר בסוף החודש מצטרף ל״נשאר להוציא״ של החודש הבא, וחריגה עוברת כמינוס. בתחילת כל חודש אפשר לבחור אם להשאיר את הסכום, להעביר אותו לחיסכון או לקופה. החיסכון של החודש הוא מה ששמתם בצד: היעד וההפקדות לקופות." },
   { v:71, ic:"piggy-bank", t:"קופות חיסכון ודף חיסכון אחד", d:"חודשי ומטרות התאחדו לדף אחד: חיסכון. חדש: קופות לשימוש, כמו בגדים או תחזוקת רכב. לכל קופה הפקדה חודשית ויעד. היא אדומה עד שמגיעים ליעד וירוקה כשאפשר להשתמש בכסף. ההפקדה נספרת כחיסכון ולא כהוצאה, וקנייה מהקופה נרשמת בכפתור + ויורדת מהקופה. אפשר גם להפוך קטגוריה קיימת לקופה, בעריכת הקטגוריה." },
@@ -4538,7 +4538,7 @@ function summaryCardHTML(r, ym){
   const verdict = r.incomePlan <= 0
     ? `<p class="wf-note over">עוד לא הוגדרה הכנסה לחודש הזה.</p>`
     : planRem > 0
-      ? `<p class="wf-note ok">לפי התכנון, בסוף החודש יישארו עוד ${money(planRem)} פנויים, מעבר ליעד החיסכון.</p>`
+      ? `<p class="wf-note ok">${r.envPlan > 0 ? `אם תוציאו את כל התקציב להוצאות משתנות (${money(r.envPlan)}), בסוף ${monthNameOf(ym)} יישארו ${money(planRem)}` : `לפי התכנון, בסוף ${monthNameOf(ym)} יישארו ${money(planRem)}`}${r.saving > 0 ? ", אחרי החיסכון" : ""}, והם יעברו ל${monthNameOf(shiftYM(ym, 1))}.</p>`
       : planRem === 0
         ? `<p class="wf-note ok">התכנון מאוזן: כל ההכנסה מחולקת בין חיסכון והוצאות.</p>`
         : `<p class="wf-note over">התכנון חורג ב-${money(-planRem)}. כדי לשמור על יעד החיסכון צריך להקטין הוצאות.</p>`;
