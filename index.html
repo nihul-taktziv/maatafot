@@ -1604,6 +1604,383 @@ button.ccard:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
 .pm-opts input:focus-visible+span{outline:3px solid var(--seal);outline-offset:2px}
 .pm .hint{margin-top:6px}
 @media (max-width:360px){ .tsum .ts-num{font-size:27px} }
+/* ---- "לאן הלך הכסף" (unified expenses design) ---- */
+
+.mfe {
+  --mfe-ink: var(--ink);
+  --mfe-muted: var(--ink-2);
+  --mfe-paper: var(--surface);
+  --mfe-page: var(--paper);
+  --mfe-blue: var(--seal);
+  --mfe-edge: var(--line);
+  --mfe-rule: var(--line);
+  --mfe-radius: 1.5rem;
+  --mfe-shadow: 0 4px 18px rgb(25 55 122 / .065), 0 1px 2px rgb(25 55 122 / .035);
+  --mfe-time: 260ms;
+  --mfe-ease: cubic-bezier(.23,.72,.3,1);
+  --mfe-font: var(--font);
+    color: var(--mfe-ink);
+  font: 400 1rem/1.5 var(--mfe-font);
+  font-synthesis: none;
+  text-align: start;
+  direction: rtl;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.mfe, .mfe *, .mfe *::before, .mfe *::after { box-sizing: border-box; }
+.mfe :where(h1,h2,h3,p,ol,ul,li,figure) { margin: 0; padding: 0; }
+.mfe :where(ul,ol) { list-style: none; }
+.mfe button {
+  border: 0; padding: 0; appearance: none; text-align: inherit; font: inherit;
+  cursor: pointer; color: inherit; background: transparent; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.mfe button:focus-visible { outline: 3px solid var(--mfe-blue); outline-offset: -3px; }
+.mfe [hidden] { display: none !important; }
+.mfe .mfe-shell {
+  inline-size: 100%; max-inline-size: 36rem; margin-inline: auto;
+  padding: max(.75rem, env(safe-area-inset-top)) .875rem max(2rem, env(safe-area-inset-bottom));
+  container: expenses / inline-size;
+}
+.mfe .mfe-money {
+  direction: ltr; unicode-bidi: isolate; white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums; font-weight: 750;
+  letter-spacing: -.018em; line-height: 1.25;
+}
+.mfe .mfe-currency { font-size: .82em; font-weight: 700; }
+.mfe .mfe-meta {
+  color: var(--mfe-muted); font-size: .875rem; font-weight: 450; line-height: 1.4;
+}
+.mfe .mfe-surface {
+  background: var(--mfe-paper); border: 1px solid var(--mfe-edge);
+  box-shadow: var(--mfe-shadow); border-radius: var(--mfe-radius);
+}
+.mfe [data-mf-category="housing"] {
+  --mfe-color: #2864F5;
+  --mfe-iw: 100%; --mfe-ih: 85.7971%;
+  --mfe-size: 296.81159% 518.91892%; --mfe-pos: 82.76878% 4.27419%;
+}
+.mfe [data-mf-category="health"] {
+  --mfe-color: #12AC48;
+  --mfe-iw: 94%; --mfe-ih: 80.9759%;
+  --mfe-size: 308.43373% 537.06294%; --mfe-pos: 17.19653% 5.28%;
+}
+.mfe [data-mf-category="transport"] {
+  --mfe-color: #FF7914;
+  --mfe-iw: 108%; --mfe-ih: 75.9375%;
+  --mfe-size: 266.66667% 568.88889%; --mfe-pos: 85.15625% 30.41074%;
+}
+.mfe [data-mf-category="communication"] {
+  --mfe-color: #8645EF;
+  --mfe-iw: 78.70968%; --mfe-ih: 100%;
+  --mfe-size: 419.67213% 495.48387%; --mfe-pos: 19.48718% 29.20065%;
+}
+.mfe [data-mf-category="leisure"] {
+  --mfe-color: #F4328E;
+  --mfe-iw: 91.68276%; --mfe-ih: 92%;
+  --mfe-size: 354.32526% 529.65517%; --mfe-pos: 79.86395% 53.77207%;
+}
+.mfe [data-mf-category="digital"] {
+  --mfe-color: #00B5C1;
+  --mfe-iw: 103%; --mfe-ih: 82.9469%;
+  --mfe-size: 302.0649% 562.63736%; --mfe-pos: 15.62044% 54.3943%;
+}
+.mfe [data-mf-category="homeware"] {
+  --mfe-color: #F4B900;
+  --mfe-iw: 74.63961%; --mfe-ih: 97%;
+  --mfe-size: 432.06751% 498.7013%; --mfe-pos: 77.76366% 78.09446%;
+}
+.mfe [data-mf-category="food"] {
+  --mfe-color: #A35B32;
+  --mfe-iw: 93.43144%; --mfe-ih: 96%;
+  --mfe-size: 351.89003% 513.71237%; --mfe-pos: 20.191% 77.93048%;
+}
+.mfe [data-mf-category="education"] {
+  --mfe-color: #F54552;
+  --mfe-iw: 106%; --mfe-ih: 72.68571%;
+  --mfe-size: 292.57143% 640%; --mfe-pos: 82.49258% 98.45679%;
+}
+.mfe [data-mf-category="other"] {
+  --mfe-color: #788599;
+  --mfe-iw: 99%; --mfe-ih: 75.93204%;
+  --mfe-size: 331.39159% 648.10127%; --mfe-pos: 19.16084% 98.6913%;
+}
+.mfe .mfe-icon {
+  display: inline-grid; place-items: center; vertical-align: middle; flex: none;
+  inline-size: var(--mfe-icon-size, 2.75rem); aspect-ratio: 1;
+}
+.mfe .mfe-icon::before {
+  content: ""; background-image: var(--mfe-sheet); inline-size: var(--mfe-iw); block-size: var(--mfe-ih);
+  background-repeat: no-repeat; background-size: var(--mfe-size); background-position: var(--mfe-pos);
+}
+.mfe .mfe-dot {
+  display: inline-block; vertical-align: middle; flex: none; border-radius: 50%;
+  inline-size: var(--mfe-dot-size, .83rem); aspect-ratio: 1;
+  background-color: var(--mfe-color);
+  background-image:
+    radial-gradient(circle at 30% 20%, rgb(255 255 255 / .8), rgb(255 255 255 / .32) 24%, transparent 49%),
+    radial-gradient(circle at 40% 28%, transparent 42%, rgb(10 10 50 / .08) 64%, rgb(5 10 40 / .32));
+  box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 4px var(--mfe-halo);
+  margin: 4px;
+}
+.mfe [data-mf-category] { --mfe-halo: #e1e8f5; --mfe-tint: #f5f8ff; --mfe-stroke: #e2e9f7; }
+@supports (color: color-mix(in srgb, red 30%, white)) {
+  .mfe [data-mf-category] {
+    --mfe-halo: color-mix(in srgb, var(--mfe-color) 24%, var(--surface));
+    --mfe-tint: color-mix(in srgb, var(--mfe-color) 7%, var(--surface));
+    --mfe-stroke: color-mix(in srgb, var(--mfe-color) 22%, var(--surface));
+  }
+}
+.mfe .mfe-ring { position: relative; flex: none; inline-size: 7rem; aspect-ratio: 1; }
+.mfe .mfe-ring svg { display: block; inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
+.mfe .mfe-ring circle { stroke: var(--mfe-color); fill: none; stroke-width: 12; }
+.mfe .mfe-center {
+  position: absolute; inset: 0; display: flex; flex-flow: column; align-items: center; justify-content: center;
+  line-height: 1.1; font-size: .8125rem; font-weight: 500; color: var(--mfe-muted);
+}
+.mfe .mfe-center b { font-size: 1.55rem; font-weight: 850; color: var(--mfe-ink); }
+.mfe .mfe-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.mfe .mfe-header { padding: .25rem .25rem .75rem; flex-wrap: wrap; }
+.mfe .mfe-title {
+  display: inline-flex; align-items: center; gap: .625rem; font-size: 1.65rem;
+  line-height: 1.2; font-weight: 850; letter-spacing: -.025em;
+}
+.mfe .mfe-title::before {
+  content: ""; inline-size: .32rem; block-size: .9em; border-radius: 1rem; background: var(--mfe-blue);
+}
+.mfe .mfe-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  font-size: .9rem; font-weight: 650; color: var(--mfe-blue);
+  min-block-size: 2.75rem; border-radius: .75rem; padding-inline: .5rem;
+}
+.mfe .mfe-link:disabled { color: var(--ink-2); cursor: default; font-weight: 450; }
+.mfe .mfe-swatches { display: grid; grid-template-columns: repeat(2, .47rem); gap: .125rem; }
+.mfe .mfe-swatches i { aspect-ratio: 1; border-radius: 50%; background: var(--mfe-color); }
+.mfe .mfe-overview { padding: 1.05rem .875rem .875rem; }
+.mfe .mfe-overview-data { padding: 0 .35rem 1.05rem; }
+.mfe .mfe-overview-label { font-size: 1rem; color: var(--mfe-muted); font-weight: 550; }
+.mfe .mfe-big.mfe-money {
+  display: block; font-weight: 850; letter-spacing: -.032em;
+  font-size: 1.95rem; font-size: clamp(1.55rem,8.6cqi,2.3rem); margin-block: .2rem .25rem;
+}
+.mfe .mfe-modes {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); background: var(--mfe-soft);
+  border-radius: 1rem; padding: .25rem; gap: .25rem;
+}
+.mfe .mfe-mode {
+  font-size: .94rem; font-weight: 600; text-align: center; color: var(--mfe-muted);
+  border-radius: .8rem; min-block-size: 2.75rem; padding: .25rem;
+}
+.mfe .mfe-mode[aria-pressed="true"] {
+  background: var(--surface); color: var(--mfe-blue); font-weight: 750; box-shadow: 0 2px 7px #29447715;
+}
+.mfe .mfe-toolbar {
+  position: sticky; inset-block-start: 0; z-index: 2; background: var(--mfe-page);
+  padding: .5rem .1rem .35rem; flex-wrap: wrap;
+}
+.mfe .mfe-trigger { scroll-margin-block-start: 4rem; }
+.mfe .mfe-section { font-size: 1.05rem; font-weight: 750; padding-inline-start: .4rem; }
+.mfe .mfe-actions { display: flex; gap: .13rem; align-items: center; margin-inline-start: auto; }
+.mfe .mfe-divider { inline-size: 1px; block-size: .875rem; background: var(--line); }
+.mfe .mfe-list { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; }
+.mfe .mfe-group { padding: .5rem; }
+.mfe .mfe-group-head {
+  padding: .6rem .625rem .9rem; margin-block-end: .17rem; border-block-end: 1px solid var(--mfe-edge);
+  gap: .25rem .65rem; flex-wrap: wrap;
+}
+.mfe .mfe-group-head h3 { font-size: 1.17rem; font-weight: 800; line-height: 1.35; }
+.mfe .mfe-group-head .mfe-money { font-weight: 800; font-size: 1.16rem; }
+.mfe .mfe-category {
+  border-radius: 1.12rem; position: relative; background: var(--surface);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: background-color var(--mfe-time) ease, box-shadow var(--mfe-time) ease, margin-block-start var(--mfe-time) ease;
+}
+.mfe .mfe-category + .mfe-category::before {
+  content: ""; position: absolute; inset-block-start: -.5px; inset-inline: 4.2rem .8rem;
+  block-size: 1px; background: var(--mfe-rule); pointer-events: none;
+}
+.mfe .mfe-category.is-open::before,
+.mfe .mfe-category.is-open + .mfe-category::before { opacity: 0; }
+.mfe .mfe-category.is-open {
+  background-color: var(--mfe-tint); box-shadow: inset 0 0 0 1px var(--mfe-stroke);
+}
+.mfe .mfe-category + .mfe-category { margin-block-start: 1px; }
+.mfe .mfe-category.is-open + .mfe-category.is-open { margin-block-start: .375rem; }
+.mfe .mfe-trigger {
+  display: grid; grid-template-columns: var(--mfe-icon-size, 2.75rem) minmax(0,1fr) auto 1rem;
+  align-items: center; column-gap: .64rem; inline-size: 100%; border-radius: inherit;
+  padding: .84rem .72rem; min-block-size: 4.65rem;
+}
+.mfe .mfe-name { display: grid; gap: .125rem; min-inline-size: 0; }
+.mfe .mfe-label {
+  font-size: 1.05rem; font-weight: 730; line-height: 1.32;
+  overflow-wrap: anywhere; text-wrap: pretty;
+}
+.mfe .mfe-trigger .mfe-money { font-size: 1.06rem; }
+.mfe .mfe-chevron {
+  justify-self: center; inline-size: .64rem; block-size: .64rem; border-radius: 1.5px;
+  border-inline-end: 2.2px solid var(--mfe-chev); border-block-end: 2.2px solid var(--mfe-chev);
+  transform: translateY(-.13rem) rotate(-45deg); transition: transform var(--mfe-time) var(--mfe-ease);
+}
+.mfe .mfe-trigger[aria-expanded="true"] .mfe-chevron {
+  transform: translateY(.13rem) rotate(135deg); border-color: var(--mfe-color);
+}
+.mfe .mfe-panel {
+  display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+  transition: grid-template-rows var(--mfe-time) var(--mfe-ease),
+              opacity var(--mfe-time) ease, visibility 0s linear var(--mfe-time);
+}
+.mfe .mfe-trigger[aria-expanded="true"] + .mfe-panel {
+  grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s;
+}
+.mfe .mfe-clip { min-block-size: 0; overflow: hidden; }
+.mfe .mfe-items {
+  border-block-start: 1px solid var(--mfe-stroke); margin-inline: .85rem; padding: .1rem 0 .45rem;
+}
+.mfe .mfe-item {
+  display: grid; grid-template-columns: 1.375rem minmax(0,1fr) auto; align-items: center;
+  gap: .65rem; min-block-size: 2.85rem; padding: .55rem .57rem .55rem 1.5rem;
+}
+.mfe .mfe-item + .mfe-item { border-block-start: 1px solid var(--mfe-stroke); }
+.mfe .mfe-description { overflow-wrap: anywhere; font-size: 1rem; font-weight: 480; line-height: 1.42; }
+.mfe .mfe-item .mfe-money { font-weight: 680; font-size: 1rem; }
+.mfe .mfe-description .mfe-meta { display: block; font-size: .8125rem; }
+.mfe .mfe-guide {
+  padding: 0; border: 1px solid var(--mfe-edge); color: var(--mfe-ink); background: #fff;
+  border-radius: var(--mfe-radius); box-shadow: 0 12px 64px #0b1c5030;
+  inline-size: min(29rem, 94vw); max-block-size: 90vh; max-block-size: 90dvh; overscroll-behavior: contain;
+}
+.mfe .mfe-guide::backdrop { background: rgb(12 27 70 / .38); }
+.mfe .mfe-guide-head {
+  position: sticky; inset-block-start: 0; padding: .55rem 1rem .55rem .75rem; z-index: 1;
+  border-block-end: 1px solid var(--mfe-edge); background: #fff;
+}
+.mfe .mfe-guide-head h2 { font-size: 1.25rem; font-weight: 800; }
+.mfe .mfe-guide-close {
+  display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%;
+  font-size: 1.45rem; color: var(--mfe-muted);
+}
+.mfe .mfe-key {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center; gap: .65rem; padding: .75rem 1rem;
+}
+.mfe .mfe-key + .mfe-key { border-block-start: 1px solid var(--mfe-rule); }
+.mfe .mfe-key .mfe-label { font-size: 1rem; }
+.mfe .mfe-key .mfe-meta { font-size: .84rem; overflow-wrap: anywhere; }
+.mfe .mfe-sample { display: flex; align-items: center; flex-direction: column; gap: .25rem; }
+.mfe .mfe-sample bdi { font-size: .84rem; color: var(--mfe-muted); font-weight: 550; }
+.mfe .mfe-sample .mfe-dot { --mfe-dot-size: .98rem; }
+@media (hover: hover) {
+  .mfe .mfe-link:not(:disabled):hover, .mfe .mfe-guide-close:hover { background: var(--seal-soft); }
+  .mfe .mfe-category:not(.is-open):hover { background: var(--mfe-tint); }
+}
+@media (max-width: 23.5rem) { .mfe .mfe-shell { padding-inline: .55rem; } }
+@container expenses (max-width: 22rem) {
+  .mfe .mfe-header { padding-inline: .125rem; gap: .2rem; }
+  .mfe .mfe-title { font-size: 1.4rem; }
+  .mfe .mfe-ring { inline-size: 5.65rem; }
+  .mfe .mfe-overview { padding: .8rem .65rem .65rem; }
+  .mfe .mfe-overview-label { font-size: .94rem; }
+  .mfe .mfe-trigger { --mfe-icon-size: 2.35rem; padding-inline: .5rem; column-gap: .42rem; }
+  .mfe .mfe-label, .mfe .mfe-trigger .mfe-money { font-size: 1rem; }
+  .mfe .mfe-group { padding-inline: .32rem; }
+  .mfe .mfe-group-head h3, .mfe .mfe-group-head .mfe-money { font-size: 1.07rem; }
+  .mfe .mfe-items { margin-inline: .5rem; }
+  .mfe .mfe-item { padding-inline: .25rem 1.4rem; gap: .45rem; }
+  .mfe .mfe-section { font-size: 1rem; }
+  .mfe .mfe-link { padding-inline: .35rem; }
+}
+@container expenses (max-width: 16.875rem) {
+  .mfe .mfe-trigger { grid-template-columns: auto minmax(0, 1fr) 1rem; }
+  .mfe .mfe-trigger .mfe-money { grid-area: 2 / 2; justify-self: start; margin-block-start: .15rem; }
+  .mfe .mfe-trigger .mfe-icon, .mfe .mfe-trigger .mfe-chevron { grid-row: 1 / span 2; }
+  .mfe .mfe-trigger .mfe-chevron { grid-column: 3; }
+  .mfe .mfe-overview-data { flex-wrap: wrap; }
+  .mfe .mfe-item { grid-template-columns: auto minmax(0,1fr); padding-inline-end: .25rem; gap: 0 .4rem; }
+  .mfe .mfe-item .mfe-money { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 22rem) {
+  .mfe .mfe-key { --mfe-icon-size: 2rem; gap: .4rem; padding-inline: .625rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mfe .mfe-category, .mfe .mfe-panel, .mfe .mfe-chevron { transition: none; }
+}
+@media (forced-colors: active) {
+  .mfe .mfe-trigger, .mfe .mfe-mode[aria-pressed="true"] { outline: 1px solid ButtonText; }
+  .mfe .mfe-dot { border: 2px solid CanvasText; }
+}
+.mfe .mfe-shell{max-inline-size:32rem}
+.mfe .mfe-overview{background:radial-gradient(circle at 50% 47%,var(--mfe-glow),var(--surface) 62%);text-align:center}
+.mfe #total-label{font-size:1rem;font-weight:600;color:var(--ink-2)}
+.mfe .mfe-ring{width:min(100%,19rem);margin:.2rem auto .85rem}
+.mfe .mfe-ring svg{transform:none}
+.mfe .mfe-ring path{fill:none;stroke:var(--mfe-color);stroke-width:44;cursor:pointer;transition:opacity .22s}
+.mfe .mfe-ring path.faded{opacity:.36}
+@media (hover:hover){.mfe .mfe-ring path:hover{opacity:1;stroke-width:48}}
+.mfe .mfe-center{pointer-events:none;gap:.3rem}
+.mfe .wallet{width:22%;aspect-ratio:1;background:var(--mfe-art-wallet) center/contain no-repeat}
+.mfe .mfe-center .mfe-icon{width:20%}
+.mfe .mfe-center .center-label{font-size:clamp(.81rem,4cqi,1rem);font-weight:550;color:var(--ink-2)}
+.mfe .grand{font-size:clamp(1.24rem,7.8cqi,1.94rem);font-weight:850;color:var(--ink)}
+.mfe .center-meta{font-size:clamp(.72rem,3.65cqi,.91rem)}
+.mfe .num{display:grid;text-align:left;gap:.1rem}
+.mfe .num bdi{display:block}
+.mfe .mfe-header .mfe-title{font-size:clamp(1.16rem,6cqi,1.6rem)}
+.mfe .mfe-trigger{min-block-size:4.3rem;padding-block:.64rem}
+@container expenses (max-width:19rem){.mfe .mfe-center{gap:.1rem}.mfe .mfe-trigger{column-gap:.3rem;padding-inline:.3rem}.mfe .mfe-header{justify-content:center}}
+@container expenses (max-width:16.875rem){.mfe .num{grid-column:2;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.mfe .mfe-trigger .mfe-money{margin:0}}
+.mfe .spread{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.18rem .5rem}
+.mfe .hero{padding:.7rem .75rem;flex-wrap:nowrap}
+.mfe .hero h3{font-size:clamp(1.05rem,5.7cqi,1.4rem);border-inline-start:4px solid var(--seal);padding-inline-start:.55rem;line-height:1.1}
+.mfe .hero .mfe-money{display:block;text-align:right;font-size:clamp(1.6rem,9cqi,2.4rem);font-weight:850;margin:.3rem 0}
+.mfe .hero .art{width:28%;flex:none;aspect-ratio:1;background-size:contain;background-position:center;background-repeat:no-repeat}
+.mfe .mfe-gsec{background:radial-gradient(circle at 4rem 4rem,var(--mfe-glow),var(--surface) 11rem)}
+.mfe .distribution,.mfe .track{display:flex;overflow:hidden;height:.45rem;border-radius:1rem;margin:.45rem .75rem}
+.mfe .distribution i,.mfe .track i{background:var(--mfe-color)}
+.mfe .distribution i+i{box-shadow:inset -1px 0 var(--surface)}
+.mfe .actions,.mfe footer{margin:0 .55rem;padding:.4rem .2rem;border-block-end:1px solid var(--mfe-rule)}
+.mfe footer{padding-block:.9rem;border:0;border-block-start:1px solid var(--mfe-rule)}
+.mfe .actions button{color:var(--mfe-blue);font-weight:600;min-height:44px;padding-inline:.45rem;font-size:.9rem}
+.mfe .actions button:disabled{color:var(--ink-2);cursor:default}
+.mfe .actions button+button{border-inline-start:1px solid var(--line)}
+.mfe .schedule{grid-column:2/-1;display:grid;gap:.32rem;font-size:.875rem;color:var(--ink-2);margin-bottom:.45rem}
+.mfe .schedule .mfe-money{font-size:.9rem;color:var(--mfe-ink)}
+.mfe .schedule strong{background:var(--mfe-halo);border-radius:1rem;padding:.05rem .55rem;color:var(--mfe-ink)}
+.mfe .track{margin:.2rem 0 0;background:var(--mfe-stroke)}
+.mfe .steps{background:none;gap:3px;height:.35rem}
+.mfe .steps i{flex:1;border-radius:1rem}
+.mfe .steps i:not(.paid){background:var(--mfe-stroke)}
+@container expenses (max-width:22rem){.mfe .schedule{grid-column:1/-1;font-size:.82rem}.mfe .actions{font-size:.91rem;margin:0}.mfe .actions button{font-size:.84rem;padding-inline:.3rem}}
+
+.mfe{container:expenses / inline-size;--mfe-soft:#EDF2FD;--mfe-glow:#EDF4FF;--mfe-chev:#657492;margin-top:12px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mfe{--mfe-soft:var(--track);--mfe-glow:#1A2445;--mfe-chev:var(--ink-2)}}
+:root[data-theme="dark"] .mfe{--mfe-soft:var(--track);--mfe-glow:#1A2445;--mfe-chev:var(--ink-2)}
+.mfe .mfe-overview h3{font-size:1rem;font-weight:600;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:.1rem}
+.mfe .mfe-overview h3 small{font-size:.8125rem;font-weight:450}
+.mfe .mfe-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mfe .mfe-mode{font-size:.9rem}
+.mfe .mfe-ring-empty circle{fill:none;stroke:var(--track);stroke-width:44}
+.mfe .art.fixed{background-image:var(--mfe-art-fixed)}.mfe .art.installments{background-image:var(--mfe-art-inst)}.mfe .art.loans{background-image:var(--mfe-art-loans)}.mfe .art.variable{background-image:var(--mfe-art-wallet)}
+.mfe .mfe-item{grid-template-columns:1.375rem minmax(0,1fr);padding:.35rem .57rem .35rem .5rem;row-gap:0}
+.mfe .mfe-ib{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.65rem;min-block-size:2.85rem;border-radius:.75rem;padding:.2rem .25rem}
+.mfe .mfe-ib .ptag{margin-inline-end:4px}
+.mfe .mfe-description small.mfe-meta{display:block;font-size:.8125rem}
+.mfe .schedule{grid-column:2}
+.mfe .mfe-empty{padding:1.25rem 1rem;text-align:center;color:var(--ink-2);line-height:1.5}
+.mfe .mfe-datelist{margin-top:14px}
+.mfe .mfe-gwrap{margin-top:1rem}
+.mfe .mfe-toolbar{z-index:1}
+.mfe-keys{list-style:none;margin:0;padding:0}
+.mfe-keys .mfe-sample{flex-direction:column}
+.mc-pick{border:0;margin:14px 0 0;padding:0;min-inline-size:0}
+.mc-pick legend{padding:0}
+.mc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.mc-grid label{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;text-align:center;--mfe-icon-size:2.1rem}
+.mc-grid input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.mc-grid small{font-size:10.5px;line-height:1.2;color:var(--ink-2);font-weight:500}
+.mc-grid label:has(input:checked){border-color:var(--mfe-color);background:var(--mfe-tint);box-shadow:inset 0 0 0 1px var(--mfe-color)}
+.mc-grid label:has(input:checked) small{color:var(--ink);font-weight:700}
+.mc-grid label:has(input:focus-visible){outline:3px solid var(--seal);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2466,8 +2843,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 110;
+const APP_VERSION = 111;
 const WHATS_NEW = [
+  { v:111, ic:"chart-pie", t:"לאן הלך הכסף", d:"בהוצאות ← פירוט יש עכשיו תרשים של כל החיובים בחודש לפי 10 קטגוריות, כל אחת עם צבע ואייקון: קבועות, משתנות, עסקאות בתשלומים והלוואות. אפשר לראות לפי קטגוריה, לפי סוג הוצאה, או לפי תאריך כמו קודם. הקטגוריה נבחרת לפי השם, ואפשר לשנות אותה בעריכה." },
   { v:108, ic:"landmark", t:"הכרטיסים שלי", d:"בהגדרות ← הכרטיסים שלי מגדירים את כרטיסי האשראי: שם, 4 ספרות אחרונות, צבע ויום החיוב מהבנק. בכל הוצאה בוחרים באיזה כרטיס שילמת, או מהבנק, מזומן או ביט. בדפי ההוצאות רואים את הכרטיס ליד כל הוצאה, והצפי בעו״ש מוריד כל כרטיס ביום החיוב שלו." },
   { v:107, ic:"lock", t:"קוד כניסה ומסך פתיחה", d:"מעכשיו נכנסים לאפליקציה רק עם קוד בן 4 ספרות. מי שעוד אין לו קוד יבחר אחד בכניסה הבאה. אחרי הקשת הקוד מופיע לחמש שניות מסך פתיחה עם הלוגו, ומתי הייתה הכניסה האחרונה." },
   { v:106, ic:"lock", t:"הקוד נשאר פתוח בזמן שימוש", d:"אחרי שמקישים את קוד הנעילה, האפליקציה נשארת פתוחה גם כשיוצאים וחוזרים. הקוד יתבקש שוב רק אחרי 10 דקות בלי שימוש. אפשר לבחור נעילה מיידית בהגדרות ← נעילה בקוד." },
@@ -4068,6 +4446,7 @@ function openDebtSheet(id, newType){
       ${!od ? `<label class="lbl" for="dDay">יום חיוב בחודש (לא חובה)</label><select class="field" id="dDay"><option value="">לא מוגדר</option>${Array.from({length:31}, (_, i) => `<option value="${i+1}" ${String(lineDay) === String(i + 1) ? "selected" : ""}>${i+1} בחודש</option>`).join("")}</select>
         <p class="hint">${d ? "שינוי בהחזר או ביום החיוב חל מהחודש הזה והלאה, על תשלומים שעוד לא סומנו." : "ההחזר החודשי יתווסף לבד להוצאות הקבועות, ויסומן \"שולם\" ביום החיוב (או בתחילת החודש אם לא נבחר יום)."}</p>` : ""}
       ${od ? "" : payPickHTML(d ? methodOf(d) : defaultPay())}
+      ${od ? "" : mcatPickHTML(d ? mcatOf("d:" + d.id, d.name) : sel.mcat || guessMcat((document.getElementById("dName") || {}).value))}
       ${od ? `<p class="hint">מינוס לא יורד מעצמו. מעדכנים את היתרה פעם בחודש, ורואים אותה יורדת בגרף.</p>` : ""}
       <div class="err" id="sErr" style="margin-top:8px"></div>
       <div class="actions" style="margin-top:8px">
@@ -4075,6 +4454,7 @@ function openDebtSheet(id, newType){
         <button class="btn btn-primary" id="dSave">שמירה</button>
       </div>`);
     document.querySelectorAll("#sheet [data-dt]").forEach(b => b.onclick = () => { sel.type = b.dataset.dt; draw(); });
+    if(!d){ mcatFollow("dName", sel.mcat); document.querySelectorAll("#sheet input[name=mcat]").forEach(x => x.addEventListener("change", () => sel.mcat = x.value)); }
     const fb = document.getElementById("dFull"); if(fb) fb.onclick = () => { const nm = document.getElementById("dName").value; sel.full = true; draw(); document.getElementById("dName").value = nm; maybeCoach("debt_sheet"); };
     const lw = document.getElementById("dLoan");
     if(lw){
@@ -4126,6 +4506,7 @@ function openDebtSheet(id, newType){
         const dd = document.getElementById("dDay"), day = dd && dd.value ? Number(dd.value) : null;
         if(!od) d.day = day;
         if(!od) setPay(d, readPay());
+        if(!od) saveMcat("d:" + d.id, name);
         Object.keys(state.months).filter(k => k >= curYM()).forEach(k => state.months[k].lines.fixed.forEach(l => { if(l.debtId === d.id && l.actual == null){ l.name = name; l.plan = pay; if(!od) l.day = day; } }));
         d.done = debtBalance(d) <= 0.5;
         save(); closeSheet(); renderApp(); toast("נשמר");
@@ -4134,6 +4515,7 @@ function openDebtSheet(id, newType){
         const nd = { id:uid(), type:t, name, original:bal, payment:pay, rate, startYM:curYM(), paid:{}, history: od ? { [curYM()]: bal } : {}, done:false, autoPay: au ? au.checked : true };
         if(full) nd.loan = { amount:lc.A, start:tmp.start, end: t === "installments" ? shiftYM(tmp.start, lc.n - 1) : tmp.end, months:lc.n, track: trackName(tmp), paidBefore:lc.paid };
         if(!od) setPay(nd, readPay());
+        if(!od) saveMcat("d:" + nd.id, name);
         debts().push(nd);
         if(!od){ const dd = document.getElementById("dDay"); addDebtLine(nd, dd && dd.value ? Number(dd.value) : null); }
         save(); closeSheet(); renderApp(); toast(od ? "המינוס נוסף למעקב" : "החוב נוסף, וההחזר נכנס להוצאות הקבועות");
@@ -5380,7 +5762,7 @@ function budgetHTML(){
       </div>
       <button class="go-list" id="goList">${pic("nav-exp", 36)}<span>לפירוט כל ההוצאות של החודש</span>${ICONS.next}</button>`;
   } else if(t === "list"){
-    body = listTabHTML(r, ym);
+    body = whereTabHTML(r, ym);
   } else {
     const S = SECTIONS[t], allLines = m.lines[t];
     const isEmpty = l => !(l.plan > 0) && l.actual == null;
@@ -5650,6 +6032,224 @@ function listBodyHTML(r, ym){
     <div class="dgroup"><span>${d === "~" ? "ללא יום חיוב" : relDay(d)}</span><b>${money(g.reduce((a,x) => a + x.amount, 0))}</b></div>
     <div class="list">${g.map(x => listRowHTML(x, false)).join("")}</div>`;
   }).join("");
+}
+/* ---------- "לאן הלך הכסף": all of the month's charges by category (unified expenses design) ----------
+   Ten fixed categories, each with a color and an icon. A line, a debt or a variable category gets one by its name,
+   and the person can change it in the edit sheet (saved in state.mcat by "l:<line name>", "d:<debt id>" or "c:<category id>").
+   Sums are kept in agorot so the totals always add up. */
+const MCATS = [
+  { k:"housing", t:"דיור וחשבונות", n:"כחול", h:"שכירות, משכנתא, חשמל, מים, גז וארנונה" },
+  { k:"health", t:"בריאות ורפואה", n:"ירוק", h:"קופת חולים, ביטוח בריאות, תרופות ומשקפיים" },
+  { k:"transport", t:"רכב ותחבורה", n:"כתום", h:"דלק, ביטוח רכב, חניה, טיפולים ונסיעות" },
+  { k:"communication", t:"תקשורת", n:"סגול", h:"אינטרנט וטלפון" },
+  { k:"leisure", t:"פנאי ובידור", n:"ורוד", h:"טלוויזיה, סטרימינג, בילויים וחופשות" },
+  { k:"digital", t:"תוכנות ודיגיטל", n:"טורקיז", h:"מנויים לתוכנות, אפליקציות ובינה מלאכותית" },
+  { k:"homeware", t:"מוצרי חשמל וציוד לבית", n:"זהב", h:"מוצרי חשמל, ריהוט וכלי בית" },
+  { k:"food", t:"מזון", n:"חום", h:"סופר, הזמנות אוכל ומסעדות" },
+  { k:"education", t:"לימודים והכשרה", n:"אדום־אלמוג", h:"קורסים, השתלמויות ושכר לימוד" },
+  { k:"other", t:"שונות", n:"אפור", h:"מה שלא שייך לקטגוריה אחרת" }
+];
+const MCAT_RE = [
+  ["homeware", /מקרר|מיקרוגל|טוסטר|מוצרי חשמל|מכונת כביסה|מדיח|מזגן|תנור|ריהוט|רהיט|ספה|כלי בית|מטבח|ציוד לבית|מוצרים ל(דירה|בית)/],
+  ["education", /לימוד|קורס|השתלמ|הכשר|סדנ|תואר|אוניברסיט|מכללה/],
+  ["digital", /smart|סמארט|chat ?gpt|claude|קלוד|צ.?אט|תוכנ|אפליקצ|icloud|google one|דיגיטל|בינה מלאכותית|(^|\s)ai(\s|$)|אחסון/i],
+  ["communication", /אינטרנט|פלאפון|סלולר|טלפון|תקשורת|בזק|פרטנר|סלקום|גולן|הוט מובייל/],
+  ["transport", /דלק|רכב|חני|פנגו|תחבורה|נסיע|אוטובוס|רכבת|מונית|טסט|מוסך|כביש 6|רב.?קו/],
+  ["health", /בריאות|רופא|תרופ|כללית|מכבי|מאוחדת|לאומית|קופת חולים|קופ.?ח|מדרס|טיפות|עיניים|שיניים|אופטיק|משקפ|סיעוד|פיזיותרפ|פסיכולוג/],
+  ["food", /סופר|מכולת|מזון|אוכל|הזמנ|מסעד|קפה|פיצ|משלוח|שוק|ירקות|מאפ|קניות לבית/],
+  ["leisure", /בילוי|יציא|קולנוע|הופע|free ?tv|youtube|יוטיוב|נטפליקס|netflix|spotify|ספוטיפיי|סטרימינג|טלוויזיה|פנאי|חופש|טיול|מלון|מועדון|כושר|ספורט|חדר כושר|תחביב|דיסני|yes|(^|\s)הוט(\s|$)/i],
+  ["housing", /שכירות|שכר דירה|משכנתא|דירה|דיור|חשמל|(^|\s)מים|גז|ארנונה|ועד בית|ביוב|חשבונ|ביטוח (דירה|מבנה|תכולה)/]
+];
+const MCAT_KEYS = new Set(MCATS.map(c => c.k));
+function mcatInfo(k){ return MCATS.find(c => c.k === k) || MCATS[MCATS.length - 1]; }
+function guessMcat(name){ for(const [k, re] of MCAT_RE) if(re.test(name || "")) return k; return "other"; }
+function mcatOf(key, name){ const v = (state.mcat || {})[key]; return MCAT_KEYS.has(v) ? v : guessMcat(name); }
+function setMcat(key, v){ state.mcat = state.mcat || {}; if(MCAT_KEYS.has(v)) state.mcat[key] = v; }
+function moveMcat(from, to){ if(!state.mcat || from === to || state.mcat[from] == null) return; state.mcat[to] = state.mcat[from]; delete state.mcat[from]; }
+function lineMcatKey(l){ return l.debtId ? "d:" + l.debtId : "l:" + (l.name || "").trim(); }
+function icSrc(k){ return (window.__IC && window.__IC[k]) || "ic/" + k + ".webp"; }
+function mfeVars(){ return `--mfe-sheet:url('${icSrc("mfe-icons")}');--mfe-art-fixed:url('${icSrc("mfe-fixed")}');--mfe-art-inst:url('${icSrc("mfe-inst")}');--mfe-art-loans:url('${icSrc("mfe-loans")}');--mfe-art-wallet:url('${icSrc("mfe-wallet")}')`; }
+/* the picker in the edit sheets: ten icon buttons (radio) */
+function mcatPickHTML(cur){
+  return `<fieldset class="mfe mc-pick" style="${mfeVars()}"><legend class="lbl">קטגוריה בתרשים "לאן הלך הכסף"</legend>
+    <div class="mc-grid">${MCATS.map(c => `<label data-mf-category="${c.k}" title="${c.t}"><input type="radio" name="mcat" value="${c.k}" ${c.k === cur ? "checked" : ""}><span aria-hidden="true" class="mfe-icon"></span><small>${c.t}</small></label>`).join("")}</div>
+  </fieldset>`;
+}
+/* Saved only when it differs from the automatic choice, or when one was already saved; so renaming keeps working. */
+function saveMcat(key, name){ const v = readMcat(); if(!v) return; if(v !== guessMcat(name) || (state.mcat && state.mcat[key])) setMcat(key, v); }
+/* New items: the picker follows the name until the person picks a category. */
+function mcatFollow(inputId, picked){
+  const inp = document.getElementById(inputId); if(!inp) return;
+  let touched = !!picked;
+  document.querySelectorAll("#sheet input[name=mcat]").forEach(x => x.addEventListener("change", () => touched = true));
+  inp.addEventListener("input", () => { if(touched) return; const x = document.querySelector(`#sheet input[name=mcat][value="${guessMcat(inp.value)}"]`); if(x) x.checked = true; });
+}
+function readMcat(){ const x = document.querySelector('#sheet input[name=mcat]:checked'); return x ? x.value : null; }
+const agor = x => Math.round((x || 0) * 100);
+const mfeMoney = (a, cls) => `<bdi dir="ltr" class="mfe-money${cls ? " " + cls : ""}">${fmt(a / 100)} <span class="mfe-currency">₪</span></bdi>`;
+const mfeCount = n => n === 1 ? "חיוב אחד" : n + " חיובים";
+function mfeData(ym){
+  const r = calc(ym), m = r.m, G = { fixed:[], variable:[], installments:[], loans:[] };
+  ["fixed","extra"].forEach(k => (m.lines[k] || []).forEach(l => {
+    const a = agor(l.actual != null ? l.actual : l.plan); if(!(a > 0)) return;
+    const g = lineGroup(l), d = l.debtId && debts().find(x => x.id === l.debtId);
+    const row = { cat: mcatOf(lineMcatKey(l), d ? d.name : l.name), title: l.name, a, open:"line:" + k + ":" + l.id, pay: methodOf(l), src: g === "event" ? "הוצאה חד־פעמית" : null };
+    if(d && (g === "inst" || g === "loan")) Object.assign(row, mfePlan(d, ym, a));
+    (g === "inst" ? G.installments : g === "loan" ? G.loans : G.fixed).push(row);
+  }));
+  const by = {}, cnt = {};
+  r.exps.forEach(e => { by[e.catId] = (by[e.catId] || 0) + agor(e.amount); cnt[e.catId] = (cnt[e.catId] || 0) + 1; });
+  Object.keys(by).filter(id => by[id] > 0).forEach(id => { const c = catById(id); G.variable.push({ cat: mcatOf("c:" + id, c.name), title: c.name, a: by[id], open:"cat:" + id, cnt: cnt[id] }); });
+  const groups = [["fixed","הוצאות קבועות"],["variable","הוצאות משתנות"],["installments","עסקאות בתשלומים"],["loans","הלוואות"]].map(([k, t]) => ({ k, t, rows: G[k] }));
+  return { groups, rows: groups.flatMap(g => g.rows.map(x => Object.assign({ group: g.t }, x))) };
+}
+/* Installments and loans: only what is in the loan's own details (first payment, number of months). */
+function mfePlan(d, ym, a){
+  const L = d.loan, out = { debt: d.id };
+  if(L && L.start && L.months > 0){
+    out.of = L.months; out.n = Math.max(1, Math.min(L.months, monthsBetween(L.start, ym) + 1));
+  }
+  if(d.type === "installments"){ out.inst = true; if(out.of) out.bal = Math.max(0, (out.of - out.n) * a); }
+  else {
+    out.bal = agor(debtBalance(d)); const e = debtEta(d);
+    out.end = e && e.ym ? ymLabel(e.ym) : L && L.end ? ymLabel(L.end) : null;
+  }
+  return out;
+}
+function mfeByCat(rows){ return MCATS.map(c => Object.assign({}, c, { rows: rows.filter(x => x.cat === c.k) })).filter(c => c.rows.length); }
+const mfeSum = rows => rows.reduce((s, x) => s + x.a, 0);
+function mfeDonut(cats, total){
+  let start = -Math.PI / 2;
+  const pt = a => (150 + 125 * Math.cos(a)).toFixed(2) + " " + (150 + 125 * Math.sin(a)).toFixed(2);
+  return cats.map(c => {
+    const span = 2 * Math.PI * mfeSum(c.rows) / total, gap = Math.min(.016, span * .1);
+    const d = span >= 2 * Math.PI - .001 ? "M150 25 A125 125 0 1 1 149.99 25" : "M" + pt(start + gap) + " A125 125 0 " + (span > Math.PI ? 1 : 0) + " 1 " + pt(start + span - gap);
+    start += span;
+    return `<path data-mf-category="${c.k}" d="${d}"></path>`;
+  }).join("");
+}
+function mfeCenter(cats, total, n, sel){
+  const c = sel && cats.find(x => x.k === sel);
+  if(!c) return `<span class="wallet" aria-hidden="true"></span><b class="center-label">סך ההוצאות</b>${mfeMoney(total, "grand")}<span class="center-meta mfe-meta">${mfeCount(n)} · ${cats.length === 1 ? "קטגוריה אחת" : cats.length + " קטגוריות"}</span>`;
+  const v = mfeSum(c.rows);
+  return `<span class="mfe-icon" data-mf-category="${c.k}" aria-hidden="true"></span><b class="center-label">${c.t}</b>${mfeMoney(v, "grand")}<span class="center-meta mfe-meta"><bdi dir="ltr">${(100 * v / total).toFixed(1)}%</bdi> מההוצאות</span>`;
+}
+function mfeSchedule(x){
+  if(!x.debt) return "";
+  const pair = (a, b) => `<div class="spread"><span>${a}</span><span>${b}</span></div>`;
+  if(x.inst){
+    if(!x.of) return "";
+    return `<div class="schedule">${pair(`תשלום ${x.n} מתוך ${x.of}`, x.n === x.of ? "<strong>תשלום אחרון</strong>" : `יתרה משוערת ${mfeMoney(x.bal)}`)}
+      <div class="track steps" aria-hidden="true">${Array.from({ length: Math.min(x.of, 60) }, (_, i) => `<i class="${i < Math.round(x.n * Math.min(x.of, 60) / x.of) ? "paid" : ""}"></i>`).join("")}</div></div>`;
+  }
+  return `<div class="schedule">${pair("יתרה להחזר היום", mfeMoney(x.bal))}${x.end ? pair("סיום צפוי", esc(x.end)) : ""}
+    ${x.of ? pair(`תשלום ${x.n} מתוך ${x.of}`, x.of - x.n ? `נותרו ${x.of - x.n} החזרים` : "<strong>החזר אחרון</strong>") + `<div class="track" aria-hidden="true"><i style="width:${100 * x.n / x.of}%"></i></div>` : ""}</div>`;
+}
+function mfeCatHTML(c, scope, base){
+  const id = "mf-" + scope + "-" + c.k, open = !!(ui.mfeOpen || {})[id], v = mfeSum(c.rows);
+  const n = c.rows.reduce((s, x) => s + (x.cnt || 1), 0);
+  const items = c.rows.map(x => `<li class="mfe-item">
+      <span aria-hidden="true" class="mfe-dot"></span>
+      <button type="button" class="mfe-ib" data-mfo="${x.open}">
+        <span class="mfe-description"><bdi dir="auto">${esc(x.title)}</bdi><small class="mfe-meta">${x.pay ? payTag(x.pay) : ""}${scope === "all" ? x.group : x.src || (x.cnt ? (x.cnt === 1 ? "הוצאה אחת" : x.cnt + " הוצאות") : "")}${scope === "all" && x.cnt ? " · " + (x.cnt === 1 ? "הוצאה אחת" : x.cnt + " הוצאות") : ""}</small></span>
+        ${mfeMoney(x.a)}
+      </button>
+      ${mfeSchedule(x)}
+    </li>`).join("");
+  return `<div class="mfe-category${open ? " is-open" : ""}" data-mf-category="${c.k}">
+    <button type="button" class="mfe-trigger" id="${id}-t" data-mft="${id}" aria-expanded="${open}" aria-controls="${id}">
+      <span aria-hidden="true" class="mfe-icon"></span>
+      <span class="mfe-name"><span class="mfe-label">${c.t}</span><span class="mfe-meta">${mfeCount(n)}</span></span>
+      <span class="num">${mfeMoney(v)}<bdi class="mfe-meta" dir="ltr">${(100 * v / (base || 1)).toFixed(1)}%</bdi></span>
+      <span aria-hidden="true" class="mfe-chevron"></span>
+    </button>
+    <div class="mfe-panel" id="${id}" ${open ? "" : "inert"}>
+      <div class="mfe-clip"><ul class="mfe-items" aria-labelledby="${id}-t">${items}</ul></div>
+    </div>
+  </div>`;
+}
+function mfeGroupHTML(g){
+  const cats = mfeByCat(g.rows), v = mfeSum(g.rows), loans = g.k === "loans";
+  const ids = cats.map(c => "mf-" + g.k + "-" + c.k), opened = ids.filter(id => (ui.mfeOpen || {})[id]).length;
+  const n = g.rows.reduce((s, x) => s + (x.cnt || 1), 0);
+  return `<section class="mfe-group mfe-surface mfe-gsec" aria-labelledby="mfg-${g.k}">
+    <header class="spread hero"><div><h3 id="mfg-${g.k}">${g.t}</h3>${mfeMoney(v)}<span class="mfe-meta">${loans ? "החזר חודשי" : mfeCount(n)} · ${cats.length === 1 ? "קטגוריה אחת" : cats.length + " קטגוריות"}</span></div>
+      <i aria-hidden="true" class="art ${g.k}"></i></header>
+    <div class="distribution" aria-hidden="true">${cats.map(c => `<i data-mf-category="${c.k}" style="width:${100 * mfeSum(c.rows) / (v || 1)}%"></i>`).join("")}</div>
+    <div class="spread actions"><b>${loans ? "פירוט ההחזרים" : "פירוט החיובים"}</b>
+      <div><button type="button" data-mfall="${ids.join(",")}" data-v="1" ${opened === ids.length ? "disabled" : ""}>הצג הכול</button><button type="button" data-mfall="${ids.join(",")}" data-v="0" ${opened ? "" : "disabled"}>סגור הכול</button></div></div>
+    ${cats.map(c => mfeCatHTML(c, g.k, v)).join("")}
+    ${loans ? `<footer class="spread"><b>סך יתרות ההלוואות</b>${mfeMoney(g.rows.reduce((s, x) => s + (x.bal || 0), 0))}</footer>` : ""}
+  </section>`;
+}
+function whereTabHTML(r, ym){
+  const mode = ["categories","groups","date"].includes(ui.mfeMode) ? ui.mfeMode : "categories";
+  const D = mfeData(ym), cats = mfeByCat(D.rows), total = mfeSum(D.rows);
+  const n = D.rows.reduce((s, x) => s + (x.cnt || 1), 0);
+  const sel = mode === "categories" && ui.mfeSel && cats.some(c => c.k === ui.mfeSel) ? ui.mfeSel : null;
+  const allIds = cats.map(c => "mf-all-" + c.k), opened = allIds.filter(id => (ui.mfeOpen || {})[id]).length;
+  const modeBtn = (k, l) => `<button type="button" class="mfe-mode" data-mfmode="${k}" aria-pressed="${mode === k}">${l}</button>`;
+  let detail;
+  if(mode === "date") detail = listTabHTML(r, ym);
+  else if(!total) detail = `<div class="mfe-group mfe-surface mfe-empty">עוד אין חיובים ב${monthNameOf(ym)}. הוצאות קבועות, הוצאות שנרשמות בכפתור + ותשלומים יופיעו כאן לפי קטגוריה.</div>`;
+  else if(mode === "groups") detail = `<div class="mfe-list">${D.groups.filter(g => g.rows.length).map(mfeGroupHTML).join("")}</div>`;
+  else detail = `<div class="mfe-group mfe-surface">${cats.map(c => mfeCatHTML(c, "all", total)).join("")}</div>`;
+  return `<div class="mfe" style="${mfeVars()}">
+    <header class="mfe-header mfe-row">
+      <h2 class="mfe-title">לאן הלך הכסף</h2>
+      <button type="button" class="mfe-link" id="mfeKey" aria-haspopup="dialog">
+        <span class="mfe-swatches" aria-hidden="true"><i data-mf-category="housing"></i><i data-mf-category="health"></i><i data-mf-category="leisure"></i><i data-mf-category="homeware"></i></span>
+        מפתח צבעים
+      </button>
+    </header>
+    <section class="mfe-overview mfe-surface" aria-labelledby="mfeMonth">
+      <h3 id="mfeMonth">${ymLabel(ym)}<small><bdi>${rangeLabel(ym)}</bdi></small></h3>
+      ${total ? `<figure class="mfe-ring" id="mfeChart" aria-label="התפלגות ההוצאות לפי קטגוריה"><svg viewBox="0 0 300 300" aria-hidden="true">${mfeDonut(cats, total).replace(sel ? /<path data-mf-category="(\w+)"/g : /^$/, (s, k) => k === sel ? s : s.replace("<path", '<path class="faded"'))}</svg><figcaption class="mfe-center" aria-live="polite">${mfeCenter(cats, total, n, sel)}</figcaption></figure>`
+        : `<div class="mfe-ring mfe-ring-empty"><svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="125"></circle></svg><div class="mfe-center"><span class="wallet" aria-hidden="true"></span><b class="center-label">סך ההוצאות</b>${mfeMoney(0, "grand")}</div></div>`}
+      <div class="mfe-modes" role="group" aria-label="אופן הצגת החיובים">${modeBtn("categories","לפי קטגוריה")}${modeBtn("groups","לפי סוג הוצאה")}${modeBtn("date","לפי תאריך")}</div>
+    </section>
+    ${mode === "date" ? `<div class="mfe-datelist">${detail}</div>` : mode === "groups" ? `<section id="mfeDetail" class="mfe-gwrap" aria-label="פירוט החיובים לפי סוג הוצאה">${detail}</section>` : `
+    <div class="mfe-row mfe-toolbar">
+      <h3 class="mfe-section" id="mfeDetH">פירוט החיובים</h3>
+      ${mode === "categories" && total ? `<div class="mfe-actions">
+        <button class="mfe-link" type="button" data-mfall="${allIds.join(",")}" data-v="1" ${opened === allIds.length ? "disabled" : ""}>הצג הכול</button>
+        <span class="mfe-divider" aria-hidden="true"></span>
+        <button class="mfe-link" type="button" data-mfall="${allIds.join(",")}" data-v="0" ${opened ? "" : "disabled"}>סגור הכול</button>
+      </div>` : ""}
+    </div>
+    <section id="mfeDetail" aria-labelledby="mfeDetH">${detail}</section>`}
+  </div>`;
+}
+function openMcatGuide(){
+  showSheet(`<h3 id="sheetTitle">מפתח הקטגוריות</h3>
+    <p class="hint" style="text-align:center;margin:-4px 0 8px">כל הוצאה מקבלת קטגוריה לפי השם שלה. אפשר לשנות אותה בעריכה של ההוצאה, של החוב או של הקטגוריה.</p>
+    <ul class="mfe mfe-keys" style="${mfeVars()}">${MCATS.map(c => `<li class="mfe-key" data-mf-category="${c.k}"><span aria-hidden="true" class="mfe-icon"></span>
+      <span class="mfe-name"><span class="mfe-label">${c.t}</span><span class="mfe-meta">${c.h}</span></span>
+      <span class="mfe-sample"><span aria-hidden="true" class="mfe-dot"></span><span class="mfe-meta">${c.n}</span></span></li>`).join("")}</ul>
+    <div class="actions" style="margin-top:8px"><button class="btn btn-primary" id="sCancel">סגירה</button></div>`);
+}
+function bindWhere(){
+  const root = app.querySelector(".mfe"); if(!root) return;
+  const setOpen = (id, v) => { ui.mfeOpen = ui.mfeOpen || {}; if(v) ui.mfeOpen[id] = true; else delete ui.mfeOpen[id]; };
+  const keep = fn => { const mn = document.getElementById("main"), y = mn ? mn.scrollTop : 0; fn(); renderApp(); const m2 = document.getElementById("main"); if(m2) m2.scrollTop = y; };
+  const kb = document.getElementById("mfeKey"); if(kb) kb.onclick = openMcatGuide;
+  root.querySelectorAll("[data-mfmode]").forEach(b => b.onclick = () => keep(() => { ui.mfeMode = b.dataset.mfmode; ui.mfeSel = null; }));
+  root.querySelectorAll("[data-mft]").forEach(b => b.onclick = () => {
+    const id = b.dataset.mft, v = b.getAttribute("aria-expanded") !== "true";
+    keep(() => { setOpen(id, v); if(id.startsWith("mf-all-")) ui.mfeSel = v ? id.slice(7) : null; });
+    const t = document.getElementById(id + "-t"); if(t) t.focus({ preventScroll:true });
+  });
+  root.querySelectorAll("[data-mfall]").forEach(b => b.onclick = () => keep(() => { b.dataset.mfall.split(",").forEach(id => setOpen(id, b.dataset.v === "1")); ui.mfeSel = null; }));
+  root.querySelectorAll("#mfeChart path").forEach(p => p.onclick = () => {
+    const k = p.dataset.mfCategory, id = "mf-all-" + k;
+    ui.mfeMode = "categories"; ui.mfeSel = k; setOpen(id, true); renderApp();
+    const t = document.getElementById(id + "-t");
+    if(t){ t.focus({ preventScroll:true }); t.scrollIntoView({ block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  });
+  root.querySelectorAll("[data-mfo]").forEach(b => b.onclick = () => {
+    const [t, a, c] = b.dataset.mfo.split(":");
+    if(t === "line") openLineSheet(a, c); else if(t === "cat") openCatSheet(a);
+  });
 }
 function listTabHTML(r, ym){
   const f = ui.listCat || "all", sort = ui.listSort || "date";
@@ -6570,6 +7170,7 @@ function bindApp(){
   const oe = document.getElementById("openEmpty"); if(oe) oe.onclick = () => { openMonth(ui.month, true); renderApp(); toast(`${monthNameOf(ui.month)} נפתח`); };
   const bc = document.getElementById("backCur"); if(bc) bc.onclick = () => { ui.month = curYM(); renderApp(); };
   app.querySelectorAll("[data-seg]").forEach(b => b.onclick = () => { ui.expTab = b.dataset.seg; ui.showEmpty = false; renderApp(); });
+  bindWhere();
   const cp = document.getElementById("copyPrev");
   if(cp) cp.onclick = () => {
     if(!cp.dataset.armed){ cp.dataset.armed = "1"; cp.textContent = "התכנון של החודש הזה יוחלף. הקישו שוב לאישור"; return; }
@@ -6730,6 +7331,7 @@ function openLineSheet(k, id, opt){
     ${S.isIncome ? `<label class="tgl-row"><input type="checkbox" id="lBiz" ${kind === "biz" ? "checked" : ""}><span>הכנסה מעסק (עצמאי)<small>חלק מההכנסה נשמר בצד למס הכנסה ולביטוח לאומי, ולא נספר ככסף פנוי.</small></span></label>
     <div id="lBizWrap" ${kind === "biz" ? "" : "hidden"}><label class="lbl" for="lBizPct">כמה אחוז לשמור בצד</label><input class="field" id="lBizPct" inputmode="decimal" value="${l && l.bizPct != null ? l.bizPct : BIZ_PCT}"><p class="hint">ההמלצה הרגילה היא כ-40%. רואה החשבון יכול לומר לכם את האחוז המדויק.</p></div>` : ""}
     ${S.isIncome || (l && l.debtId) ? "" : payPickHTML(l ? methodOf(l) : defaultPay())}
+    ${S.isIncome ? "" : mcatPickHTML(l ? mcatOf(lineMcatKey(l), l.debtId ? ((debts().find(x => x.id === l.debtId) || {}).name || l.name) : l.name) : "other")}
     <p class="hint">${S.isIncome ? "את הסכום בפועל מזינים כשהכסף נכנס לחשבון." : "משאירים ריק עד שהתשלום יורד. עד אז נספר הסכום המתוכנן."}</p>
     <label class="lbl" for="lNote">הערה (לא חובה)</label>
     <input class="field" id="lNote" value="${l ? esc(l.note || "") : ""}">
@@ -6739,6 +7341,7 @@ function openLineSheet(k, id, opt){
       <button class="btn btn-primary" id="lSave">שמירה</button>
     </div>`);
   if(!l) setTimeout(() => document.getElementById("lName").focus(), 280);
+  if(!S.isIncome && !l) mcatFollow("lName");
   const bz = document.getElementById("lBiz"); if(bz) bz.onchange = () => document.getElementById("lBizWrap").hidden = !bz.checked;
   const del = document.getElementById("lDel");
   if(del) armDelete(del, "למחוק?", () => { if(l.prepayOf){ l.actual = null; syncPrepayLine(l, ui.month); } m.lines[k] = m.lines[k].filter(x => x.id !== l.id); if(l.eventId) state.events = (state.events || []).filter(e => e.id !== l.eventId); save(); closeSheet(); renderApp(); toast("השורה נמחקה"); });
@@ -6754,6 +7357,11 @@ function openLineSheet(k, id, opt){
     if(bz){ data.biz = bz.checked; if(bz.checked){ const pc = num(document.getElementById("lBizPct").value); data.bizPct = Math.min(90, Math.max(0, pc)); } else delete data.bizPct; }
     if(l && k !== "income"){ if(data.actual == null && l.actual != null) data.noAuto = true; else if(data.actual != null) data.noAuto = false; if(data.actual !== l.actual) data.autoPaid = false; }
     const wasAct = l ? l.actual : null;
+    if(!S.isIncome){
+      const oldKey = l ? lineMcatKey(l) : null, newKey = l && l.debtId ? oldKey : "l:" + name;
+      if(oldKey && oldKey !== newKey) moveMcat(oldKey, newKey);
+      saveMcat(newKey, l && l.debtId ? ((debts().find(x => x.id === l.debtId) || {}).name || name) : name);
+    }
     if(l) Object.assign(l, data); else m.lines[k].push(Object.assign({ id:uid() }, data));
     if(pmv != null) setPay(l || m.lines[k][m.lines[k].length - 1], pmv);
     if(l && l.eventId){ const ev = (state.events || []).find(e => e.id === l.eventId); if(ev){ ev.name = data.name; if(data.plan > 0) ev.amount = data.plan; } }
@@ -6772,13 +7380,14 @@ function openEnvSheet(catId){
     <label class="lbl" for="eBudget">יעד ל${monthNameOf(ui.month)}</label>
     <input class="field" id="eBudget" inputmode="decimal" placeholder="₪" value="${c && m.env[c.id] ? m.env[c.id] : ""}">
     <p class="hint">${c ? "הסרה מסתירה את הקטגוריה מהחודשים הבאים. הוצאות שכבר נרשמו בה נשארות." : "הסכום בפועל מחושב מההוצאות שנרשמות בכפתור +."}</p>
+    ${mcatPickHTML(c ? mcatOf("c:" + c.id, c.name) : "other")}
     ${c ? `<button type="button" class="link-btn e-fund" id="eFund">${svgIcon("piggy-bank", 16)} להפוך לקופת חיסכון</button>` : ""}
     <div class="err" id="sErr" style="margin-top:8px"></div>
     <div class="actions" style="margin-top:8px">
       ${c ? `<button class="btn btn-danger" id="eDel">הסרה</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
       <button class="btn btn-primary" id="eSave">שמירה</button>
     </div>`);
-  if(!c) setTimeout(() => document.getElementById("eName").focus(), 280);
+  if(!c){ setTimeout(() => document.getElementById("eName").focus(), 280); mcatFollow("eName"); }
   const ef = document.getElementById("eFund");
   if(ef) ef.onclick = () => openFundSheet(null, { name:c.name, monthly:m.env[c.id] || "", catId:c.id });
   const del = document.getElementById("eDel");
@@ -6792,6 +7401,7 @@ function openEnvSheet(catId){
     else { id = uid(); state.cats.push({ id, name, color:COLORS[state.cats.length % COLORS.length] }); }
     m.env[id] = b;
     const cat = state.cats.find(x => x.id === id);
+    saveMcat("c:" + id, name);
     save(); closeSheet(); renderApp(); toast(c ? "השינוי נשמר" : "הקטגוריה נוספה");
   };
 }
