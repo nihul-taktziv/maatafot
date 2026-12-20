@@ -1388,6 +1388,93 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
   .wf .wf-tile small{grid-column:2/4;border-top:0;padding-top:0;margin-top:0}
   .wc-pic{display:none}
 }
+/* v96: debts, long-term saving, monthly chart, analysis headers from the new designs */
+.lin{flex:none;display:inline-block}
+.li-blue{color:var(--seal)} .li-teal{color:#0E9F8E}
+:root[data-theme="dark"] .li-teal{color:#3DD6C2}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .li-teal{color:#3DD6C2} }
+.db-hero .db-art{width:132px;height:132px;margin:-14px -6px -18px 0;filter:none}
+.db-hero .yt-top{padding:18px 20px 16px}
+.db-hero .yr-label{font-size:18px}
+.db-hero .yt-h{font-size:15px;white-space:nowrap}
+.db-msg{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;font-size:15px}
+.yr-total .yt-col{align-items:flex-start;text-align:right;padding:0 14px}
+.yr-total .yt-col + .yt-col{border-inline-start:1px solid var(--line)}
+/* analysis */
+.sm-hero.hm2 .sm-top{display:flex;align-items:center;gap:8px;text-align:right;padding:18px 20px 16px}
+.sm-tt{flex:1;min-width:0}
+.sm-hero.hm2 .h2-label{font-size:17px;font-weight:700}
+.sm-hero.hm2 .h2-label small{font-size:13px;font-weight:500;opacity:.9}
+.sm-hero.hm2 .sm-title{font-size:30px;margin:4px 0 0}
+.sm-art{width:132px;height:132px;flex:none;margin:-14px -8px -18px 0}
+.sm-bot{padding:14px 6px 10px}
+.sm-bot .yt-col b{font-size:22px}
+.sm-left{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 14px 14px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb, #16C784 14%, var(--surface));color:var(--ok)}
+.sm-left span{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;color:var(--ink)}
+.sm-left span .lin{color:var(--ok)}
+.sm-left b{font-size:24px;font-weight:800}
+.sm-left.neg{background:var(--rose-soft);color:var(--rose-ink)}
+.sm-left.neg span .lin{color:var(--rose-ink)}
+/* long-term saving card */
+.yr.yl2{background:var(--surface) !important;color:var(--ink);padding:0;overflow:hidden;text-align:right;box-shadow:var(--shadow) !important}
+.yl-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:18px 20px 16px;color:#fff;background:linear-gradient(135deg, var(--hero-a), var(--hero-b))}
+.yl-t{flex:1;min-width:0}
+.yl2 .yl-top .yr-label{color:#fff;font-size:19px;font-weight:800}
+.yl2 .yl-top .yr-of{display:flex;align-items:center;gap:8px;line-height:1.35;color:#fff;font-size:16px;font-weight:600;margin-top:6px}
+.yl-coins{width:84px;height:84px;flex:none;margin:-8px 0 -10px}
+.yl2 .yl-top .bar{flex:0 0 100%;height:10px;margin:12px 0 0;background:rgba(255,255,255,.28)}
+.yl2 .seals{margin:16px 14px 6px;gap:8px 4px}
+.yl2 .sl{color:var(--ink);font-size:13px;font-weight:600;padding:6px 0;border-radius:14px}
+.yl2 .sl i{width:44px;height:44px;border:2.5px solid #93A6CC;background:transparent;color:var(--on-seal)}
+.yl2 .sl.met i{background:var(--ok);border-color:var(--ok);color:#fff}
+.yl2 .sl.miss i{background:var(--rose-soft);border-color:var(--rose);color:var(--rose)}
+.yl2 .sl.pend i{border-style:dashed;border-color:var(--amber)}
+.yl2 .sl.prog i{background:var(--seal-soft);border-color:var(--seal)}
+.yl2 .sl.out i{opacity:.5}
+.yl2 .sl.now{background:var(--seal-soft)}
+.yl2 .sl.now i{border-color:var(--seal)}
+.yl2 .sl.now span{color:var(--seal);font-weight:800}
+.yl2 .yr-msg{display:flex;align-items:center;gap:12px;margin:8px 14px 0;background:var(--seal-soft);color:var(--ink);border-radius:16px;padding:12px 14px;font-size:15px}
+.yl2 .yr-btn{margin:12px 14px 16px;width:calc(100% - 28px);border:0;background:var(--seal);color:var(--on-seal);border-radius:14px;min-height:52px;font-size:17px;font-weight:700}
+.yl2 .yr-btn:active{filter:brightness(.95);background:var(--seal)}
+.yl2 .yr-btn .pic{width:22px;height:22px}
+/* monthly chart */
+.sc.sc2{padding:0;overflow:hidden}
+.sc-top{display:flex;align-items:center;gap:8px;padding:16px 20px 14px;color:#fff;background:linear-gradient(135deg, var(--hero-a), var(--hero-b))}
+.sc-tt{flex:1;min-width:0}
+.sc-tt h2{margin:0;font-size:21px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px}
+.sc-tt > span{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px}
+.sc-tt > span b{font-weight:800}
+.sc-tt > span i{font-style:normal;opacity:.8}
+.sc-coins{width:92px;height:92px;flex:none;margin:-10px 0 -12px}
+.sc-body{padding:12px 14px 14px}
+.sc2 .sc-svg{margin-top:0}
+.sc-grid{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4}
+.sc-grid.zero{stroke:color-mix(in srgb, var(--ink-2) 35%, transparent);stroke-dasharray:none}
+.sc-y{font:500 12.5px var(--font);fill:var(--ink-2);direction:ltr}
+.sc-y.gl{fill:var(--amber);font-weight:800}
+.sc2 .sc-bar.ok{fill:url(#scOk)}
+.sc2 .sc-bar.met{fill:url(#scMet)}
+.sc2 .sc-bar.proj{fill:var(--seal-soft);stroke:var(--seal);stroke-width:1.4;stroke-dasharray:4 3}
+.sc-tick{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sc2 .sc-goal{stroke:#D99A1E;stroke-width:2.5}
+.sc-months{display:grid;grid-template-columns:repeat(12,1fr);margin-top:2px;padding-left:var(--l, 0);font-size:12px;color:var(--ink-2);text-align:center}
+.sc-months span{padding:3px 0;border-radius:8px;white-space:nowrap}
+.sc-months span.now{background:var(--seal-soft);color:var(--seal);font-weight:800}
+.sc-empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:18px 0 22px;background:repeating-linear-gradient(to bottom, transparent 0 46px, var(--line) 46px 47px)}
+.sc-eic{width:60px;height:60px;border-radius:50%;background:var(--seal-soft);color:var(--seal);display:grid;place-items:center;margin-bottom:8px}
+.sc-empty b{font-size:18px;font-weight:800;color:var(--ink);background:var(--surface);padding:0 8px}
+.sc-empty small{font-size:14px;color:var(--ink-2);background:var(--surface);padding:0 8px}
+.sc2 .sc-months{border-top:1.5px solid var(--line);padding-top:8px}
+.sc2 .sc-mx{border-top:0;padding-top:4px}
+.sc2 .sc-legend{justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:12px;font-size:14px;font-weight:700;color:var(--ink)}
+.sc2 .sc-legend i{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center}
+.sc2 .sc-legend i.ok{background:var(--seal)}
+.sc2 .sc-legend i.met{background:var(--ok);color:#fff}
+.sc2 .sc-legend i.met svg{width:12px;height:12px}
+.sc2 .sc-legend i.proj{background:var(--seal-soft);border:1.5px dashed var(--seal)}
+.sc2 .sc-legend i.goal{width:22px;height:3px;border-radius:2px;background:#D99A1E}
+@media (max-width:360px){ .sm-art,.db-hero .db-art{width:104px;height:104px} .yl-coins,.sc-coins{width:76px;height:76px} .sc-months{font-size:11px} }
 @media (max-width:360px){ .tsum .ts-num{font-size:27px} }
 </style>
 </head>
@@ -1577,6 +1664,14 @@ function appLogo(id, cls){ return pic("logo3d", 96, cls || "app-logo"); }
 function pic(k, size, cls){ const z = size || 24; return `<img class="pic${cls ? " " + cls : ""}" src="${(window.__IC && window.__IC[k]) || "ic/" + k + ".webp"}" width="${z}" height="${z}" alt="" aria-hidden="true" decoding="async">`; }
 const PIC_KEYS = new Set("car home grocery fuel fastfood clothes health cinema salary business bonus giftmoney phone tv aichat rent electric water study appliance furniture internet restaurant fun club hotel vacation mortgage carloan bankloan privateloan installments standing creditcard overdraft debtpay owedme late debtdone safety target kitchen fridge insurance eyedrops insoles perfume freetv youtube smart".split(" "));
 /* lucide names that have a matching picture in the design */
+const LUCIDE_X = {
+  "receipt-text":'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/>',
+  "wallet":'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  "info":'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  "calendar-clock":'<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/>',
+  "plus":'<path d="M5 12h14"/><path d="M12 5v14"/>'
+};
+function lineIcon(n, size, cls){ const z = size || 22; return `<svg class="lin${cls ? " " + cls : ""}" viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE_X[n] || LUCIDE[n]}</svg>`; }
 const PIC_ALIAS = { "piggy-bank":"piggy", "pen-line":"editbudget", "circle-check":"debtdone", "calculator":"report", "triangle-alert":"late", "file-spreadsheet":"report", "chart-pie":"chart", "zap":"add", "receipt":"nav-exp", "house":"home", "calendar-check":"cycle", "calendar-days":"cycle", "compass":"tour", "sparkles":"whatsnew", "shield":"privacy", "shield-check":"insurance", "landmark":"bankloan",
   "lock":"lock", "chart-column":"chart", "circle-help":"help", "life-buoy":"backup", "smartphone":"install", "message-circle":"contact", "alarm-clock":"reminders",
   "user-round":"profile", "palette":"appearance", "book-open":"terms", "book-marked":"terms" };
@@ -2240,8 +2335,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 95;
+const APP_VERSION = 96;
 const WHATS_NEW = [
+  { v:96, ic:"chart-column", t:"כרטיסים חדשים לחיסכון ולחובות", d:"החיסכון לטווח ארוך, גרף החיסכון לפי חודש, סך התשלומים וההלוואות וראש ניתוח החודש קיבלו עיצוב חדש עם איורים." },
   { v:95, ic:"palette", t:"עיצוב חדש לכל האפליקציה", d:"גופן חדש, צבעים מעודכנים ואייקונים צבעוניים בכל המסכים. כרטיסי ההוצאות, החובות וניתוח החודש עוצבו מחדש, וחריגה מתקציב מוצגת בהודעה בולטת." },
   { v:94, ic:"house", t:"דף בית בעיצוב חדש", d:"הכרטיס של כמה נשאר להוציא וסיכום החודש עוצבו מחדש: תקציב יומי, ימים עד המשכורת וחיסכון במבט אחד, והסכום שצפוי לעבור לחודש הבא בולט יותר." },
   { v:92, ic:"piggy-bank", t:"סיכום חיסכון חדש", d:"בדף חיסכון, הכרטיס של סך הכול בחיסכון מעוצב מחדש: הסכום הכולל למעלה, ומתחתיו קופות וטווח ארוך, כל אחד עם הסכום שנכנס אליו בחודש." },
@@ -3581,13 +3677,13 @@ function debtsHTML(){
       <div class="yt-top">
         <div class="yt-txt"><div class="yr-label">${T[3]}${qh("yrdebt", true)}</div>
         <div class="yr-num">${money(total)}</div></div>
-        ${pic(tab === "installments" ? "payments" : tab === "loan" ? "loan" : "overdraft", 96, "yt-coins db-img")}
+        ${tab === "overdraft" ? pic("overdraft", 96, "yt-coins db-img") : pic(tab === "installments" ? "card3d" : "loandoc", 132, "yt-coins db-art")}
       </div>
       ${monthly || grand !== total ? `<div class="yt-bot${monthly && grand !== total ? "" : " one"}">
-        ${monthly ? `<div class="yt-col"><span class="yt-h">${pic("cycle", 30)}החזר חודשי</span><b>${money(monthly)}</b><small>בחודש</small></div>` : ""}
-        ${grand !== total ? `<div class="yt-col"><span class="yt-h">${pic("chart", 30)}כל החובות</span><b>${money(grand)}</b><small>בכל הסוגים</small></div>` : ""}
+        ${monthly ? `<div class="yt-col"><span class="yt-h">${lineIcon("calendar-days", 30, "li-blue")}החזרים חודשיים</span><b>${money(monthly)}</b><small>בחודש</small></div>` : ""}
+        ${grand !== total ? `<div class="yt-col"><span class="yt-h">${lineIcon("receipt-text", 30, "li-teal")}סך כל החובות</span><b>${money(grand)}</b><small>בכל הסוגים</small></div>` : ""}
       </div>` : ""}
-      <div class="db-msg">${down >= 1 ? `<span>סך כל החובות ירד ב-${money(down)} מאז ${monthNameOf(series[0].k)}. ממשיכים ככה.</span>` : `<span>כל תשלום שמסומן "שולם" בהוצאות הקבועות מוריד את היתרה כאן.</span>`}</div>
+      <div class="db-msg">${lineIcon("circle-check", 30, "li-blue")}${down >= 1 ? `<span>סך כל החובות ירד ב-${money(down)} מאז ${monthNameOf(series[0].k)}. ממשיכים ככה.</span>` : `<span>כל תשלום שמסומן "שולם" בהוצאות הקבועות מוריד את היתרה כאן.</span>`}</div>
     </section>
     ${series.length >= 2 ? `<section class="card" style="margin-top:14px"><div class="card-head"><h2>החובות לאורך זמן${qh("debtch")}</h2></div>${lineChartSVG(series)}</section>` : ""}
     <div class="sec-head"><h2>החובות שלי${qh("debts")}</h2><button class="link-btn" id="addDebt" data-newdt="${tab}">${PLUS_SM}${T[5]}</button></div>
@@ -5216,15 +5312,18 @@ function monthSummaryHTML(ym){
   const nextName = monthNameOf(shiftYM(ym, 1));
   return `
     <section class="sm-hero hm2 ${ok ? "" : "over"}">
-      <div class="hm-top">
-        <div class="h2-label">${cur ? "ניתוח ביניים, " + mName : "ניתוח " + mName}${qh("smhero", true)}<small>${cur ? "החודש עוד לא נגמר" : rangeLabel(ym)}</small></div>
-        <div class="sm-title">${ok ? "עמדת בתקציב" : "חרגת מהתקציב ב-" + money(d.diff)}</div>
+      <div class="hm-top sm-top">
+        <div class="sm-tt">
+          <div class="h2-label">${cur ? "ניתוח ביניים, " + mName : "ניתוח " + mName}${qh("smhero", true)}<small>${cur ? "החודש עוד לא נגמר" : rangeLabel(ym)}</small></div>
+          <div class="sm-title">${ok ? "עמדת בתקציב" : "חרגת מהתקציב ב-" + money(d.diff)}</div>
+        </div>
+        ${ok ? pic("calcheck", 132, "sm-art") : ""}
       </div>
-      <div class="hm-stats">
-        <div class="hm-st">${pic("nav-exp", 36)}<span><b>${money(d.spent)}</b><small>הוצאות בפועל</small></span></div>
-        <div class="hm-st">${pic("editbudget", 36)}<span><b>${money(d.planned)}</b><small>תכנון</small></span></div>
-        <div class="hm-st">${pic("wallet", 36)}<span><b>${smoney(d.r.avail)}</b><small>נשאר</small></span></div>
+      <div class="yt-bot sm-bot">
+        <div class="yt-col"><span class="yt-h">${lineIcon("receipt-text", 28, "li-blue")}הוצאות בפועל</span><b>${money(d.spent)}</b></div>
+        <div class="yt-col"><span class="yt-h">${lineIcon("target", 28, "li-teal")}תכנון</span><b>${money(d.planned)}</b></div>
       </div>
+      <div class="sm-left ${d.r.avail < 0 ? "neg" : ""}"><span>${lineIcon("wallet", 28)}נשאר</span><b>${smoney(d.r.avail)}</b></div>
     </section>
 
     <section class="card sm-card" data-c="sm-save">
@@ -5478,24 +5577,55 @@ function quickHTML(ym, attr){
 
 function saveChartHTML(rows, cur){
   const vals = rows.map(r => r.saved != null ? Math.max(0, r.saved) : r.projected != null ? Math.max(0, r.projected) : null);
-  if(!rows.some((r, i) => vals[i] != null || (r.tracked && r.goal > 0))) return "";
-  const W = 360, H = 150, top = 12, plotH = 108, base = top + plotH, colW = W / 12, barW = colW * 0.56;
-  const maxV = Math.max(1, ...rows.map((r, i) => Math.max(r.tracked ? r.goal : 0, vals[i] || 0)));
+  const has = rows.some((r, i) => vals[i] > 0 || (r.tracked && r.goal > 0));
+  const year = rows[0].ym.slice(0, 4);
+  const head = `
+      <div class="sc-top">
+        <div class="sc-tt"><h2>חיסכון לפי חודש${qh("sc", true)}</h2><span>${lineIcon("calendar-days", 22)}<b>${year}</b><i aria-hidden="true">•</i>סכומים בשקלים</span></div>
+        ${pic("coins", 112, "sc-coins")}
+      </div>`;
+  const legend = `<div class="sc-legend"><span><i class="ok"></i>נחסך</span><span><i class="met">${CHECK}</i>עמד ביעד</span><span><i class="proj"></i>צפוי</span><span><i class="goal"></i>יעד</span></div>`;
+  const monthsRow = `<div class="sc-months" aria-hidden="true">${rows.map(r => `<span class="${r.ym === cur ? "now" : ""}">${MONTHS[r.i].slice(0, 3)}</span>`).join("")}</div>`;
+  if(!has) return `
+    <section class="card sc sc2" aria-label="חיסכון לפי חודש">${head}
+      <div class="sc-body">
+        <div class="sc-empty"><span class="sc-eic">${lineIcon("calendar-clock", 30)}</span><b>עדיין אין נתוני חיסכון</b><small>כאן יופיע הסכום שנחסך בכל חודש</small></div>
+        ${monthsRow}
+        ${legend}
+      </div>
+    </section>`;
+  const W = 360, H = 210, left = 62, top = 10, plotH = 150, base = top + plotH, plotW = W - left - 4, colW = plotW / 12, barW = colW * 0.62;
+  const goals = rows.filter(r => r.tracked && r.goal > 0).map(r => r.goal);
+  const oneGoal = goals.length && goals.every(g => g === goals[0]) ? goals[0] : 0;
+  const rawMax = Math.max(1, ...rows.map((r, i) => Math.max(r.tracked ? r.goal : 0, vals[i] || 0)));
+  const mag = Math.pow(10, Math.floor(Math.log10(rawMax / 4))), steps = [1, 2, 2.5, 5, 10].map(k => k * mag);
+  const step = steps.find(k => k * 4 >= rawMax) || steps[steps.length - 1], maxV = step * 4;
   const y = v => base - v / maxV * plotH;
+  const short = v => fmt(v) + " ₪";
+  const grid = [0, 1, 2, 3, 4].map(k => { const v = k * step, yy = y(v).toFixed(1); return `<line class="sc-grid${k ? "" : " zero"}" x1="${left}" x2="${W - 2}" y1="${yy}" y2="${yy}"/>${oneGoal && Math.abs(v - oneGoal) < step * 0.35 ? "" : `<text class="sc-y" x="${left - 6}" y="${(+yy + 4).toFixed(1)}" text-anchor="end">${short(v)}</text>`}`; }).join("");
   const cols = rows.map((r, i) => {
-    const x = W - (r.i + 1) * colW + (colW - barW) / 2, v = vals[i];
+    const x = W - 2 - (r.i + 1) * colW + (colW - barW) / 2, v = vals[i];
     const kind = r.saved == null ? "proj" : r.tracked && r.goal > 0 && r.saved >= r.goal ? "met" : "ok";
-    const bar = v > 0 ? `<rect class="sc-bar ${kind}" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${barW.toFixed(1)}" height="${(base - y(v)).toFixed(1)}" rx="4"/>` : "";
-    const goal = r.tracked && r.goal > 0 ? `<line class="sc-goal" x1="${(x - 3).toFixed(1)}" x2="${(x + barW + 3).toFixed(1)}" y1="${y(r.goal).toFixed(1)}" y2="${y(r.goal).toFixed(1)}"/>` : "";
-    return `${bar}${goal}<text class="sc-m${r.ym === cur ? " now" : ""}" x="${(x + barW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${MONTHS[r.i].slice(0, 3)}</text>`;
+    const h = v > 0 ? Math.max(4, base - y(v)) : 0;
+    const bar = v > 0 ? `<rect class="sc-bar ${kind}" x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="5"/>` : "";
+    const tick = kind === "met" && h >= 22 ? `<path class="sc-tick" d="M${(x + barW / 2 - 5).toFixed(1)} ${(base - 11).toFixed(1)}l3.6 3.6 6.4-7"/>` : "";
+    const goal = !oneGoal && r.tracked && r.goal > 0 ? `<line class="sc-goal" x1="${(x - 3).toFixed(1)}" x2="${(x + barW + 3).toFixed(1)}" y1="${y(r.goal).toFixed(1)}" y2="${y(r.goal).toFixed(1)}"/>` : "";
+    return bar + tick + goal;
   }).join("");
+  const goalLine = oneGoal ? `<line class="sc-goal" x1="${left}" x2="${W - 2}" y1="${y(oneGoal).toFixed(1)}" y2="${y(oneGoal).toFixed(1)}"/><text class="sc-y gl" x="${left - 6}" y="${(y(oneGoal) + 4).toFixed(1)}" text-anchor="end">${short(oneGoal)}</text>` : "";
   return `
-    <section class="card sc" aria-label="חיסכון לפי חודש">
-      <div class="card-head"><h2>חיסכון לפי חודש${qh("sc")}</h2></div>
-      <svg class="sc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="עמודות של החיסכון בכל חודש, וקו של היעד">
-        <line class="sc-base" x1="0" x2="${W}" y1="${base}" y2="${base}"/>${cols}
-      </svg>
-      <div class="sc-legend"><span><i class="ok"></i>נחסך</span><span><i class="met"></i>עמד ביעד</span><span><i class="proj"></i>צפוי</span><span><i class="goal"></i>יעד</span></div>
+    <section class="card sc sc2" aria-label="חיסכון לפי חודש">${head}
+      <div class="sc-body">
+        <svg class="sc-svg" viewBox="0 0 ${W} ${H - 34}" role="img" aria-label="עמודות של החיסכון בכל חודש${goals.length ? ", וקו של היעד" : ""}">
+          <defs>
+            <linearGradient id="scOk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D6BFF"/><stop offset="1" stop-color="#1240E8"/></linearGradient>
+            <linearGradient id="scMet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12B886"/><stop offset="1" stop-color="#08805E"/></linearGradient>
+          </defs>
+          ${grid}${cols}${goalLine}
+        </svg>
+        <div class="sc-months sc-mx" aria-hidden="true" style="--l:${(left / W * 100).toFixed(2)}%">${rows.map(r => `<span class="${r.ym === cur ? "now" : ""}">${MONTHS[r.i].slice(0, 3)}</span>`).join("")}</div>
+        ${legend}
+      </div>
     </section>`;
 }
 function savingHTML(merged){
@@ -5547,9 +5677,10 @@ function savingHTML(merged){
       </div>
     </section>
     ${ui.potTab === "long" ? goalsHTML(true) : fundsSectionHTML() + "<!--POTCUT-->"}
-    <section class="yr yr-long" aria-label="חיסכון לטווח ארוך לפי חודש">
+    <section class="yr yr-long yl2" aria-label="חיסכון לטווח ארוך לפי חודש">
+      <div class="yl-top"><div class="yl-t">
       <div class="yr-label">חיסכון לטווח ארוך ב-${y}</div>
-      <div class="yr-of">${annual > 0 ? `נחסכו ${money(savedTotal)} מתוך יעד שנתי של ${money(annual)}` : "אין יעד שנתי"}</div>`; })() : yearAlloc > 0 ? `
+      <div class="yr-of">${lineIcon("target", 26)}<span>${annual > 0 ? `נחסכו ${money(savedTotal)} מתוך יעד שנתי של ${money(annual)}` : "אין יעד שנתי"}</span></div></div>${pic("coins", 112, "yl-coins")}`; })() : yearAlloc > 0 ? `
       <div class="yr-label">בקופת החיסכון${qh("yrsave", true)}</div>
       <div class="yr-num">${money(Math.max(0, savedTotal - yearAlloc))}</div>
       <div class="yr-flow">
@@ -5569,13 +5700,13 @@ function savingHTML(merged){
       <div class="yr-label">נחסכו ב-${y}${qh("yrsave", true)}</div>
       <div class="yr-num">${money(savedTotal)}</div>
       <div class="yr-of">${annual > 0 ? `מתוך יעד שנתי של ${money(annual)}` : "אין יעד שנתי"}</div>`}`}
-      <div class="bar" aria-hidden="true"><i style="width:${ratio*100}%"></i></div>
+      <div class="bar" aria-hidden="true"><i style="width:${ratio*100}%"></i></div>${merged ? "</div>" : ""}
       <div class="seals">
         ${rows.map(r => `<button class="sl ${r.st.key}${r.ym === cur ? " now" : ""}" data-sv="${r.ym}" aria-label="${MONTHS[r.i]}: ${r.st.text.replace(/<[^>]+>/g,"")}">
           <i>${r.st.key === "met" ? CHECK : r.st.key === "miss" ? "!" : ""}</i><span>${MONTHS[r.i].slice(0,3)}</span></button>`).join("")}
       </div>
-      <div class="yr-msg">${msg}</div>
-      ${y === new Date().getFullYear() ? `<button type="button" class="yr-btn" id="saveTarget">${svgIcon("pen-line", 16)} ${merged ? "שינוי החיסכון לטווח ארוך" : "שינוי יעד החיסכון"}</button>` : ""}
+      <div class="yr-msg">${merged ? lineIcon("info", 30, "li-blue") : ""}<span>${msg}</span></div>
+      ${y === new Date().getFullYear() ? `<button type="button" class="yr-btn" id="saveTarget">${merged ? (annual > 0 ? svgIcon("pen-line", 20) + " שינוי החיסכון לטווח ארוך" : lineIcon("plus", 24) + " הגדרת חיסכון לטווח ארוך") : svgIcon("pen-line", 16) + " שינוי יעד החיסכון"}</button>` : ""}
     </section>
 
     ${saveChartHTML(rows, cur)}
