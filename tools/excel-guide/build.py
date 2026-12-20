@@ -301,15 +301,9 @@ sheet("9", "9 מה מזינים באתר", "מה מזינים באתר: העתק
 
 
 # ---------------------------------------------------------------- page html
-LOGO = ('<svg viewBox="212 212 600 600" aria-hidden="true"><defs>'
-        '<linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE6A6"/><stop offset="1" stop-color="#D9A93F"/></linearGradient>'
-        '<linearGradient id="lgh" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E0B24A"/><stop offset="1" stop-color="#FCE8AC"/></linearGradient></defs>'
-        '<path d="M 690 300 A 282 282 0 1 0 794 512" fill="none" stroke="url(#lgh)" stroke-width="30" stroke-linecap="round"/>'
-        '<rect x="352" y="520" width="78" height="170" rx="14" fill="url(#lg)"/><rect x="456" y="440" width="78" height="250" rx="14" fill="url(#lg)"/><rect x="560" y="350" width="78" height="340" rx="14" fill="url(#lg)"/>'
-        '<path d="M 300 470 C 420 440 560 380 690 262" fill="none" stroke="url(#lgh)" stroke-width="30" stroke-linecap="round"/>'
-        '<path d="M 610 250 L 724 230 L 700 344 Z" fill="#FCE8AC" stroke="#FCE8AC" stroke-width="14" stroke-linejoin="round"/>'
-        '<circle cx="676" cy="652" r="104" fill="url(#lg)" stroke="#5A63CF" stroke-width="12"/>'
-        '<g fill="none" stroke="#3A44A8" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><path d="M 628 702 L 628 604 L 676 604 Q 700 604 700 628 L 700 668"/><path d="M 724 602 L 724 700 L 676 700 Q 652 700 652 676 L 652 636"/></g></svg>')
+LOGO = ('<svg viewBox="11 8 98 98" aria-hidden="true">'
+        '<defs><clipPath id="LGc"><rect x="0" y="0" width="120" height="48"/></clipPath></defs> <rect x="15" y="40" width="86" height="62" rx="12" fill="#2242FB"/> <rect x="15" y="40" width="86" height="13" rx="10" fill="#5C76FB"/> <rect x="20" y="43.5" width="76" height="6" rx="3" fill="#121C66"/> <g clip-path="url(#LGc)"> <g transform="translate(0 4) rotate(-13 44 34)"><rect x="23" y="15" width="42" height="40" rx="8.5" fill="#2BE6BD"/><path d="M44 24.5v19M34.5 34h19" stroke="#0B1230" stroke-width="7" stroke-linecap="round"/></g> <g transform="translate(0 4) rotate(15 80 36)"><rect x="59" y="17" width="42" height="40" rx="8.5" fill="#FDC41E"/><path d="M70 34h20" stroke="#0B1230" stroke-width="7" stroke-linecap="round"/></g> </g> <rect x="15" y="48" width="86" height="5" fill="#5C76FB"/> <path d="M37 93V61.3H62V80M72.4 57.3V79.5Q72.4 88.7 63.2 88.7H50.6V67.5" fill="none" stroke="#FFFFFF" stroke-width="8.4"/> <rect x="81" y="64" width="25" height="19" rx="9.5" fill="#0B1230"/> <circle cx="91" cy="73.5" r="4.2" fill="#FFFFFF"/>'
+        '</svg>')
 
 blocks = []  # (html, new_page_before)
 

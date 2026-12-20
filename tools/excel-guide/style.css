@@ -1,7 +1,7 @@
 @page { size: A4; margin: 0; }
 :root{
   --ink:#1C1F33; --ink-2:#5B5F78; --line:#E2E4EE; --paper:#F4F5F9;
-  --seal:#4A55C9; --seal-soft:#E4E7FA; --hero-a:#4450C2; --hero-b:#6F79E2;
+  --seal:#2242FB; --seal-soft:#E4E9FF; --hero-a:#1D39E0; --hero-b:#3A5AFA;
   --y:#FFF6CC; --y-line:#E9D98A; --ok:#1F8A5B; --ok-soft:#E3F4EC; --amber:#A8721A; --amber-soft:#FBF0DD; --rose:#C2414B; --rose-soft:#FBE7E9;
 }
 *{box-sizing:border-box}
@@ -13,12 +13,12 @@ b{font-weight:700}
 .page footer{position:absolute;left:50px;right:50px;bottom:22px;display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:8px}
 
 /* cover */
-.cover{background:linear-gradient(160deg,var(--hero-a) 0%,#5560D6 52%,var(--hero-b) 100%);color:#fff}
+.cover{background:linear-gradient(160deg,var(--hero-a) 0%,#2F4CE8 52%,var(--hero-b) 100%);color:#fff}
 .cover::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;border:80px solid rgba(255,255,255,.07);left:-260px;bottom:-280px}
 .cover::after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;border:44px solid rgba(255,255,255,.06);right:-120px;top:-110px}
 .cv-in{position:absolute;inset:0;padding:150px 70px 60px;display:flex;flex-direction:column;align-items:flex-start;z-index:1}
-.cv-logo{width:118px;height:118px;border-radius:32px;background:rgba(255,255,255,.14);display:grid;place-items:center;box-shadow:0 16px 40px rgba(0,0,0,.18)}
-.cv-logo svg{width:92px;height:92px}
+.cv-logo{width:118px;height:118px;border-radius:32px;background:#FFFFFF;display:grid;place-items:center;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+.cv-logo svg{width:96px;height:96px}
 .cv-kick{margin-top:150px;font-size:17px;opacity:.88;font-weight:600}
 .cover h1{font-size:50px;line-height:1.12;margin:8px 0 18px;color:#fff}
 .cv-sub{font-size:17px;max-width:30em;opacity:.93;margin:0}
@@ -45,7 +45,7 @@ b{font-weight:700}
 .fcol{display:flex;flex-direction:column;gap:6px}
 .fb{display:block;border-radius:10px;padding:7px 12px;font-weight:600;font-size:12.5px;text-align:center;white-space:nowrap}
 .fb.in{background:#fff;border:1.5px solid var(--line)}
-.fb.sum{background:var(--seal-soft);color:var(--seal);border:1.5px solid #C9CEF3;padding:14px 14px}
+.fb.sum{background:var(--seal-soft);color:var(--seal);border:1.5px solid #C3CEFF;padding:14px 14px}
 .fb.out{background:var(--seal);color:#fff;padding:14px 14px}
 .farrow{color:var(--seal);font-size:22px;font-weight:700}
 .box{border-radius:14px;padding:9px 14px;font-size:12.2px}

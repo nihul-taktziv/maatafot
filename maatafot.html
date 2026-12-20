@@ -2029,7 +2029,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 83;
+const APP_VERSION = 84;
 const WHATS_NEW = [
   { v:83, ic:"palette", t:"עיצוב חדש", d:"לוגו חדש וצבע כחול לכל האפליקציה. גם האייקון במסך הבית של הטלפון מתחלף. אם האייקון הישן עדיין מופיע, מוחקים את קיצור הדרך ומוסיפים אותו שוב." },
   { v:81, ic:"landmark", t:"חובות בשני כפתורים", d:"בדף חובות יש עכשיו כפתור לתשלומים וכפתור להלוואות, כל אחד עם הסכום וההחזר החודשי שלו. מחשבון הפירעון המוקדם נמצא בהלוואות." },
@@ -4669,7 +4669,7 @@ function markPaid(key, inSheet){
   toast(`${l.name}: ${k === "income" ? "התקבל" : "שולם"} ${fmt(l.actual)} ₪`, () => { l.actual = null; save(); redraw(); toast("הסימון בוטל"); });
 }
 /* Bump when a guide or the workbook changes, so phones fetch the new file instead of a cached one. */
-const DOCS_V = "20261105b";
+const DOCS_V = "20261220";
 const WEEKDAYS = [["SU","ראשון"],["MO","שני"],["TU","שלישי"],["WE","רביעי"],["TH","חמישי"],["FR","שישי"],["SA","שבת"]];
 const WD_SHORT = ["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
 function parseHM(v){ const m = /^(\d{1,2}):(\d{2})$/.exec(v || ""); return m ? [Math.min(23, +m[1]), Math.min(59, +m[2])] : [20, 0]; }
