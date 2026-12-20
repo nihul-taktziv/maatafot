@@ -5,11 +5,12 @@ The desktop file opens by double-click with no server, so it:
 - embeds a small favicon instead of linking to icon files and the manifest
 - sets window.__BUILD = "file"
 - drops the service worker registration
+- embeds the color icons from ic/ as data URIs (window.__IC)
 
 Run from the repo root after every change to index.html:
     python3 tools/build-desktop.py
 """
-import base64, io, sys
+import base64, io, json, sys
 from pathlib import Path
 from PIL import Image
 
@@ -30,10 +31,13 @@ SW = ('<script>\n'
       '}\n'
       '</script>\n')
 
+icons = {f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((root / "ic").glob("*.webp"))}
+ic_script = "<script>window.__IC=" + json.dumps(icons, separators=(",", ":")) + ";</script>"
+
 for name, block in (("head links", PWA_HEAD), ("service worker", SW)):
     if src.count(block) != 1:
         sys.exit(f"index.html: expected exactly one {name} block")
 
-out = src.replace(PWA_HEAD, favicon + '\n<script>window.__BUILD="file";</script>').replace(SW, "")
+out = src.replace(PWA_HEAD, favicon + '\n<script>window.__BUILD="file";</script>\n' + ic_script).replace(SW, "")
 (root / "maatafot.html").write_text(out, encoding="utf-8")
 print("maatafot.html built")

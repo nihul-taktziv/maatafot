@@ -257,6 +257,31 @@ select.field{appearance:none;-webkit-appearance:none}
 .set-alert-t{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.35}
 .set-alert-t small{display:block;font-weight:400;font-size:13px;color:var(--ink-2);margin-top:2px}
 .set-alert .btn{min-height:40px;padding:0 16px;font-size:15px;flex:none;width:auto;margin:0}
+.pic{flex:none;object-fit:contain;display:inline-block;vertical-align:middle}
+.cico:has(.pic){background:var(--paper) !important}
+.cico .pic{width:30px;height:30px}
+.chip .pic{width:20px;height:20px}
+.pot-pills .pic{width:26px;height:26px;padding:2px;border-radius:8px}
+.pot-pills [aria-pressed="true"] .pic{background:#FFFFFF}
+.ik-ic .pic{width:30px;height:30px}
+.ik-ic:has(.pic){background:none}
+;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 4px 14px}
+.set-top .set-title{margin:0}
+.set-brand{font-size:15px;font-weight:800;color:var(--seal)}
+.set-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 7px;margin-bottom:18px}
+.sg-h{margin:8px 2px 0;font-size:16px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px}
+.sg-h::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--seal);flex:none}
+.sg-amber::before{background:#FDC41E}.sg-green::before{background:#1FD8A8}
+.sg-12{grid-column:span 12}.sg-9{grid-column:span 9}.sg-3{grid-column:span 3}
+.set-tile{grid-column:span 3;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;padding-inline:2px !important;
+  border:0;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:12px 4px 10px;color:var(--ink);font:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.set-tile.w{grid-column:span 4}
+.set-tile.c{grid-column:3 / span 4}
+.set-tile .pic{width:52px;height:52px;margin-bottom:4px}
+.set-tile .set-t{font-weight:800;font-size:13px;letter-spacing:-.3px;line-height:1.2;flex:none}
+.set-tile .set-v{font-size:11.5px;line-height:1.2;white-space:normal;color:var(--ink-2)}
+.set-tile .set-v.warn{color:var(--amber);font-weight:700}
+.set-tile:active{transform:scale(.97)}
 .set-grp{margin-bottom:18px}
 .set-grp>h3{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 8px 7px}
 .set-list{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
@@ -501,6 +526,12 @@ main{padding:4px 16px 32px}
 .tab{font-size:12px}
 .tab svg{width:23px;height:23px}
 .fab{width:50px;height:50px;border-radius:16px;margin-top:0;box-shadow:0 6px 16px rgba(34,66,251,.35)}
+/* nav from the design: color icons, active tab on a soft tile, raised + button */
+.tab{font-size:12.5px;font-weight:700;color:var(--ink);margin:4px 2px;border-radius:16px;padding:5px 0 4px}
+.tab .pic{width:30px;height:30px}
+.tab[aria-current="page"]{background:var(--seal-soft);color:var(--seal);font-weight:800}
+.fab{width:64px;height:64px;border-radius:0;background:none;box-shadow:none;margin-top:-26px;padding:0;filter:drop-shadow(0 6px 10px rgba(34,66,251,.28))}
+.fab .pic{width:64px;height:64px;display:block}
 .fab svg{width:24px;height:24px}
 
 /* seg control */
@@ -1392,7 +1423,10 @@ function ill(name, cls){ return `<svg class="ill${cls ? " " + cls : ""}" viewBox
 const LUCIDE = {"message-circle": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>", "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>", "shopping-bag": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>", "clapperboard": "<path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z\"/><path d=\"m6.2 5.3 3.1 3.9\"/><path d=\"m12.4 3.4 3.1 4\"/><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/>", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>", "shopping-cart": "<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>", "car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>", "graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>", "dumbbell": "<path d=\"M14.4 14.4 9.6 9.6\"/><path d=\"M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z\"/><path d=\"m21.5 21.5-1.4-1.4\"/><path d=\"M3.9 3.9 2.5 2.5\"/><path d=\"M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z\"/>", "wrench": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "baby": "<path d=\"M9 12h.01\"/><path d=\"M15 12h.01\"/><path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/>", "stethoscope": "<path d=\"M11 2v2\"/><path d=\"M5 2v2\"/><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"/><path d=\"M8 15a6 6 0 0 0 12 0v-3\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/>", "paw-print": "<circle cx=\"11\" cy=\"4\" r=\"2\"/><circle cx=\"18\" cy=\"8\" r=\"2\"/><circle cx=\"20\" cy=\"16\" r=\"2\"/><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\"/>", "briefcase": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>", "bus": "<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>", "life-buoy": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.93 4.93 4.24 4.24\"/><path d=\"m14.83 9.17 4.24-4.24\"/><path d=\"m14.83 14.83 4.24 4.24\"/><path d=\"m9.17 14.83-4.24 4.24\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>", "plane": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>", "gem": "<path d=\"M6 3h12l4 6-10 13L2 9Z\"/><path d=\"M11 3 8 9l4 13 4-13-3-6\"/><path d=\"M2 9h20\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "landmark": "<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\"/><line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\"/><line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\"/><line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\"/><line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\"/><polygon points=\"12 2 20 7 4 7\"/>", "trending-down": "<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\"/><polyline points=\"16 17 22 17 22 11\"/>", "receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 17.5v-11\"/>", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>", "calendar-days": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>", "alarm-clock": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2 2\"/><path d=\"M5 3 2 6\"/><path d=\"m22 6-3-3\"/><path d=\"M6.38 18.7 4 21\"/><path d=\"M17.64 18.67 20 21\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>", "compass": "<path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>", "chart-pie": "<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>", "pen-line": "<path d=\"M12 20h9\"/><path d=\"M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>", "chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>", "calendar-check": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"m9 16 2 2 4-4\"/>", "book-open": "<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>", "file-spreadsheet": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>", "book-marked": "<path d=\"M10 2v8l3-3 3 3V2\"/><path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\"/><path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\"/><path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>", "calculator": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>", "piggy-bank": "<path d=\"M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z\"/><path d=\"M2 9v1c0 1.1.9 2 2 2h1\"/><path d=\"M16 11h.01\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "settings-2": "<path d=\"M20 7h-9\"/><path d=\"M14 17H5\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/>", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>"};
 /* The logo: a blue wallet with a plus card and a minus card and the shekel sign (drawn from the owner's design). */
 function appLogo(id, cls){ return `<svg${cls ? ` class="${cls}"` : ""} viewBox="11 8 98 98" aria-hidden="true"><defs><clipPath id="LGc${id}"><rect x="0" y="0" width="120" height="48"/></clipPath></defs> <rect x="15" y="40" width="86" height="62" rx="12" fill="#2242FB"/> <rect x="15" y="40" width="86" height="13" rx="10" fill="#5C76FB"/> <rect x="20" y="43.5" width="76" height="6" rx="3" fill="#121C66"/> <g clip-path="url(#LGc${id})"> <g transform="translate(0 4) rotate(-13 44 34)"><rect x="23" y="15" width="42" height="40" rx="8.5" fill="#2BE6BD"/><path d="M44 24.5v19M34.5 34h19" stroke="#0B1230" stroke-width="7" stroke-linecap="round"/></g> <g transform="translate(0 4) rotate(15 80 36)"><rect x="59" y="17" width="42" height="40" rx="8.5" fill="#FDC41E"/><path d="M70 34h20" stroke="#0B1230" stroke-width="7" stroke-linecap="round"/></g> </g> <rect x="15" y="48" width="86" height="5" fill="#5C76FB"/> <path d="M37 93V61.3H62V80M72.4 57.3V79.5Q72.4 88.7 63.2 88.7H50.6V67.5" fill="none" stroke="#FFFFFF" stroke-width="8.4"/> <rect x="81" y="64" width="25" height="19" rx="9.5" fill="#0B1230"/> <circle cx="91" cy="73.5" r="4.2" fill="#FFFFFF"/></svg>`; }
-function svgIcon(n, size){ return `<svg class="lic" viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n] || LUCIDE.tag}</svg>`; }
+/* full-color icons from the design (ic/*.webp); the desktop file embeds them in window.__IC */
+function pic(k, size, cls){ const z = size || 24; return `<img class="pic${cls ? " " + cls : ""}" src="${(window.__IC && window.__IC[k]) || "ic/" + k + ".webp"}" width="${z}" height="${z}" alt="" aria-hidden="true" decoding="async">`; }
+const PIC_KEYS = new Set("car home grocery fuel fastfood clothes health cinema salary business bonus giftmoney phone tv aichat rent electric water study appliance furniture internet restaurant fun club hotel vacation mortgage carloan bankloan privateloan installments standing creditcard overdraft debtpay owedme late debtdone".split(" "));
+function svgIcon(n, size){ if(PIC_KEYS.has(n)) return pic(n, size); return `<svg class="lic" viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n] || LUCIDE.tag}</svg>`; }
 const ICON_MAP = [
   [/מסעד|אוכל|הזמנ|קפה|פיצ/,"utensils"],[/בגד|קניות$|אופנ|נעל/,"shopping-bag"],[/בילוי|יציא|קולנוע|הופע/,"clapperboard"],[/טיפוח|מספר|קוסמט/,"sparkles"],
   [/קניות לבית|סופר|מכולת/,"shopping-cart"],[/דלק|רכב|חני/,"car"],[/שכירות|משכנתא|דירה/,"house"],[/חשבונ|חשמל|(^|\s)מים|גז|ארנונה/,"lightbulb"],
@@ -1400,7 +1434,19 @@ const ICON_MAP = [
   [/טיפול|תיקון|אגרה/,"wrench"],[/מתנ|אירוע|חתונ/,"gift"],[/בלתי צפוי|חירום/,"triangle-alert"],[/ילד|גן|חוג/,"baby"],[/בריאות|רופא|תרופ/,"stethoscope"],
   [/חיה|כלב|חתול|וטרינר/,"paw-print"],[/משכורת|הכנסה|עבודה/,"briefcase"],[/נסיע|תחבורה|אוטובוס|רכבת/,"bus"]
 ];
-function iconFor(name){ for(const [re, ic] of ICON_MAP) if(re.test(name || "")) return svgIcon(ic); return svgIcon("tag"); }
+/* names that have an icon in the design; the order matters (the first match wins) */
+const PIC_MAP = [
+  [/קניות לבית|סופר|מכולת/,"grocery"],[/מוצרי חשמל/,"appliance"],[/הלוואת רכב/,"carloan"],[/משכנתא/,"mortgage"],[/הלוואה פרטית/,"privateloan"],[/הלוואה/,"bankloan"],
+  [/מזון מהיר|המבורגר|פיצ|משלוח|הזמנ/,"fastfood"],[/מסעד|אוכל|קפה/,"restaurant"],[/בגד|ביגוד|קניות$|אופנ|נעל/,"clothes"],
+  [/קולנוע/,"cinema"],[/מועדון|מסיב/,"club"],[/בילוי|יציא|הופע/,"fun"],[/דלק/,"fuel"],[/רכב|חני/,"car"],
+  [/שכירות|שכר דירה/,"rent"],[/מוצרים ל(דירה|בית)|ריהוט|רהיט/,"furniture"],[/דיור|דירה/,"home"],[/(^|\s)מים/,"water"],[/חשבונ|חשמל|גז|ארנונה/,"electric"],
+  [/אינטרנט/,"internet"],[/סטרימינג|נטפליקס|סרטים|סדרות|טלוויזיה/,"tv"],[/צ.?אט|ChatGPT|AI|בינה מלאכותית/i,"aichat"],[/תקשורת|טלפון|סלולר|מנוי/,"phone"],
+  [/לימוד|קורס/,"study"],[/ריהוט|רהיט/,"furniture"],[/מלון/,"hotel"],[/חופש|טיול/,"vacation"],[/בריאות|רופא|תרופ|קופת חולים/,"health"],
+  [/מתנ|אירוע|חתונ/,"giftmoney"],[/אשראי/,"creditcard"],[/הוראת קבע/,"standing"],[/תשלומים/,"installments"],
+  [/בונוס|מענק/,"bonus"],[/עסק|עצמאי/,"business"],[/משכורת|הכנסה|עבודה/,"salary"]
+];
+function picFor(name){ for(const [re, k] of PIC_MAP) if(re.test(name || "")) return k; return null; }
+function iconFor(name){ const k = picFor(name); if(k) return pic(k); for(const [re, ic] of ICON_MAP) if(re.test(name || "")) return svgIcon(ic); return svgIcon("tag"); }
 function daysIn(ym){ const [y,m] = ym.split("-").map(Number); return new Date(y, m, 0).getDate(); }
 function num(v){ const n = parseFloat(String(v).replace(/,/g,"").trim()); return isFinite(n) ? n : 0; }
 function fmt(n){
@@ -2036,8 +2082,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 85;
+const APP_VERSION = 86;
 const WHATS_NEW = [
+  { v:86, ic:"palette", t:"אייקונים חדשים", d:"אייקונים צבעוניים חדשים בסרגל הניווט, בקטגוריות ובחובות. דף ההגדרות מסודר עכשיו בכרטיסים לפי נושאים, ו״מראה״ נפתח בלחיצה." },
   { v:85, ic:"chart-pie", t:"גרף הוצאות חדש", d:"בדף הבית, ב״לאן הלך הכסף״, העיגול גדול וברור יותר: כל פרוסה מראה את האחוז שלה, ובמרכז מופיע סך ההוצאות." },
   { v:83, ic:"palette", t:"עיצוב חדש", d:"לוגו חדש וצבע כחול לכל האפליקציה. גם האייקון במסך הבית של הטלפון מתחלף. אם האייקון הישן עדיין מופיע, מוחקים את קיצור הדרך ומוסיפים אותו שוב." },
   { v:81, ic:"landmark", t:"חובות בשני כפתורים", d:"בדף חובות יש עכשיו כפתור לתשלומים וכפתור להלוואות, כל אחד עם הסכום וההחזר החודשי שלו. מחשבון הפירעון המוקדם נמצא בהלוואות." },
@@ -2974,7 +3021,7 @@ function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navig
 function isStandalone(){ return window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
 
 /* ================= DEBTS & GOALS ================= */
-const DEBT_TYPES = { loan:{ t:"הלוואה", ic:svgIcon("landmark") }, overdraft:{ t:"מינוס בבנק", ic:svgIcon("trending-down") }, installments:{ t:"עסקה בתשלומים", ic:svgIcon("receipt") } };
+const DEBT_TYPES = { loan:{ t:"הלוואה", ic:pic("bankloan") }, overdraft:{ t:"מינוס בבנק", ic:pic("overdraft") }, installments:{ t:"עסקה בתשלומים", ic:pic("installments") } };
 function debts(){ return state.debts || (state.debts = []); }
 function goals(){ return state.goals || (state.goals = []); }
 /* ---------- saving pots (קופות) ----------
@@ -3324,9 +3371,9 @@ function lineChartSVG(series){
     </svg>`;
 }
 const DEBT_TABS = [
-  ["installments", "תשלומים", "receipt", "סך התשלומים", "אין כרגע עסקאות בתשלומים.", "עסקה"],
-  ["loan", "הלוואות", "landmark", "סך ההלוואות", "אין כרגע הלוואות.", "הלוואה"],
-  ["overdraft", "מינוס", "trending-down", "מינוס בבנק", "אין כרגע מינוס בבנק.", "מינוס"]];
+  ["installments", "תשלומים", "installments", "סך התשלומים", "אין כרגע עסקאות בתשלומים.", "עסקה"],
+  ["loan", "הלוואות", "bankloan", "סך ההלוואות", "אין כרגע הלוואות.", "הלוואה"],
+  ["overdraft", "מינוס", "overdraft", "מינוס בבנק", "אין כרגע מינוס בבנק.", "מינוס"]];
 function debtsHTML(){
   const ds = debts();
   if(!ds.length) return `
@@ -3506,7 +3553,8 @@ function openOverdraftSheet(d){
 
 /* ---------- goals ---------- */
 const GOAL_ICONS = [[/חירום|ביטחון/,"life-buoy"],[/רכב|אוטו/,"car"],[/חופש|טיול/,"plane"],[/דירה|בית|משכנתא/,"house"],[/חתונה/,"gem"],[/לימוד/,"graduation-cap"],[/ילד|לידה/,"baby"]];
-function goalIcon(n){ for(const [re, ic] of GOAL_ICONS) if(re.test(n || "")) return svgIcon(ic); return svgIcon("target"); }
+function goalIcon(n){ const k = /רכב|אוטו/.test(n || "") ? "car" : /חופש|טיול/.test(n || "") ? "vacation" : /דירה|בית|משכנתא/.test(n || "") ? "home" : /לימוד/.test(n || "") ? "study" : null;
+  if(k) return pic(k); for(const [re, ic] of GOAL_ICONS) if(re.test(n || "")) return svgIcon(ic); return svgIcon("target"); }
 function goalProgress(){
   const gs = goals().slice().sort((a,b) => (a.order || 0) - (b.order || 0));
   const cur = {}; gs.forEach(g => cur[g.id] = g.initial || 0);
@@ -4193,7 +4241,7 @@ function renderApp(){
       <nav class="tabs" aria-label="ניווט">
         ${tabBtn("home","דף הבית")}
         ${tabBtn("budget","הוצאות")}
-        <div class="fab-wrap"><button class="fab" id="fab" aria-label="הוספת הוצאה">${ICONS.plus}</button></div>
+        <div class="fab-wrap"><button class="fab" id="fab" aria-label="הוספת הוצאה">${pic("nav-add", 64)}</button></div>
         ${tabBtn("saving","חיסכון")}
         ${tabBtn("settings","הגדרות")}
       </nav>
@@ -4218,7 +4266,7 @@ function renderApp(){
       <nav class="tabs" aria-label="ניווט">
         ${tabBtn("home","דף הבית")}
         ${tabBtn("budget","הוצאות")}
-        <div class="fab-wrap"><button class="fab" id="fab" aria-label="הוספת הוצאה">${ICONS.plus}</button></div>
+        <div class="fab-wrap"><button class="fab" id="fab" aria-label="הוספת הוצאה">${pic("nav-add", 64)}</button></div>
         ${tabBtn("saving","חיסכון")}
         ${tabBtn("settings","הגדרות")}
       </nav>
@@ -4247,7 +4295,7 @@ function renderApp(){
     <nav class="tabs" aria-label="ניווט">
       ${tabBtn("home","דף הבית")}
       ${tabBtn("budget","הוצאות")}
-      <div class="fab-wrap"><button class="fab" id="fab" aria-label="הוספת הוצאה">${ICONS.plus}</button></div>
+      <div class="fab-wrap"><button class="fab" id="fab" aria-label="הוספת הוצאה">${pic("nav-add", 64)}</button></div>
       ${tabBtn("saving","חיסכון")}
       ${tabBtn("settings","הגדרות")}
     </nav>
@@ -4282,7 +4330,8 @@ function animateIn(tab){
   requestAnimationFrame(step);
 }
 function tabBtn(id, label){
-  return `<button class="tab" data-tab="${id}" ${ui.tab===id?'aria-current="page"':""}>${ICONS[id]}<span>${label}</span></button>`;
+  const k = { home:"nav-home", budget:"nav-exp", saving:"nav-save", settings:"nav-set" }[id];
+  return `<button class="tab" data-tab="${id}" ${ui.tab===id?'aria-current="page"':""}>${pic(k, 30)}<span>${label}</span></button>`;
 }
 
 const PLUS_SM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -4686,7 +4735,7 @@ function lineRowHTML(k, l, paidLabel){
         : paid ? `<button class="chk on" data-unpaid="${k}:${l.id}" aria-label="ביטול הסימון של ${esc(l.name)}">${CHECK}</button>`
         : `<span class="chk off"></span>`}
       <button class="fmain" data-line="${k}:${l.id}">
-        <span class="cico">${(() => { const d = l.debtId && (state.debts || []).find(x => x.id === l.debtId); return d ? DEBT_TYPES[d.type].ic : l.once ? svgIcon(incSrc(l.src).ic) : k === "income" && ICON_MAP.every(([re]) => !re.test(l.name || "")) ? svgIcon(l.biz ? "chart-pie" : "briefcase") : iconFor(l.name); })()}</span>
+        <span class="cico">${(() => { const d = l.debtId && (state.debts || []).find(x => x.id === l.debtId); return d ? DEBT_TYPES[d.type].ic : l.once ? svgIcon(incSrc(l.src).ic) : k === "income" && ICON_MAP.every(([re]) => !re.test(l.name || "")) ? pic(l.biz ? "business" : "salary") : iconFor(l.name); })()}</span>
         <span class="cmain"><b>${esc(l.name)}</b><small class="st-${meta.cls}">${meta.text}</small></span>
         <span class="camt"><b class="${paid ? "" : "est"}">${amt ? money(amt) : "–"}</b>${l.biz && k === "income" ? `<small>${money(bizHoldOf(l, true))} בצד למס</small>` : paid && l.actual !== (l.plan || 0) && l.plan ? `<small>תכנון ${money(l.plan)}</small>` : ""}</span>
       </button>
@@ -5117,12 +5166,12 @@ function incomeDiffPrompt(l, ym){
 /* ---------- income: regular work, a business, and extra money that comes in once ---------- */
 const INC_SRC = [
   { k:"bit", l:"ביט", ic:"smartphone" }, { k:"paybox", l:"פייבוקס", ic:"smartphone" }, { k:"transfer", l:"העברה בנקאית", ic:"landmark" },
-  { k:"grant", l:"מענק", ic:"gift" }, { k:"reserve", l:"מילואים", ic:"shield" }, { k:"taxback", l:"החזר מס", ic:"receipt" }, { k:"other", l:"אחר", ic:"piggy-bank" }];
+  { k:"grant", l:"מענק", ic:"giftmoney" }, { k:"reserve", l:"מילואים", ic:"shield" }, { k:"taxback", l:"החזר מס", ic:"receipt" }, { k:"other", l:"אחר", ic:"piggy-bank" }];
 function incSrc(k){ return INC_SRC.find(x => x.k === k) || INC_SRC[INC_SRC.length - 1]; }
 function incKind(l){ return l.once || l.eventId ? "once" : l.biz ? "biz" : "work"; }
 const INC_KINDS = [
-  ["work", "עבודה קבועה", "briefcase", "משכורת שנכנסת כל חודש"],
-  ["biz", "עסק (עצמאי)", "chart-pie", "הכנסה מהעסק. חלק ממנה נשמר בצד למס"],
+  ["work", "עבודה קבועה", "salary", "משכורת שנכנסת כל חודש"],
+  ["biz", "עסק (עצמאי)", "business", "הכנסה מהעסק. חלק ממנה נשמר בצד למס"],
   ["once", "כסף נוסף לעו״ש", "piggy-bank", "ביט, העברה בנקאית, מענק או מילואים. רק לחודש הזה"]];
 function openIncomeSheet(){
   const m = monthData(ui.month), L = m.lines.income;
@@ -5399,43 +5448,36 @@ function settingsHTML(){
   const wd = WEEKDAYS.find(([k]) => k === state.reminderWeekday);
   const remVal = wd ? `יום ${wd[1]} ${state.reminderWeekTime || "20:00"}` : state.reminderDay ? `${state.reminderDay} בחודש` : "לא הוגדרו";
   const standalone = isStandalone();
-  const row = (key, ic, t, v, extra) => `<button class="set-row" data-set="${key}"${extra || ""}><span class="set-ic">${ic}</span><span class="set-t">${t}</span>${v ? `<span class="set-v${v.warn ? " warn" : ""}">${v.t}</span>` : ""}${ICONS.next}</button>`;
+  /* tiles as in the design: icon, name, and the current value in small text */
+  const tile = (attrs, ic, t, v, tag) => `<${tag || "button"} class="set-tile${/class-w/.test(attrs) ? " w" : ""}${/class-c/.test(attrs) ? " c" : ""}" ${attrs.replace(/ ?class-[wc]/g, "")}>${pic(ic, 52)}<span class="set-t">${t}</span>${v ? `<span class="set-v${v.warn ? " warn" : ""}">${v.t}</span>` : ""}</${tag || "button"}>`;
+  const ext = href => `href="${href}" target="_blank" rel="noopener"`;
+  const TH = { auto:"אוטומטי", light:"בהיר", dark:"כהה" };
   return `
     <h2 class="set-title">הגדרות</h2>
     ${due || never ? `<div class="set-alert"><span aria-hidden="true">${svgIcon("triangle-alert", 22)}</span><span class="set-alert-t">${never ? "עוד לא נשמר גיבוי." : `הגיבוי האחרון לפני ${bkDays} ימים.`}<small>הנתונים שמורים רק בטלפון הזה.</small></span><button class="btn btn-primary" id="bkNow">שמירה</button></div>` : ""}
-
-    <section class="set-grp"><h3>הנתונים שלי</h3><div class="set-list">
-      ${row("profile", svgIcon("user-round"), "הפרופיל שלי", { t: state.profile && state.profile.first ? esc(state.profile.first + (state.profile.last ? " " + state.profile.last : "")) : "להשלמה", warn: !(state.profile && state.profile.first) })}
-      ${row("backup", svgIcon("life-buoy"), "גיבוי ושחזור", { t: bkVal, warn: due || never })}
-      ${row("lock", svgIcon("lock"), "נעילה בקוד", { t: lockOn() ? "פעילה" : "כבויה" }, ' data-c="lock"')}
-      ${row("privacy", svgIcon("shield"), "פרטיות", { t: "רק במכשיר" })}
-    </div></section>
-
-    <section class="set-grp"><h3>חודש ותזכורות</h3><div class="set-list">
-      ${row("cycle", svgIcon("calendar-days"), "חודש תקציבי", { t: cycleDay() === 1 ? "חודש קלנדרי" : `מתחיל ב-${cycleDay()}` })}
-      ${row("rem", svgIcon("alarm-clock"), "תזכורות ביומן", { t: remVal })}
-      <button class="set-row" id="goBudget"><span class="set-ic">${svgIcon("receipt")}</span><span class="set-t">עריכת התקציב</span><span class="set-v">בדף ההוצאות</span>${ICONS.next}</button>
-    </div></section>
-
-    <section class="set-grp"><h3>תצוגה</h3><div class="set-list">
-      <div class="set-row set-row-static"><span class="set-ic">${svgIcon("palette")}</span><span class="set-t">מראה</span>
-        <div class="seg set-seg" role="group" aria-label="ערכת צבעים">${[["auto","אוטומטי"],["light","בהיר"],["dark","כהה"]].map(([k,l]) => `<button data-theme-set="${k}" aria-pressed="${(state.theme || "auto") === k}">${l}</button>`).join("")}</div>
-      </div>
-    </div></section>
-
-    <section class="set-grp"><h3>עזרה ומידע</h3><div class="set-list">
-      <button class="set-row" id="openHelp"><span class="set-ic">${svgIcon("circle-help")}</span><span class="set-t">איך משתמשים?</span><span class="set-v">מדריך ושאלות</span>${ICONS.next}</button>
-      <button class="set-row" id="whatsNew"><span class="set-ic">${svgIcon("sparkles")}</span><span class="set-t">מה חדש</span><span class="set-v">עדכונים אחרונים</span>${ICONS.next}</button>
-      <button class="set-row" id="replayTour"><span class="set-ic">${svgIcon("compass")}</span><span class="set-t">סיור היכרות</span><span class="set-v">7 שקופיות</span>${ICONS.next}</button>
-      ${BUILD === "file" ? row("install", svgIcon("monitor"), "גרסת מחשב", { t: "טיפים" }) : row("install", svgIcon("smartphone"), "התקנה באייפון", { t: standalone ? "מותקנת ✓" : "איך מתקינים" })}
-      <button class="set-row" id="contact"><span class="set-ic">${svgIcon("message-circle")}</span><span class="set-t">יצירת קשר</span><span class="set-v">וואטסאפ או מייל</span>${ICONS.next}</button>
-    </div></section>
-
-    <section class="set-grp"><h3>מידע משפטי</h3><div class="set-list">
-      <a class="set-row" href="https://nihul-taktziv.github.io/privacy.html" target="_blank" rel="noopener"><span class="set-ic">${svgIcon("shield")}</span><span class="set-t">מדיניות פרטיות</span><span class="set-v">ועוגיות</span>${ICONS.next}</a>
-      <a class="set-row" href="https://nihul-taktziv.github.io/terms.html" target="_blank" rel="noopener"><span class="set-ic">${svgIcon("book-open")}</span><span class="set-t">תנאי שימוש</span>${ICONS.next}</a>
-      <a class="set-row" href="https://nihul-taktziv.github.io/accessibility.html" target="_blank" rel="noopener"><span class="set-ic">${svgIcon("eye")}</span><span class="set-t">הצהרת נגישות</span>${ICONS.next}</a>
-    </div></section>
+    <div class="set-grid">
+      <h3 class="sg-h sg-blue sg-12">הנתונים שלי</h3>
+      ${tile('data-set="profile"', "profile", "הפרופיל שלי", { t: state.profile && state.profile.first ? esc(state.profile.first + (state.profile.last ? " " + state.profile.last : "")) : "להשלמה", warn: !(state.profile && state.profile.first) })}
+      ${tile('data-set="backup"', "backup", "גיבוי ושחזור", { t: bkVal, warn: due || never })}
+      ${tile('data-set="lock" data-c="lock"', "lock", "נעילה בקוד", { t: lockOn() ? "פעילה" : "כבויה" })}
+      ${tile('data-set="privacy"', "privacy", "פרטיות", { t: "רק במכשיר" })}
+      <h3 class="sg-h sg-amber sg-9">חודש ותזכורות</h3>
+      <h3 class="sg-h sg-green sg-3">תצוגה</h3>
+      ${tile('data-set="cycle"', "cycle", "חודש תקציבי", { t: cycleDay() === 1 ? "חודש קלנדרי" : `מתחיל ב-${cycleDay()}` })}
+      ${tile('data-set="rem"', "reminders", "תזכורות ביומן", { t: remVal })}
+      ${tile('id="goBudget"', "editbudget", "עריכת התקציב", { t: "בדף ההוצאות" })}
+      ${tile('data-set="theme"', "appearance", "מראה", { t: TH[state.theme || "auto"] })}
+      <h3 class="sg-h sg-blue sg-12">עזרה ומידע</h3>
+      ${tile('id="openHelp" class-w', "help", "איך משתמשים?", { t: "מדריך ושאלות" })}
+      ${tile('id="whatsNew" class-w', "whatsnew", "מה חדש", { t: "עדכונים אחרונים" })}
+      ${tile('id="replayTour" class-w', "tour", "סיור היכרות", { t: "7 שקופיות" })}
+      ${BUILD === "file" ? tile('data-set="install" class-w class-c', "install", "גרסת מחשב", { t: "טיפים" }) : tile('data-set="install" class-w class-c', "install", "התקנה באייפון", { t: standalone ? "מותקנת ✓" : "איך מתקינים" })}
+      ${tile('id="contact" class-w', "contact", "יצירת קשר", { t: "וואטסאפ או מייל" })}
+      <h3 class="sg-h sg-green sg-12">מידע משפטי</h3>
+      ${tile(ext("https://nihul-taktziv.github.io/privacy.html") + " class-w", "policy", "מדיניות פרטיות", { t: "ועוגיות" }, "a")}
+      ${tile(ext("https://nihul-taktziv.github.io/terms.html") + " class-w", "terms", "תנאי שימוש", null, "a")}
+      ${tile(ext("https://nihul-taktziv.github.io/accessibility.html") + " class-w", "a11y", "הצהרת נגישות", null, "a")}
+    </div>
 
     <button class="set-danger" data-set="reset">מחיקת כל הנתונים</button>
     <div class="ver">ניהול פיננסי, גרסה ${APP_VERSION}<br>© 2026 בנימין אמבאו · כל הזכויות שמורות</div>`;
@@ -5468,6 +5510,10 @@ function openSettingsSheet(key){
       <button class="btn btn-ghost" id="lockOff">ביטול הנעילה</button>` : `
       <p>מסך קוד בכל פתיחה, כדי שמי שמחזיק את הטלפון לא יראה את הנתונים. אם שוכחים את הקוד, אפשר לחזור לנתונים רק מקובץ גיבוי.</p>
       <button class="btn btn-primary" id="lockOn">הפעלת נעילה בקוד</button>`}${close}`,
+    theme: () => `
+      <h3 id="sheetTitle">מראה</h3>
+      <p>בחירת ערכת הצבעים. ״אוטומטי״ עובר לבהיר או לכהה לפי הגדרת הטלפון.</p>
+      <div class="seg" role="group" aria-label="ערכת צבעים" style="margin:14px 0 4px">${[["auto","אוטומטי"],["light","בהיר"],["dark","כהה"]].map(([k,l]) => `<button data-theme-set="${k}" aria-pressed="${(state.theme || "auto") === k}">${l}</button>`).join("")}</div>${close}`,
     privacy: () => `
       <h3 id="sheetTitle">פרטיות</h3>
       <p>אין חשבון, אין שרת ואין שליחה של נתונים לשום מקום. כל מה שמוזן נשאר במכשיר הזה בלבד.</p>
@@ -5529,6 +5575,7 @@ function openSettingsSheet(key){
   bindSettingsControls();
 }
 function bindSettingsControls(){
+  document.querySelectorAll("#sheet [data-theme-set]").forEach(b => b.onclick = () => { state.theme = b.dataset.themeSet; save(); renderApp(); });
   const rb = document.getElementById("remAdd"); if(rb) rb.onclick = () => addReminder(remVia(true));
   const rw = document.getElementById("remWeekAdd"); if(rw) rw.onclick = () => addWeeklyReminder(remVia(true));
   const ra = document.getElementById("remDayAlt"); if(ra) ra.onclick = () => addReminder(remVia(false));
