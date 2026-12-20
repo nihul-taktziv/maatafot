@@ -852,6 +852,20 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .yr .sl.pend i{border-color:#FFD58A}
 .yr .sl.prog i{background:rgba(255,255,255,.35);border-color:#fff}
 .yr .sl.now span{color:#fff}
+/* savings total, as in the design: blue top with the coins, white bottom split in two */
+.yr.yr-total{background:var(--surface) !important;padding:0;overflow:hidden;text-align:right;border:0}
+.yt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 16px;background:linear-gradient(135deg, var(--hero-a), var(--hero-b));color:#fff}
+.yt-txt{min-width:0}
+.yr-total .yr-label{color:#fff;font-size:17px;font-weight:700}
+.yr-total .yr-num{font-size:44px;font-weight:800}
+.yt-coins{width:112px;height:112px;margin:-6px -4px -10px 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.22))}
+.yt-bot{display:grid;grid-template-columns:1fr 1fr;padding:14px 6px 16px}
+.yt-col{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0;padding:0 8px}
+.yt-col + .yt-col{border-inline-start:1px solid var(--line)}
+.yt-h{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;color:var(--ink)}
+.yt-h .pic{width:30px;height:30px}
+.yt-col b{font-size:24px;font-weight:800;color:var(--ink);line-height:1.2}
+.yt-col small{font-size:15px;color:var(--ink-2)}
 .yr .yr-msg{background:rgba(255,255,255,.14);color:#fff}
 
 /* ---------- details (list) tab ---------- */
@@ -2090,8 +2104,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 91;
+const APP_VERSION = 92;
 const WHATS_NEW = [
+  { v:92, ic:"piggy-bank", t:"סיכום חיסכון חדש", d:"בדף חיסכון, הכרטיס של סך הכול בחיסכון מעוצב מחדש: הסכום הכולל למעלה, ומתחתיו קופות וטווח ארוך, כל אחד עם הסכום שנכנס אליו בחודש." },
   { v:90, ic:"palette", t:"עוד אייקונים", d:"אייקונים חדשים לכרית ביטחון, יעד חיסכון, ביטוח בריאות, טיפוח, מטבח, מקרר, טיפות עיניים, מדרסים ומנויים כמו YouTube Premium, Free TV ו-SMART." },
   { v:88, ic:"sparkles", t:"לוגו חדש", d:"הלוגו החדש מופיע עכשיו בראש כל דף ובמסך הפתיחה." },
   { v:87, ic:"smartphone", t:"אייקון חדש למסך הבית", d:"לאפליקציה יש אייקון חדש. אם במסך הבית עדיין מופיע האייקון הישן, מוחקים את קיצור הדרך ומוסיפים אותו שוב." },
@@ -5361,12 +5376,17 @@ function savingHTML(merged){
 
   const html = `${merged ? `
     <div class="pot-pills" role="group" aria-label="סוג החיסכון">${[["funds","קופות","piggy-bank"],["long","כרית ביטחון","safety"]].map(([k,l,ic]) => `<button type="button" data-pt="${k}" aria-pressed="${(ui.potTab === "long" ? "long" : "funds") === k}">${svgIcon(ic, 18)}<span>${l}</span></button>`).join("")}</div>` : ""}
-    <section class="yr" aria-label="סיכום שנתי">
+    <section class="yr${merged ? " yr-total" : ""}" aria-label="סיכום שנתי">
       ${merged ? (() => { const ft = fundsBalance(), lt = before + allSaved, kn = kupotDep(cur); return `
-      <div class="yr-label">סך הכול בחיסכון${qh("yrsave", true)}</div>
-      <div class="yr-num">${money(Math.round(ft + lt))}</div>
-      <div class="yr-of">בקופות ${money(Math.round(ft))} · לטווח ארוך ${money(Math.round(lt))}</div>
-      <div class="yr-of">בכל חודש: ${money(kn)} לקופות, ${money(goalFor(cur))} לטווח ארוך</div>
+      <div class="yt-top">
+        <div class="yt-txt"><div class="yr-label">סך הכול בחיסכון${qh("yrsave", true)}</div>
+        <div class="yr-num">${money(Math.round(ft + lt))}</div></div>
+        ${pic("coins", 112, "yt-coins")}
+      </div>
+      <div class="yt-bot">
+        <div class="yt-col"><span class="yt-h">${pic("jar", 30)}בקופות</span><b>${money(Math.round(ft))}</b><small>${money(kn)} בחודש</small></div>
+        <div class="yt-col"><span class="yt-h">${pic("chart", 30)}לטווח ארוך</span><b>${money(Math.round(lt))}</b><small>${money(goalFor(cur))} בחודש</small></div>
+      </div>
     </section>
     ${ui.potTab === "long" ? goalsHTML(true) : fundsSectionHTML() + "<!--POTCUT-->"}
     <section class="yr yr-long" aria-label="חיסכון לטווח ארוך לפי חודש">
