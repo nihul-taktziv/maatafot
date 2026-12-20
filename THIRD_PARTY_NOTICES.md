@@ -64,6 +64,8 @@ The app itself uses the fonts already installed on the device.
 
 The logo (a wallet with a plus card, a minus card and the shekel sign) was designed by the owner, Binyamin Ambaw, with the help of ChatGPT (OpenAI). Under OpenAI's terms of use, the rights in that output belong to the user. The version in the app and on the landing page is a vector drawing made from that design. It is part of this project and is covered by `LICENSE` (all rights reserved).
 
+The app icons (`icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) use the owner's 3D version of the logo, also designed with ChatGPT, placed as is on a light background. The same terms apply.
+
 ## Color icons (ic/)
 
 The color icons in `ic/` (navigation bar, settings, categories, loans and debts) were designed by the owner, Binyamin Ambaw, with the help of ChatGPT (OpenAI). Under OpenAI's terms of use, the rights in that output belong to the user. The files are cut from the owner's design images without redrawing. They are part of this project and are covered by `LICENSE` (all rights reserved). The desktop file `maatafot.html` embeds the same images.

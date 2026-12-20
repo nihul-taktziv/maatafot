@@ -2082,8 +2082,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 86;
+const APP_VERSION = 87;
 const WHATS_NEW = [
+  { v:87, ic:"smartphone", t:"אייקון חדש למסך הבית", d:"לאפליקציה יש אייקון חדש. אם במסך הבית עדיין מופיע האייקון הישן, מוחקים את קיצור הדרך ומוסיפים אותו שוב." },
   { v:86, ic:"palette", t:"אייקונים חדשים", d:"אייקונים צבעוניים חדשים בסרגל הניווט, בקטגוריות ובחובות. דף ההגדרות מסודר עכשיו בכרטיסים לפי נושאים, ו״מראה״ נפתח בלחיצה." },
   { v:85, ic:"chart-pie", t:"גרף הוצאות חדש", d:"בדף הבית, ב״לאן הלך הכסף״, העיגול גדול וברור יותר: כל פרוסה מראה את האחוז שלה, ובמרכז מופיע סך ההוצאות." },
   { v:83, ic:"palette", t:"עיצוב חדש", d:"לוגו חדש וצבע כחול לכל האפליקציה. גם האייקון במסך הבית של הטלפון מתחלף. אם האייקון הישן עדיין מופיע, מוחקים את קיצור הדרך ומוסיפים אותו שוב." },
