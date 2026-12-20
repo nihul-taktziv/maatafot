@@ -1535,6 +1535,8 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .bk-note{display:flex;gap:6px;align-items:flex-start;margin:6px 0 8px;color:var(--ink-2);font-size:12.5px}
 .bk-amt{margin-top:4px}
 .bk-h{display:block;color:var(--ink-2);font-size:12.5px;margin:4px 2px 0}
+.bk2-an-w{padding:0 12px}
+.bk2-an-w .an-btn{margin-top:4px}
 .bk2 .hm-stats{border-top:1px solid var(--line);margin:8px 12px 0}
 @container (max-width:296px){ .bk2-tiles{grid-template-columns:1fr} }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .bk2-t.month{background:rgba(30,229,177,.10)} :root:not([data-theme="light"]) .bk2-t.acct{background:rgba(120,150,255,.12)} :root:not([data-theme="light"]) .bk2-t.neg{background:rgba(222,100,117,.14)} }
@@ -2412,8 +2414,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 100;
+const APP_VERSION = 101;
 const WHATS_NEW = [
+  { v:101, ic:"landmark", t:"כרטיס עו״ש מסודר יותר", d:"הצפי בעו״ש מראה כמה יהיה בחשבון ביום חיוב האשראי, אחרי החיוב ועם המשכורת הבאה. משכורת שכבר נכנסה לא נספרת פעמיים. ניתוח החודש נמצא עכשיו בתוך כרטיס העו״ש, וכרטיס הסיכום הכפול ירד." },
   { v:100, ic:"landmark", t:"העובר ושב בראש דף הבית", d:"אחרי שמזינים את היתרה מהבנק, הכרטיס הראשי מראה כמה יש עכשיו בעו״ש, את הצפי לחודש ואת הצפי בעו״ש אחרי כל ההורדות. כסף שנכנס (כמו ביט) מוסיפים בהכנסות, והוא נכנס ישר ליתרה." },
   { v:99, ic:"creditcard", t:"אשראי או ישר מהבנק", d:"בכל הוצאה קבועה והלוואה בוחרים איך משולם. מה ששולם באשראי יורד מהבנק עם חיוב הכרטיס בסוף החודש, והעובר ושב מחשב את זה לבד, בלי להזין את חיוב הכרטיס." },
   { v:98, ic:"landmark", t:"העובר ושב שלי", d:"בדף הבית: מזינים את היתרה בבנק, את חיוב האשראי הקרוב וכסף שבדרך (כמו ביט), ורואים כמה צפוי להישאר בחשבון אחרי שכל ההוצאות של החודש ישולמו." },
@@ -4998,16 +5001,31 @@ function readPayMethod(){ const r = document.querySelector('input[name="pm"]:che
    and saving that was moved out change it by themselves, until the next time it is copied from the bank. */
 function bankSt(){
   const bk = state.bank && typeof state.bank === "object" ? state.bank : null;
-  if(bk && bk.at && bk.v !== 2){   // the first version kept "money on its way"; it now simply belongs to the balance
+  if(bk && bk.at && bk.v === 2){   // v100 waited for a salary that was due but not marked; it is already in the copied balance
+    const m = monthData(bk.ym), atD = new Date(bk.at); atD.setHours(0,0,0,0);
+    m.lines.income.forEach(l => { if(!l.once && l.actual == null && !bk.incDone.includes(l.id)){ const d = incDue(l, bk.ym); if(d && d <= atD && (l.plan || 0) > 0) bk.incDone.push(l.id); } });
+    bk.v = 3; save(); return bk;
+  }
+  if(bk && bk.at && !bk.v){   // the first version kept "money on its way"; it now simply belongs to the balance
     const ym = (bk.pend && bk.pend.ym) || curYM(), snap = bankSnap(ym);
     state.bank = Object.assign({ bal: Math.round(((bk.bal || 0) + (bk.way || []).reduce((x, w) => x + (w.amt || 0), 0)) * 100) / 100, at: bk.at }, snap);
     save(); return state.bank;
   }
   return bk;
 }
+/* An income counts as in the account once its day has come, even if it was not marked:
+   a salary of the 10th is already inside a balance copied on the 20th. */
+function incDue(l, ym){ return l.once && l.date ? new Date(l.date + "T00:00") : l.day ? chargeDate(ym, l.day) : cycleStart(ym); }
+function incIn(l, ym){ if(l.actual != null) return true; const d = incDue(l, ym), t = new Date(); t.setHours(0,0,0,0); return !!d && d <= t && (l.plan || 0) > 0; }
+function incVal(l){ return l.actual != null ? l.actual : (l.plan || 0); }
+/* the recurring income that lands on the first day of the next budget month, together with the card charge */
+function nextPayIncome(ym){
+  const nx = shiftYM(ym, 1), src = state.months[nx] ? state.months[nx].lines.income : monthData(ym).lines.income.filter(l => !l.once && !l.eventId);
+  return src.filter(l => !l.once && (!l.day || l.day === cycleDay())).reduce((a, l) => a + (l.plan || 0), 0);
+}
 function bankSnap(ym){
   const m = monthData(ym);
-  return { v:2, ym, incDone: m.lines.income.filter(l => l.actual != null).map(l => l.id),
+  return { v:3, ym, incDone: m.lines.income.filter(l => incIn(l, ym)).map(l => l.id),
     fixDone: ["fixed","extra"].flatMap(k => m.lines[k].filter(l => l.actual != null).map(l => l.id)), saveDone: m.savedActual != null };
 }
 function cardTotal(ym){
@@ -5027,7 +5045,7 @@ function bankLive(bk){
     /* in a month that ended, what was planned and not marked is taken as done, as in the month's own numbers */
     const val = l => l.actual != null ? l.actual : ended ? (l.plan || 0) : null;
     m.lines.income.forEach(l => {
-      const v = val(l);
+      const v = ended || incIn(l, k) ? incVal(l) : null;
       if(v == null || (first && bk.incDone.includes(l.id))) return;
       if(l.once && l.date && l.date < atISO) return;   // came in before the balance was copied
       bal += v;
@@ -5041,12 +5059,13 @@ function bankLive(bk){
 }
 function bankCalc(bk){
   const ym = curYM(), r = calc(ym), m = r.m, live = bankLive(bk);
-  const incomeWait = m.lines.income.filter(l => l.actual == null).reduce((a, l) => a + (l.plan || 0), 0);
+  const incomeWait = m.lines.income.filter(l => !incIn(l, ym)).reduce((a, l) => a + (l.plan || 0), 0);
+  const nextPay = nextPayIncome(ym);
   let bankWait = 0;
   ["fixed","extra"].forEach(k => m.lines[k].forEach(l => { if(l.actual == null && payByBank(l)) bankWait += l.plan || 0; }));
   const card = cardTotal(ym), saveWait = m.savedActual == null ? r.savingEff : 0;
-  const end = Math.round((live + incomeWait - bankWait - card - saveWait) * 100) / 100;
-  return { live, incomeWait, bankWait, card, saveWait, end, avail: r.avail, r, cardDate: cardOutDate(ym) };
+  const end = Math.round((live + incomeWait - bankWait - card - saveWait + nextPay) * 100) / 100;
+  return { live, incomeWait, nextPay, bankWait, card, saveWait, end, avail: r.avail, r, cardDate: cardOutDate(ym) };
 }
 function bankCtaHTML(){
   return `
@@ -5071,7 +5090,7 @@ function bankHeroHTML(statsHTML){
       <div class="bk2-body">
         <div class="bk2-tiles">
           <div class="bk2-t month ${c.avail < 0 ? "neg" : ""}">${pic("daily", 40)}<span><small>${c.avail < 0 ? "חריגה החודש" : "הצפי לחודש הזה"}</small><b>${smoney(c.avail)}</b><em>${c.avail < 0 ? "יותר מההכנסות" : `נשאר להוציא עד ${endD}`}</em></span></div>
-          <div class="bk2-t acct ${c.end < 0 ? "neg" : ""}">${pic("bankloan", 40)}<span><small>הצפי בעו"ש</small><b>${smoney(c.end)}</b><em>אחרי כל ההורדות</em></span></div>
+          <div class="bk2-t acct ${c.end < 0 ? "neg" : ""}">${pic("bankloan", 40)}<span><small>הצפי בעו"ש ב־${shortDate(c.cardDate)}</small><b>${smoney(c.end)}</b><em>${c.nextPay ? "אחרי האשראי, עם המשכורת" : "אחרי כל ההורדות"}</em></span></div>
         </div>
         ${c.avail > 0 ? `<p class="bk2-link">${lineIcon("info", 16)}<span>אם תוציא את כל ה־${money(c.avail)} שנשארו, יישאר בעו"ש <b>${smoney(c.end - c.avail)}</b></span></p>` : ""}
         <details class="bk-det"${ui.bkOpen ? " open" : ""}>
@@ -5082,10 +5101,16 @@ function bankHeroHTML(statsHTML){
             ${row("creditcard", `אשראי של החודש (יורד ב־${shortDate(c.cardDate)})`, c.card, "−", "minus")}
             ${row("standing", "הוראות קבע שעוד לא ירדו", c.bankWait, "−", "minus")}
             ${row("target", "חיסכון שעוד לא הועבר", c.saveWait, "−", "minus")}
+            ${row("salary", `המשכורת הבאה (נכנסת ב־${shortDate(c.cardDate)})`, c.nextPay, "+")}
           </ul>
-          <p class="bk-note">${lineIcon("info", 14)} <span>הצפי מניח שלא תוציא עוד החודש. מה ששולם באשראי יורד מהבנק ב־${shortDate(c.cardDate)}.</span></p>
+          <p class="bk-note">${lineIcon("info", 14)} <span>הצפי מניח שלא תוציא עוד החודש. ב־${shortDate(c.cardDate)} יורד חיוב האשראי של החודש${c.nextPay ? " ונכנסת המשכורת הבאה" : ""}.</span></p>
         </details>
       </div>
+      <div class="bk2-an-w"><button class="an-btn wf-an" id="openSummary">
+        ${pic("target", 52)}
+        <span class="an-t"><b>ניתוח החודש והמלצות</b><small>איפה חרגתי, כמה חסכתי, ומה כדאי לשנות בחודש הבא</small></span>
+        ${ICONS.next}
+      </button></div>
       ${statsHTML}
       <p class="bk2-note">הערכה לפי מה שרשמת. האפליקציה לא מחוברת לבנק.</p>
     </section>`;
@@ -5189,7 +5214,7 @@ ${statsHTML}
 
     ${spendBarsHTML(r)}
 
-    ${summaryCardHTML(r, ym)}
+    ${isCurrent && bankSt() && bankSt().at ? "" : summaryCardHTML(r, ym)}
 
     <div class="sec-head sec-q"><h2>הכנסות${qh("rows")}</h2></div>
     <div class="list rows">
