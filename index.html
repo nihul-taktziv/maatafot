@@ -1049,12 +1049,6 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .cavg.roll{display:inline-flex;align-items:center;gap:5px;color:var(--seal)}
 .tgl-row small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
 .fu-dot.event{--c:#B5179E}
-.pl-list{display:flex;flex-direction:column;margin:0 -4px 10px}
-.pl-row{display:flex;align-items:center;gap:12px;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:right;cursor:pointer;width:100%}
-.pl-row:last-child{border-bottom:0}
-.pl-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none}
-.pl-ic.ev{background:#B5179E1f;color:#B5179E}
-.pl-ic.inc{background:var(--seal-soft);color:var(--seal)}
 .em-num{font-size:17px;margin:2px 0 10px}
 .em-num b{font-size:24px;font-weight:700;color:var(--seal)}
 .em-bar{position:relative;height:10px;border-radius:6px;background:var(--track);overflow:hidden}
@@ -1068,7 +1062,6 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .ck-row b.neg{color:var(--rose-ink, var(--rose))}
 .ck-card .wf-note{margin-top:12px}
 .fc-det .ck-low dd,.fc-det .ck-low dt{color:var(--rose-ink, var(--rose))}
-.pl-ic.pp{background:#7A3BE61f;color:#7A3BE6}
 .pp-mode{margin:6px 0 4px;grid-template-columns:1fr 1fr}
 .pp-mode button{font-size:13.5px;line-height:1.3;padding:8px 6px}
 .pp-out{margin-top:10px}
@@ -1079,16 +1072,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .pp-go span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .pp-go span b{display:inline-flex;align-items:center;gap:7px;font-weight:600}
 .pp-go span small{font-size:12.5px;color:var(--ink-2);font-weight:400}
-.pl-amt.pos{color:var(--seal)}
 .fu-dot.tax{--c:#8A6D1F}
-.pl-ic.ch{background:var(--seal-soft, #E9EDFB);color:var(--seal)}
-.pl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.pl-main b{font-weight:600;font-size:15px}
-.pl-main small{font-size:12.5px;color:var(--ink-2);line-height:1.4}
-.pl-amt{font-weight:700;font-size:15px;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
-.pl-amt small{font-weight:400;font-size:12px;color:var(--ink-2)}
-.pl-add{display:grid;grid-template-columns:1fr;gap:10px}
-.pl-add .ob-adddebt{margin:0}
 .hc{background:var(--paper);border-radius:14px;padding:10px 12px 4px;margin:0 0 14px}
 .hc-head{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
 .hc-leg i{display:inline-block;width:14px;border-top:2px dashed var(--ink);vertical-align:3px;margin-left:5px}
@@ -2482,7 +2466,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 108;
+const APP_VERSION = 109;
 const WHATS_NEW = [
   { v:108, ic:"landmark", t:"הכרטיסים שלי", d:"בהגדרות ← הכרטיסים שלי מגדירים את כרטיסי האשראי: שם, 4 ספרות אחרונות, צבע ויום החיוב מהבנק. בכל הוצאה בוחרים באיזה כרטיס שילמת, או מהבנק, מזומן או ביט. בדפי ההוצאות רואים את הכרטיס ליד כל הוצאה, והצפי בעו״ש מוריד כל כרטיס ביום החיוב שלו." },
   { v:107, ic:"lock", t:"קוד כניסה ומסך פתיחה", d:"מעכשיו נכנסים לאפליקציה רק עם קוד בן 4 ספרות. מי שעוד אין לו קוד יבחר אחד בכניסה הבאה. אחרי הקשת הקוד מופיע לחמש שניות מסך פתיחה עם הלוגו, ומתי הייתה הכניסה האחרונה." },
@@ -2508,15 +2492,12 @@ const WHATS_NEW = [
   { v:81, ic:"landmark", t:"חובות בשני כפתורים", d:"בדף חובות יש עכשיו כפתור לתשלומים וכפתור להלוואות, כל אחד עם הסכום וההחזר החודשי שלו. מחשבון הפירעון המוקדם נמצא בהלוואות." },
   { v:80, ic:"piggy-bank", t:"הכנסות מסודרות", d:"בדף הבית, ב״הכנסות״, ההכנסות מחולקות לעבודה קבועה, עסק וכסף נוסף לעו״ש. כסף מביט, העברה בנקאית, מענק או מילואים מוסיפים בכמה לחיצות, והוא נכנס מיד ל״נשאר להוציא״. את יעד החיסכון קובעים עכשיו בדף חיסכון." },
   { v:79, ic:"circle-check", t:"בלי כרטיס יתרה בעו״ש", d:"הכרטיס של היתרה בעו״ש הוסר מדף הבית. כסף נוסף שנכנס, כמו ביט או מענק, מוסיפים ב״הכנסות החודש״, והוא נכנס ל״נשאר להוציא״." },
-  { v:78, ic:"calendar-check", t:"בלי דף תחזית", d:"דף התחזית בחיסכון הוסר. התכנון של השנה (הוצאות והכנסות חד־פעמיות ושינויים לתקופה) נמצא בתחתית דף הוצאות." },
   { v:76, ic:"calendar-days", t:"מה שנשאר עובר לחודש הבא", d:"כמו בעו״ש: מה שנשאר בסוף החודש מצטרף ל״נשאר להוציא״ של החודש הבא, וחריגה עוברת כמינוס. בתחילת כל חודש אפשר לבחור אם להשאיר את הסכום, להעביר אותו לחיסכון או לקופה. החיסכון של החודש הוא מה ששמתם בצד: היעד וההפקדות לקופות." },
   { v:71, ic:"piggy-bank", t:"קופות חיסכון ודף חיסכון אחד", d:"חודשי ומטרות התאחדו לדף אחד: חיסכון. חדש: קופות לשימוש, כמו בגדים או תחזוקת רכב. לכל קופה הפקדה חודשית ויעד. היא אדומה עד שמגיעים ליעד וירוקה כשאפשר להשתמש בכסף. ההפקדה נספרת כחיסכון ולא כהוצאה, וקנייה מהקופה נרשמת בכפתור + ויורדת מהקופה. אפשר גם להפוך קטגוריה קיימת לקופה, בעריכת הקטגוריה." },
   { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
   { v:69, ic:"calendar-days", t:"מתי יתפנה כסף, לפי שנים", d:"בהוצאות ← קבועות, הכרטיס \"מתי יתפנה כסף\" מסודר עכשיו לפי שנים: לכל שנה כמה כסף יתפנה בה, תשלומים שנגמרים באותו חודש מופיעים יחד, ו״סה״כ״ מראה כמה מתפנה בחודש עד אז. שנים רחוקות מופיעות למטה, ב״בהמשך״." },
   { v:68, ic:"shield-check", t:"קרן חירום ויתרה בעו״ש", d:"במטרות רואים לכמה חודשי מחיה מספיקה קרן החירום, ואפשר לקבוע את היעד בחודשים. ובדף הבית מזינים את היתרה בעו״ש ומינימום, והאפליקציה מתריעה מראש על חודש שבו היתרה צפויה לרדת מתחתיו." },
   { v:67, ic:"calculator", t:"פירעון מוקדם של הלוואה", d:"בחיסכון ← חובות: מחשבון שמראה כמה תחסכו בריבית אם תפרעו חלק מהלוואה, ואם עדיף לקצר את התקופה או להקטין את ההחזר. בלחיצה מוסיפים את הפירעון לתוכנית, והתחזית מתעדכנת." },
-  { v:66, ic:"piggy-bank", t:"תכנון הכנסות", d:"בדף הוצאות, למטה ב״התכנון של השנה״, מוסיפים הכנסה חד־פעמית, כמו מענק או החזר מס, ושינוי בהכנסה מחודש מסוים, כמו העלאה במשכורת. ולעצמאים: בעריכת מקור הכנסה מסמנים \"הכנסה מעסק\", ו-40% ממנה נשמרים בצד למס ולביטוח לאומי." },
-  { v:65, ic:"calendar-check", t:"תכנון מראש", d:"בדף הוצאות, למטה ב״התכנון של השנה״, מוסיפים הוצאה חד־פעמית לחודש מסוים, או תקציב אחר לתקופה, והחודשים והתחזית מתעדכנים לבד." },
   { v:64, ic:"chart-column", t:"תחזית שנתית", d:"בחיסכון ← תחזית: כמה צפוי להצטבר עד סוף השנה, איפה צפוי חוסר, וטבלה של כל חודש עם הוצאות, עודף וחיסכון מצטבר. תשלומים והלוואות נספרים רק עד שהם נגמרים." },
   { v:63, ic:"calendar-check", t:"קבועות, תשלומים והלוואות בנפרד", d:"בדף הבית ובלשונית הקבועות ההוצאות מחולקות לקבועות, עסקאות בתשלומים והלוואות. ובלשונית הקבועות: מתי כל תשלום והלוואה נגמרים, וכמה כסף יתפנה בכל חודש." },
   { v:62, ic:"piggy-bank", t:"חיסכון מדויק יותר", d:"בחודש שכמעט לא נרשמו בו הוצאות משתנות, החיסכון נרשם לפי היעד ולא לפי כל מה שנשאר. בתחילת החודש הבא אפשר לעדכן בלחיצה כמה העברתם בפועל." },
@@ -2659,7 +2640,6 @@ const HELP = {
   wf:     ["סיכום החודש", "תכנון מול בפועל: הכנסות, פחות חיסכון, פחות הוצאות, שווה מה שנשאר. המספר הגדול זהה לזה שבראש הדף."],
   tsvar:  ["הוצאות משתנות", "כמה הוצאתם החודש בכל הקטגוריות, מתוך מה שתכננתם. לחיצה על קטגוריה מראה את ההוצאות שלה."],
   emfund: ["קרן חירום בחודשי מחיה", "חודש מחיה הוא ההוצאות המתוכננות שלכם בחודש: קבועות, הלוואות, תשלומים ותקציב ההוצאות המשתנות, בלי הוצאות חד־פעמיות. ההמלצה המקובלת היא קרן חירום של 3 עד 6 חודשי מחיה. בעריכת המטרה אפשר לבחור את היעד בחודשים, והסכום יחושב לבד."],
-  fcplan: ["מה מתוכנן", "הוצאה או הכנסה חד־פעמית מופיעה רק בחודש שבחרתם. שינוי לתקופה משנה סכום של הוצאה משתנה, הוצאה קבועה או הכנסה מחודש מסוים, ואם בחרתם חודש סיום, אחריו חוזרים לסכום הקודם. חודשים שכבר עברו לא משתנים."],
   fcast:  ["תחזית שנתית", "כמה צפוי להישאר בכל חודש: ההכנסות פחות כל ההוצאות. בחודשים שעברו רואים מה קרה בפועל, ובחודשים הבאים את התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד שהן נגמרות. הקו המקווקו הוא יעד החיסכון החודשי, מצטבר."],
   freeup: ["מתי יתפנה כסף", "מסודר לפי שנים: באיזה חודש נגמרת כל עסקה בתשלומים וכל הלוואה, כמה כסף מתפנה מאותו חודש, ו״סה״כ״ הוא כמה מתפנה בחודש עד אז, לעומת היום. שנים רחוקות יותר מופיעות למטה, ב״בהמשך״. בהלוואה בריבית משתנה המועד הוא הערכה."],
   bank:   ["העובר ושב שלי", "המספר הגדול הוא היתרה בעו\"ש, כמו באפליקציה של הבנק. מעתיקים אותה מהבנק פעם אחת, ומשם היא מתעדכנת לבד: הכנסה שסומנה כהתקבלה (גם כסף נוסף כמו ביט או מענק) נוספת, הוראת קבע יורדת ביום החיוב, ומה ששולם באשראי יורד בסוף החודש התקציבי עם חיוב הכרטיס. אם משהו לא תואם לבנק, לוחצים עדכון. הצפי לחודש הוא מה שנשאר להוציא. הצפי בעו\"ש הוא כמה יהיה בחשבון אחרי כל ההורדות של החודש, אם לא תוציא עוד. זו הערכה בלבד: האפליקציה לא מחוברת לבנק."],
@@ -4559,131 +4539,6 @@ function periodText(c){
   if(c.to === c.from) return `ב${ymLabel(c.from)}`;
   return c.to.slice(0, 4) === c.from.slice(0, 4) ? `${monthNameOf(c.from)} עד ${ymLabel(c.to)}` : `${ymLabel(c.from)} עד ${ymLabel(c.to)}`;
 }
-function planCardHTML(y){
-  const ys = String(y), cur = curYM();
-  const evs = (state.events || []).filter(e => e.ym.slice(0, 4) === ys).map(e => ({ k:e.ym, html:`
-        <button class="pl-row" data-plev="${e.id}">
-          <span class="pl-ic ${e.type === "income" ? "inc" : e.prepayOf ? "pp" : "ev"}">${svgIcon(e.type === "income" ? "piggy-bank" : e.prepayOf ? "landmark" : "calendar-check", 18)}</span>
-          <span class="pl-main"><b>${esc(e.name)}</b><small>${e.prepayOf ? `ב${ymLabel(e.ym)}, ${e.mode === "payment" ? "להקטנת ההחזר" : "לקיצור התקופה"}` : `${e.type === "income" ? "הכנסה" : "הוצאה"} חד־פעמית ב${ymLabel(e.ym)}`}${e.ym < cur ? ", עבר" : ""}</small></span>
-          <span class="pl-amt${e.type === "income" ? " pos" : ""}"><span>${e.type === "income" ? "+" : ""}${money(e.amount)}</span></span>
-        </button>` }));
-  const chs = (state.changes || []).filter(c => c.from.slice(0, 4) <= ys && (!c.to || c.to.slice(0, 4) >= ys)).map(c => ({ k:c.from, html:`
-        <button class="pl-row" data-plch="${c.id}">
-          <span class="pl-ic ch">${svgIcon("pen-line", 18)}</span>
-          <span class="pl-main"><b>${esc(changeName(c))}</b><small>${CHG_KIND[c.kind]}, ${periodText(c)}${c.before > 0 ? `, במקום ${money(c.before)}` : ""}</small></span>
-          <span class="pl-amt">${money(c.amount)}<small>בחודש</small></span>
-        </button>` }));
-  const items = evs.concat(chs).sort((a, b) => a.k.localeCompare(b.k));
-  return `
-    <section class="card fc-plan">
-      <div class="card-head"><h2>מה מתוכנן ב-${y}${qh("fcplan")}</h2></div>
-      ${items.length ? `<div class="pl-list">${items.map(x => x.html).join("")}</div>` : `<p class="hint" style="margin:0 0 12px">הוסיפו הוצאה או הכנסה שתגיע בחודש מסוים, כמו ביטוח שנתי או מענק, או שינוי לתקופה, כמו קייטנה ביולי ובאוגוסט או העלאה במשכורת. החודשים יתעדכנו לבד.</p>`}
-      <div class="pl-add">
-        <button class="ob-adddebt" id="plAddEv">${PLUS_SM}הוצאה חד־פעמית</button>
-        <button class="ob-adddebt" id="plAddInc">${PLUS_SM}הכנסה חד־פעמית</button>
-        <button class="ob-adddebt" id="plAddCh">${PLUS_SM}שינוי לתקופה (הוצאה או הכנסה)</button>
-        ${prepayLoans().length ? `<button class="ob-adddebt" id="ppOpen">${PLUS_SM}פירעון מוקדם של הלוואה</button>` : ""}
-      </div>
-    </section>`;
-}
-function monthOptions(from, sel, n){
-  let out = "";
-  for(let i = 0, k = from; i < n; i++, k = shiftYM(k, 1)) out += `<option value="${k}" ${k === sel ? "selected" : ""}>${ymLabel(k)}</option>`;
-  return out;
-}
-function openEventSheet(id, type){
-  const e = id ? (state.events || []).find(x => x.id === id) : null, cur = curYM();
-  const inc = (e ? e.type : type) === "income", W = inc ? "הכנסה" : "הוצאה";
-  const start = e && e.ym < cur ? e.ym : cur;
-  showSheet(`
-    <h3 id="sheetTitle">${e ? `עריכת ${W} חד־פעמית` : `${W} חד־פעמית`}</h3>
-    <label class="lbl" for="evName">${inc ? "מה נכנס" : "על מה"}</label>
-    <input class="field" id="evName" value="${e ? esc(e.name) : ""}" placeholder="${inc ? "למשל מענק, החזר מס או בונוס" : "למשל ביטוח רכב שנתי"}">
-    <div class="row2" style="grid-template-columns:1fr 1fr">
-      <div><label class="lbl" for="evAmt">סכום</label><input class="field" id="evAmt" inputmode="decimal" placeholder="₪" value="${e ? e.amount : ""}"></div>
-      <div><label class="lbl" for="evYM">באיזה חודש</label><select class="field" id="evYM">${monthOptions(start, e ? e.ym : cur, 36 + monthsBetween(start, cur))}</select></div>
-    </div>
-    <p class="hint">${inc ? "בחודש הזה ההכנסה תופיע בהכנסות, ותיכנס ל״נשאר להוציא״. כשהכסף נכנס, מסמנים \"התקבל\". בחודשים אחרים היא לא חוזרת." : "בחודש הזה ההוצאה תופיע בהוצאות הקבועות, ותיספר בתחזית. בחודשים אחרים היא לא חוזרת."}</p>
-    <div class="err" id="sErr" style="margin-top:8px"></div>
-    <div class="actions" style="margin-top:8px">
-      ${e ? `<button class="btn btn-danger" id="evDel">מחיקה</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
-      <button class="btn btn-primary" id="evSave">שמירה</button>
-    </div>`);
-  if(!e) setTimeout(() => document.getElementById("evName").focus(), 280);
-  const del = document.getElementById("evDel");
-  if(del) armDelete(del, "למחוק?", () => { state.events = state.events.filter(x => x.id !== e.id); syncAllEvents(); save(); closeSheet(); renderApp(); toast(inc ? "ההכנסה נמחקה" : "ההוצאה נמחקה"); });
-  document.getElementById("evSave").onclick = () => {
-    const name = document.getElementById("evName").value.trim(), amount = num(document.getElementById("evAmt").value), ym = document.getElementById("evYM").value;
-    if(!name){ document.getElementById("sErr").textContent = inc ? "הזינו מה נכנס" : "הזינו על מה ההוצאה"; return; }
-    if(!(amount > 0)){ document.getElementById("sErr").textContent = "הזינו סכום"; return; }
-    if(e) Object.assign(e, { name, amount, ym }); else (state.events = state.events || []).push(Object.assign({ id:uid(), name, amount, ym }, inc ? { type:"income" } : {}));
-    syncAllEvents(); save(); closeSheet(); renderApp(); toast(e ? "השינוי נשמר" : inc ? "ההכנסה נוספה לתוכנית" : "ההוצאה נוספה לתוכנית");
-  };
-}
-function openChangeSheet(id){
-  const c = id ? (state.changes || []).find(x => x.id === id) : null, cur = curYM();
-  const base = state.months[cur] || monthData(cur);
-  const lineNames = Array.from(new Set(base.lines.fixed.filter(l => !l.debtId && !l.eventId && !l.chgId).map(l => l.name)));
-  if(c && c.kind === "line" && !lineNames.includes(c.ref)) lineNames.push(c.ref);
-  const incNames = Array.from(new Set(base.lines.income.filter(l => !l.eventId && !l.chgId).map(l => l.name)));
-  if(c && c.kind === "inc" && !incNames.includes(c.ref)) incNames.push(c.ref);
-  const selVal = c ? c.kind + ":" + c.ref : "";
-  const start = c && c.from < cur ? c.from : cur;
-  showSheet(`
-    <h3 id="sheetTitle">${c ? "עריכת שינוי לתקופה" : "שינוי לתקופה"}</h3>
-    <label class="lbl" for="chWhat">מה משתנה</label>
-    <select class="field" id="chWhat">
-      <option value="" ${selVal ? "" : "selected"} disabled>בחרו</option>
-      <optgroup label="הוצאות משתנות">${activeCats().map(k => `<option value="cat:${k.id}" ${selVal === "cat:" + k.id ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</optgroup>
-      <optgroup label="הוצאות קבועות">${lineNames.map(n => `<option value="line:${esc(n)}" ${selVal === "line:" + n ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="new">הוצאה קבועה חדשה…</option></optgroup>
-      <optgroup label="הכנסות">${incNames.map(n => `<option value="inc:${esc(n)}" ${selVal === "inc:" + n ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="newinc">הכנסה חדשה…</option></optgroup>
-    </select>
-    <div id="chNewWrap" hidden><label class="lbl" for="chNew" id="chNewLbl">שם ההוצאה החדשה</label><input class="field" id="chNew" placeholder="למשל קייטנה"></div>
-    <p class="hint" id="chNow"></p>
-    <label class="lbl" for="chAmt">סכום בחודש בתקופה הזו</label>
-    <input class="field" id="chAmt" inputmode="decimal" placeholder="₪" value="${c ? c.amount : ""}">
-    <div class="row2" style="grid-template-columns:1fr 1fr">
-      <div><label class="lbl" for="chFrom">מחודש</label><select class="field" id="chFrom">${monthOptions(start, c ? c.from : cur, 36 + monthsBetween(start, cur))}</select></div>
-      <div><label class="lbl" for="chTo">עד חודש</label><select class="field" id="chTo"><option value="">בלי סוף</option>${monthOptions(start, c ? c.to : null, 48 + monthsBetween(start, cur))}</select></div>
-    </div>
-    <p class="hint">החודשים בתקופה יקבלו את הסכום הזה. אחרי התקופה חוזרים לסכום הקודם. בלי חודש סיום, השינוי נשאר הלאה, למשל העלאה במשכורת. חודשים שכבר עברו לא משתנים.</p>
-    <div class="err" id="sErr" style="margin-top:8px"></div>
-    <div class="actions" style="margin-top:8px">
-      ${c ? `<button class="btn btn-danger" id="chDel">מחיקה</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
-      <button class="btn btn-primary" id="chSave">שמירה</button>
-    </div>`);
-  const what = document.getElementById("chWhat"), from = document.getElementById("chFrom");
-  const upd = () => {
-    const v = what.value, isNew = v === "new" || v === "newinc";
-    document.getElementById("chNewWrap").hidden = !isNew;
-    document.getElementById("chNewLbl").textContent = v === "newinc" ? "שם ההכנסה החדשה" : "שם ההוצאה החדשה";
-    document.getElementById("chNew").placeholder = v === "newinc" ? "למשל עבודה נוספת" : "למשל קייטנה";
-    const nowEl = document.getElementById("chNow");
-    if(!v || isNew){ nowEl.textContent = ""; return; }
-    const [kind, ...rest] = v.split(":"), ref = rest.join(":");
-    const val = c && c.kind === kind && c.ref === ref ? c.before || 0 : changeValueNow(kind, ref, from.value);
-    nowEl.innerHTML = val > 0 ? `עד היום: ${money(val)} בחודש.` : "עד היום: אין לזה תקציב.";
-  };
-  what.onchange = upd; from.onchange = upd; upd();
-  const del = document.getElementById("chDel");
-  if(del) armDelete(del, "למחוק?", () => { removeChange(c.id); save(); closeSheet(); renderApp(); toast("השינוי נמחק"); });
-  document.getElementById("chSave").onclick = () => {
-    const err = document.getElementById("sErr"), v = what.value;
-    if(!v){ err.textContent = "בחרו מה משתנה"; return; }
-    let kind, ref;
-    if(v === "new" || v === "newinc"){ kind = v === "new" ? "line" : "inc"; ref = document.getElementById("chNew").value.trim(); if(!ref){ err.textContent = "הזינו שם"; return; } }
-    else { const p = v.split(":"); kind = p[0]; ref = p.slice(1).join(":"); }
-    const amount = Math.max(0, num(document.getElementById("chAmt").value)), f = from.value, t = document.getElementById("chTo").value || null;
-    if(document.getElementById("chAmt").value.trim() === ""){ err.textContent = "הזינו סכום (אפשר 0)"; return; }
-    if(t && t < f){ err.textContent = "חודש הסיום לפני חודש ההתחלה"; return; }
-    const nid = c ? c.id : uid();
-    if(c) removeChange(c.id);
-    addChange({ id:nid, kind, ref, amount, from:f, to:t });
-    save(); closeSheet(); renderApp(); toast(c ? "השינוי נשמר" : "השינוי לתקופה נשמר");
-  };
-}
-/* ---------- early repayment calculator ---------- */
-function prepayLoans(){ return debts().filter(d => d.type === "loan" && !d.done && (d.payment || 0) > 0 && debtBalance(d) > 0); }
 function openPrepaySheet(evId, debtId){
   const ev = evId ? (state.events || []).find(e => e.id === evId) : null, cur = curYM();
   const loans = prepayLoans(); if(!loans.length && !ev) return;
@@ -5550,8 +5405,7 @@ function budgetHTML(){
   return `
     ${seg}
     ${body}
-    ${hasPrev ? `<button class="copyprev" id="copyPrev">העתקת התכנון מ${monthNameOf(prevKey)}</button>` : ""}
-    ${ym.slice(0, 4) >= curYM().slice(0, 4) ? planCardHTML(Number(ym.slice(0, 4))) : ""}`;
+    ${hasPrev ? `<button class="copyprev" id="copyPrev">העתקת התכנון מ${monthNameOf(prevKey)}</button>` : ""}`;
 }
 
 function emptyMonthHTML(){
@@ -6719,12 +6573,7 @@ function bindApp(){
   };
   app.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { ui.saveTab = b.dataset.st; renderApp(); });
   app.querySelectorAll("[data-pt]").forEach(b => b.onclick = () => { ui.potTab = b.dataset.pt; renderApp(); });
-  app.querySelectorAll("[data-plev]").forEach(b => b.onclick = () => { const e = (state.events || []).find(x => x.id === b.dataset.plev); if(e && e.prepayOf) openPrepaySheet(e.id); else openEventSheet(b.dataset.plev); });
   const ppo = document.getElementById("ppOpen"); if(ppo) ppo.onclick = () => openPrepaySheet();
-  app.querySelectorAll("[data-plch]").forEach(b => b.onclick = () => openChangeSheet(b.dataset.plch));
-  const pe = document.getElementById("plAddEv"); if(pe) pe.onclick = () => openEventSheet();
-  const pi = document.getElementById("plAddInc"); if(pi) pi.onclick = () => openEventSheet(null, "income");
-  const plc = document.getElementById("plAddCh"); if(plc) plc.onclick = () => openChangeSheet();
   app.querySelectorAll("#addDebt").forEach(b => b.onclick = () => openDebtSheet(null, b.dataset.newdt));
   app.querySelectorAll("[data-dbt]").forEach(b => b.onclick = () => { state.debtTab = b.dataset.dbt; save(); renderApp(); });
   app.querySelectorAll("[data-debt]").forEach(b => b.onclick = () => { const d = debts().find(x => x.id === b.dataset.debt); if(d.type === "overdraft" && !d.done) openOverdraftSheet(d); else openDebtSheet(d.id); });
