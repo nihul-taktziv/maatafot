@@ -617,6 +617,7 @@ main{padding:4px 16px 32px}
 .wf-an{background:color-mix(in srgb, #5560F0 10%, var(--surface));border-radius:18px;padding:12px 14px}
 .wf-an .pic{width:48px;height:48px;flex:none}
 @media (max-width:360px){ .hm .h2-num{font-size:42px} .hm-st b{font-size:16px} .hm-st .pic{width:34px;height:34px} .wc-pic{width:76px;height:76px} .wc-t b{font-size:28px} }
+
 .wl-points .wp-ic{background:#fff !important}
 .wl-points .wp-ic .pic{width:34px;height:34px}
 img.pic.pl-ic{width:22px;height:22px;flex:none;vertical-align:-5px}
@@ -1317,6 +1318,34 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .ld-note{display:block;margin-top:4px;color:var(--amber, var(--ink-2))}
 #gCalc b{color:var(--seal)}
 .g-fixed{display:flex;align-items:center;color:var(--ink-2)}
+
+/* v96: expenses cards, design guide */
+.tsum{border-radius:24px}
+.ts-head{display:flex;align-items:center;gap:10px}
+.ts-head .pic{width:44px;height:44px;flex:none}
+.ts-head b{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}
+.ts-range{font-size:12.5px;font-weight:600;color:var(--ink);background:var(--seal-soft);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.tsum .ts-num{font-size:32px;font-weight:800;margin:10px 0 10px}
+.ts-barrow{display:flex;align-items:center;gap:10px}
+.ts-barrow .ts-bar{flex:1;height:12px;background:var(--seal-soft)}
+.ts-barrow .ts-bar i:not(.over){background:linear-gradient(90deg, color-mix(in srgb, var(--seal) 75%, #FFFFFF), var(--seal))}
+.ts-pct{font-size:14px;font-weight:700;color:var(--ink);min-width:36px;text-align:left}
+.tsum .ts-groups{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.cbar{height:8px;background:var(--seal-soft)}
+.fu-head{align-items:center;justify-content:flex-start;gap:10px}
+.fu-head .pic{width:48px;height:48px;flex:none}
+.fu-total{border-radius:16px;background:color-mix(in srgb, #16C784 14%, var(--surface))}
+.go-list{justify-content:flex-start;border-radius:18px;background:color-mix(in srgb, #5560F0 10%, var(--surface));box-shadow:none}
+.go-list span{flex:1}
+.go-list .pic{width:36px;height:36px;flex:none}
+.ob-adddebt{border:0;background:var(--seal-soft);border-radius:12px;min-height:48px;padding:10px 14px}
+.ob-adddebt:active{filter:brightness(.96)}
+.copyprev{border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:12px;min-height:48px;color:var(--seal);font-weight:600}
+.lsearch input{border-radius:12px;min-height:48px;border:1.5px solid var(--line);box-shadow:none}
+.lsearch input:focus{border-color:var(--seal);box-shadow:0 0 0 3px color-mix(in srgb, var(--seal) 25%, transparent)}
+.fchip{min-height:40px;box-shadow:none;border:1.5px solid var(--line)}
+.fchip[aria-pressed="true"]{border-color:var(--seal)}
+@media (max-width:360px){ .tsum .ts-num{font-size:27px} }
 </style>
 </head>
 <body>
@@ -3327,7 +3356,7 @@ function freeUpHTML(){
   const laterBlock = later.length ? `<div class="fu-year fu-later"><h3>בהמשך</h3></div><ul class="fu-list">${later.map(g => row(g, true)).join("")}</ul>` : "";
   return `
     <section class="card fu" aria-labelledby="fuT">
-      <div class="card-head"><h2 id="fuT">מתי יתפנה כסף${qh("freeup")}</h2></div>
+      <div class="card-head fu-head">${pic("calcoins", 52)}<h2 id="fuT">מתי יתפנה כסף${qh("freeup")}</h2></div>
       ${yearBlocks}
       <p class="fu-total">מ${ymLabel(lastNear.after)} יישארו לכם כל חודש <b>${money(lastNear.acc)}</b> יותר מהיום. כדאי להחליט מראש לאן הכסף הזה ילך, למשל לחיסכון.</p>
       ${laterBlock}
@@ -4740,9 +4769,9 @@ function budgetHTML(){
     const ratio = envAll > 0 ? Math.min(1, r.variable / envAll) : 0;
     body = `
       <section class="card tsum">
-        <div class="ts-top"><span>הוצאות משתנות${qh("tsvar")}</span><span>${range}</span></div>
+        <div class="ts-head">${pic("wallet", 44)}<b>הוצאות משתנות${qh("tsvar")}</b><span class="ts-range"><bdi>${range}</bdi></span></div>
         <div class="ts-num">${money(r.variable)}<small>מתוך ${money(envAll)}</small></div>
-        <div class="ts-bar"><i class="${left < 0 ? "over" : ""}" style="width:${ratio*100}%"></i></div>
+        <div class="ts-barrow"><div class="ts-bar"><i class="${left < 0 ? "over" : ""}" style="width:${ratio*100}%"></i></div>${envAll > 0 ? `<span class="ts-pct">${Math.round(r.variable / envAll * 100)}%</span>` : ""}</div>
         <div class="ts-foot">
           <span class="${left < 0 ? "st-over" : "st-ok"}">${left < 0 ? `חריגה של ${money(-left)}` : `נשארו ${money(left)}`}</span>
           ${over ? `<span class="st-over">${over === 1 ? "קטגוריה אחת בחריגה" : over + " קטגוריות בחריגה"}</span>` : near ? `<span class="st-warn">${near === 1 ? "קטגוריה אחת קרובה לגבול" : near + " קטגוריות קרובות לגבול"}</span>` : ""}
@@ -4753,7 +4782,7 @@ function budgetHTML(){
         ${rows || `<div class="empty">אין קטגוריות עם יעד או הוצאות בחודש הזה.</div>`}
         ${hiddenN ? `<button class="more" id="toggleEmpty">${ui.showEmpty ? "הסתרת קטגוריות ריקות" : `הצגת עוד ${hiddenN === 1 ? "קטגוריה ריקה אחת" : hiddenN + " קטגוריות ריקות"}`}</button>` : ""}
       </div>
-      <button class="go-list" id="goList"><span>לפירוט כל ההוצאות של החודש</span>${ICONS.next}</button>`;
+      <button class="go-list" id="goList">${pic("nav-exp", 36)}<span>לפירוט כל ההוצאות של החודש</span>${ICONS.next}</button>`;
   } else if(t === "list"){
     body = listTabHTML(r, ym);
   } else {
@@ -4768,9 +4797,9 @@ function budgetHTML(){
     const ratio = planSum > 0 ? Math.min(1, paidSum / planSum) : 0;
     body = `
       <section class="card tsum">
-        <div class="ts-top"><span>הוצאות קבועות${qh("tsfix")}</span><span>${range}</span></div>
+        <div class="ts-head">${pic("payments", 44)}<b>הוצאות קבועות${qh("tsfix")}</b><span class="ts-range"><bdi>${range}</bdi></span></div>
         <div class="ts-num">${money(paidSum)}<small>שולמו מתוך ${money(planSum)}</small></div>
-        <div class="ts-bar"><i style="width:${ratio*100}%"></i></div>
+        <div class="ts-barrow"><div class="ts-bar"><i style="width:${ratio*100}%"></i></div>${planSum > 0 ? `<span class="ts-pct">${Math.round(ratio * 100)}%</span>` : ""}</div>
         <div class="ts-foot">${pending.length ? `<span class="st-none">${pending.length === 1 ? "תשלום אחד ממתין" : pending.length + " תשלומים ממתינים"}, ${money(pendSum)}</span>` : `<span class="st-ok">כל התשלומים סומנו</span>`}</div>
         ${(() => { const parts = LINE_GROUPS.map(([g, label]) => { const v = allLines.filter(l => lineGroup(l) === g).reduce((a,l) => a + (l.actual == null ? (l.plan || 0) : l.actual), 0); return v > 0 ? `<span><i class="fu-dot ${g}"></i>${label} ${money(v)}</span>` : ""; }).filter(Boolean); return parts.length > 1 ? `<div class="ts-groups">${parts.join("")}</div>` : ""; })()}
       </section>
