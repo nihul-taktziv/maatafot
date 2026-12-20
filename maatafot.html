@@ -1554,6 +1554,14 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .bk-t{background:rgba(120,150,255,.12)} :root:not([data-theme="light"]) .bk-t:nth-child(2){background:rgba(30,229,177,.10)} }
 :root[data-theme="dark"] .bk-t{background:rgba(120,150,255,.12)}
 :root[data-theme="dark"] .bk-t:nth-child(2){background:rgba(30,229,177,.10)}
+.pm{border:0;padding:0;margin:12px 0 0}
+.pm-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pm-opts label{position:relative}
+.pm-opts input{position:absolute;opacity:0;inset:0;margin:0}
+.pm-opts span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-weight:700;font-size:15px}
+.pm-opts input:checked+span{border-color:var(--seal);background:var(--seal-soft);color:var(--seal)}
+.pm-opts input:focus-visible+span{outline:3px solid var(--seal);outline-offset:2px}
+.pm .hint{margin-top:6px}
 @media (max-width:360px){ .tsum .ts-num{font-size:27px} }
 </style>
 </head>
@@ -1798,7 +1806,7 @@ function cloneLines(lines){
   const out = {};
   const doneIds = new Set((state && state.debts || []).filter(d => d.done).map(d => d.id));
   const payOf = id => { const d = (state && state.debts || []).find(x => x.id === id); return d && d.type !== "overdraft" && d.payment > 0 ? d.payment : null; };
-  ["income","fixed","extra"].forEach(k => out[k] = (lines[k] || []).filter(l => !(l.debtId && doneIds.has(l.debtId)) && !l.eventId && !l.once).map(l => Object.assign({ id:uid(), name:l.name, plan:(l.debtId && payOf(l.debtId)) || l.plan, actual:null, note:l.note || "", day:l.day || null }, l.debtId ? { debtId:l.debtId } : {}, l.chgId ? { chgId:l.chgId } : {}, l.biz ? { biz:true, bizPct:l.bizPct } : {})));
+  ["income","fixed","extra"].forEach(k => out[k] = (lines[k] || []).filter(l => !(l.debtId && doneIds.has(l.debtId)) && !l.eventId && !l.once).map(l => Object.assign({ id:uid(), name:l.name, plan:(l.debtId && payOf(l.debtId)) || l.plan, actual:null, note:l.note || "", day:l.day || null }, l.debtId ? { debtId:l.debtId } : {}, l.chgId ? { chgId:l.chgId } : {}, l.biz ? { biz:true, bizPct:l.bizPct } : {}, l.bank ? { bank:true } : {})));
   return out;
 }
 function defaultLines(income){
@@ -2417,8 +2425,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 98;
+const APP_VERSION = 99;
 const WHATS_NEW = [
+  { v:99, ic:"creditcard", t:"אשראי או ישר מהבנק", d:"בכל הוצאה קבועה והלוואה בוחרים איך משולם. מה ששולם באשראי יורד מהבנק עם חיוב הכרטיס בסוף החודש, והעובר ושב מחשב את זה לבד, בלי להזין את חיוב הכרטיס." },
   { v:98, ic:"landmark", t:"העובר ושב שלי", d:"בדף הבית: מזינים את היתרה בבנק, את חיוב האשראי הקרוב וכסף שבדרך (כמו ביט), ורואים כמה צפוי להישאר בחשבון אחרי שכל ההוצאות של החודש ישולמו." },
   { v:97, ic:"user-round", t:"תמונת פרופיל", d:"אפשר להוסיף תמונה בהגדרות ← הפרופיל שלי. היא מופיעה בדף הבית ונשמרת רק בטלפון שלך." },
   { v:96, ic:"chart-column", t:"כרטיסים חדשים לחיסכון ולחובות", d:"החיסכון לטווח ארוך, גרף החיסכון לפי חודש, סך התשלומים וההלוואות וראש ניתוח החודש קיבלו עיצוב חדש עם איורים." },
@@ -2588,7 +2597,7 @@ const HELP = {
   fcplan: ["מה מתוכנן", "הוצאה או הכנסה חד־פעמית מופיעה רק בחודש שבחרתם. שינוי לתקופה משנה סכום של הוצאה משתנה, הוצאה קבועה או הכנסה מחודש מסוים, ואם בחרתם חודש סיום, אחריו חוזרים לסכום הקודם. חודשים שכבר עברו לא משתנים."],
   fcast:  ["תחזית שנתית", "כמה צפוי להישאר בכל חודש: ההכנסות פחות כל ההוצאות. בחודשים שעברו רואים מה קרה בפועל, ובחודשים הבאים את התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד שהן נגמרות. הקו המקווקו הוא יעד החיסכון החודשי, מצטבר."],
   freeup: ["מתי יתפנה כסף", "מסודר לפי שנים: באיזה חודש נגמרת כל עסקה בתשלומים וכל הלוואה, כמה כסף מתפנה מאותו חודש, ו״סה״כ״ הוא כמה מתפנה בחודש עד אז, לעומת היום. שנים רחוקות יותר מופיעות למטה, ב״בהמשך״. בהלוואה בריבית משתנה המועד הוא הערכה."],
-  bank:   ["העובר ושב שלי", "היתרה שהזנת מהבנק, ועוד כסף שבדרך לבנק (כמו ביט). מזה מורידים את חיוב האשראי הקרוב, הוצאות קבועות שעוד לא ירדו, מה שנשאר במעטפות והחיסכון שעוד לא הועבר. התוצאה: כמה צפוי להישאר בחשבון אחרי שכל ההוצאות של החודש ישולמו. כשמעדכנים יתרה, האפליקציה בודקת אם יש הפרש מהחישוב, למשל הוצאה ששכחת לרשום. זו הערכה בלבד: האפליקציה לא מחוברת לבנק."],
+  bank:   ["העובר ושב שלי", "היתרה שהזנת מהבנק, ועוד כסף שבדרך לבנק (כמו ביט). מזה מורידים את מה ששולם באשראי בחודש התקציבי (הוא יורד מהבנק עם חיוב הכרטיס, בסוף החודש), הוראות קבע שעוד לא ירדו, מה שנשאר במעטפות והחיסכון שעוד לא הועבר. איך כל הוצאה קבועה משולמת בוחרים בלחיצה עליה. כשמעדכנים יתרה, האפליקציה בודקת אם יש הפרש מהחישוב, למשל הוצאה ששכחת לרשום. זו הערכה בלבד: האפליקציה לא מחוברת לבנק."],
   tsfix:  ["הוצאות קבועות", "כמה מהתשלומים הקבועים כבר ירדו מהחשבון. תשלום עם יום חיוב מסומן \"שולם\" לבד ביום הזה. תשלום בלי יום חיוב מסמנים בעיגול. לחיצה על שורה פותחת עריכה, כולל יום החיוב."],
   funds: ["קופות לשימוש", "קופה היא כסף שנשמר בצד כל חודש להוצאה שלא מגיעה כל חודש, כמו בגדים, תחזוקת רכב או מוצרים לדירה. ההפקדה נספרת כחיסכון ולא כהוצאה. כל עוד לא הגעתם ליעד הקופה אדומה, וכשמגיעים אליו היא ירוקה ואפשר להשתמש בכסף. קנייה מהקופה נרשמת בכפתור + (או בלחיצה על הקופה), יורדת מהקופה ולא נספרת בהוצאות של החודש. אין כסף החודש? לוחצים על הקופה ובוחרים \"לא מפקיד החודש\"."],
   yrsave: ["סך הכול בחיסכון", "החיסכון של כל חודש הוא מה ששמתם בצד בתחילתו: ההפקדות לקופות והחיסכון לטווח ארוך, ועוד מה שבחרתם להעביר לחיסכון ממה שנשאר. מה שנשאר בסוף החודש לא נספר כחיסכון: הוא עובר לחודש הבא. העברתם בפועל סכום אחר? מעדכנים בלחיצה על החודש."],
@@ -3919,6 +3928,7 @@ function openDebtSheet(id, newType){
       ${od ? "" : `<label class="tgl-row"><input type="checkbox" id="dAuto" ${!d || d.autoPay !== false ? "checked" : ""}><span>לסמן "שולם" אוטומטית ביום החיוב, כך שהיתרה תרד לבד</span></label>`}
       ${!od ? `<label class="lbl" for="dDay">יום חיוב בחודש (לא חובה)</label><select class="field" id="dDay"><option value="">לא מוגדר</option>${Array.from({length:31}, (_, i) => `<option value="${i+1}" ${String(lineDay) === String(i + 1) ? "selected" : ""}>${i+1} בחודש</option>`).join("")}</select>
         <p class="hint">${d ? "שינוי בהחזר או ביום החיוב חל מהחודש הזה והלאה, על תשלומים שעוד לא סומנו." : "ההחזר החודשי יתווסף לבד להוצאות הקבועות, ויסומן \"שולם\" ביום החיוב (או בתחילת החודש אם לא נבחר יום)."}</p>` : ""}
+      ${od ? "" : payMethodHTML(d && d.bank)}
       ${od ? `<p class="hint">מינוס לא יורד מעצמו. מעדכנים את היתרה פעם בחודש, ורואים אותה יורדת בגרף.</p>` : ""}
       <div class="err" id="sErr" style="margin-top:8px"></div>
       <div class="actions" style="margin-top:8px">
@@ -3976,6 +3986,7 @@ function openDebtSheet(id, newType){
         if(full) d.loan = { amount:lc.A, start:tmp.start, end: t === "installments" ? shiftYM(tmp.start, lc.n - 1) : tmp.end, months:lc.n, track: trackName(tmp), paidBefore: Math.max(0, lc.paid - appPaid) };
         const dd = document.getElementById("dDay"), day = dd && dd.value ? Number(dd.value) : null;
         if(!od) d.day = day;
+        if(!od){ const pmv = readPayMethod(); if(pmv) d.bank = true; else delete d.bank; }
         Object.keys(state.months).filter(k => k >= curYM()).forEach(k => state.months[k].lines.fixed.forEach(l => { if(l.debtId === d.id && l.actual == null){ l.name = name; l.plan = pay; if(!od) l.day = day; } }));
         d.done = debtBalance(d) <= 0.5;
         save(); closeSheet(); renderApp(); toast("נשמר");
@@ -3983,6 +3994,7 @@ function openDebtSheet(id, newType){
         const au = document.getElementById("dAuto");
         const nd = { id:uid(), type:t, name, original:bal, payment:pay, rate, startYM:curYM(), paid:{}, history: od ? { [curYM()]: bal } : {}, done:false, autoPay: au ? au.checked : true };
         if(full) nd.loan = { amount:lc.A, start:tmp.start, end: t === "installments" ? shiftYM(tmp.start, lc.n - 1) : tmp.end, months:lc.n, track: trackName(tmp), paidBefore:lc.paid };
+        if(!od && readPayMethod()) nd.bank = true;
         debts().push(nd);
         if(!od){ const dd = document.getElementById("dDay"); addDebtLine(nd, dd && dd.value ? Number(dd.value) : null); }
         save(); closeSheet(); renderApp(); toast(od ? "המינוס נוסף למעקב" : "החוב נוסף, וההחזר נכנס להוצאות הקבועות");
@@ -4984,17 +4996,16 @@ function summaryCardHTML(r, ym){
 }
 /* ---------- the current account: the balance the person types in, money on its way to the bank, the next card charge,
    and what should be left once everything of this budget month is paid. Nothing here talks to a bank. ---------- */
+/* How a fixed payment is paid: by credit card (the default) or straight from the bank account.
+   A card payment leaves the bank only when the card is charged, at the end of the budget month. */
+function payByBank(l){ if(l.debtId){ const d = debts().find(x => x.id === l.debtId); return !!(d && d.bank); } return !!l.bank; }
+function cardOutDate(ym){ return cycleStart(shiftYM(ym, 1)); }
+function payMethodHTML(bank){ return `<fieldset class="pm"><legend class="lbl">איך משולם?</legend><div class="pm-opts">
+    <label><input type="radio" name="pm" value="card" ${bank ? "" : "checked"}><span>${pic("creditcard", 26)}אשראי</span></label>
+    <label><input type="radio" name="pm" value="bank" ${bank ? "checked" : ""}><span>${pic("bankloan", 26)}ישר מהבנק</span></label>
+  </div><p class="hint">הוראת קבע או העברה יורדות מהבנק ביום החיוב. תשלום באשראי יורד מהבנק עם חיוב הכרטיס, בסוף החודש התקציבי.</p></fieldset>`; }
+function readPayMethod(){ const r = document.querySelector('input[name="pm"]:checked'); return r ? r.value === "bank" : null; }
 function bankSt(){ return state.bank && typeof state.bank === "object" ? state.bank : null; }
-function nextCardDate(day){
-  if(!day) return null;
-  const t = new Date(); t.setHours(0,0,0,0);
-  for(let i = 0; i < 3; i++){
-    const y = t.getFullYear(), mo = t.getMonth() + i, last = new Date(y, mo + 1, 0).getDate();
-    const d = new Date(y, mo, Math.min(day, last));
-    if(d >= t) return d;
-  }
-  return null;
-}
 /* Pending items are fixed at the moment the balance was typed in: a payment that went out after that is still
    "waiting" for this balance, because the typed balance does not show it yet. So the forecast stays put when
    things are recorded, and moves only when something was not recorded. */
@@ -5004,17 +5015,17 @@ function bankCalc(bk, ym){
   const was = (k, l) => l.actual == null || (same && (bk.pend[k] || []).includes(l.id));
   const amt = l => l.actual == null ? (l.plan || 0) : l.actual;
   const incomeWait = m.lines.income.filter(l => was("income", l)).reduce((a, l) => a + amt(l), 0);
-  const fixedWait = ["fixed","extra"].reduce((a, k) => a + m.lines[k].filter(l => was("fixed", l)).reduce((b, l) => b + amt(l), 0), 0);
+  let cardFixed = 0, bankWait = 0;
+  ["fixed","extra"].forEach(k => m.lines[k].forEach(l => { if(payByBank(l)){ if(was("fixed", l)) bankWait += amt(l); } else cardFixed += amt(l); }));
   let envLeft = 0;
   Object.keys(m.env).forEach(id => { const c = state.cats.find(x => x.id === id); if(c && !c.archived) envLeft += Math.max(0, (m.env[id] || 0) - (r.byCat[id] || 0)); });
-  const at = bk.at || 0;
-  const newSpend = r.exps.filter(e => (e.created || 0) > at).reduce((a, e) => a + e.amount, 0);
+  const cardVar = r.variable || 0;
   const saveGoal = (m.saving || 0) + (r.kupot || 0);
   const saveWait = m.savedActual == null || (same && bk.pend.save) ? saveGoal : 0;
   const way = (bk.way || []).reduce((a, w) => a + (w.amt || 0), 0);
-  const bal = bk.bal || 0, card = bk.card || 0;
-  const left = bal + way + incomeWait - card - fixedWait - envLeft - newSpend - saveWait;
-  return { bal, way, card, incomeWait, fixedWait, envLeft, newSpend, saveWait, left: Math.round(left * 100) / 100, ym };
+  const bal = bk.bal || 0, card = cardFixed + cardVar;
+  const left = bal + way + incomeWait - card - bankWait - envLeft - saveWait;
+  return { bal, way, card, cardFixed, cardVar, incomeWait, bankWait, envLeft, saveWait, left: Math.round(left * 100) / 100, ym, cardDate: cardOutDate(ym) };
 }
 function bankPend(ym){
   const m = monthData(ym);
@@ -5032,7 +5043,6 @@ function bankHTML(){
       <span class="go">להוספה</span>
     </button>`;
   const ym = curYM(), c = bankCalc(bk, ym), stale = daysSince(bk.at) >= 7, oldMonth = !bk.pend || bk.pend.ym !== ym;
-  const cd = nextCardDate(bk.cardDay);
   const row = (ic, t, v, sign, cls) => v ? `<li class="${cls || ""}">${pic(ic, 30)}<span>${t}</span><b>${sign}${money(v)}</b></li>` : "";
   const diff = bk.diff && Math.abs(bk.diff.amt) >= 1 ? bk.diff : null;
   return `
@@ -5046,20 +5056,20 @@ function bankHTML(){
       <div class="bk-tiles">
         <div class="bk-t"><small>בעו"ש עכשיו</small><b class="${c.bal < 0 ? "neg" : ""}">${smoney(c.bal)}</b></div>
         <div class="bk-t"><small>בדרך לבנק</small><b>${money(c.way)}</b></div>
-        <div class="bk-t"><small>${cd ? `חיוב אשראי ב־${shortDate(cd)}` : "חיוב אשראי קרוב"}</small><b>${money(c.card)}</b></div>
+        <div class="bk-t"><small>באשראי, יורד ב־${shortDate(c.cardDate)}</small><b>${money(c.card)}</b></div>
       </div>
       ${(bk.way || []).length ? `<ul class="bk-way">${bk.way.map(w => `<li>${pic("owedme", 26)}<span>${esc(w.name || "כסף בדרך")}</span><b>${money(w.amt)}</b><button class="bk-moved" data-wmove="${w.id}" aria-label="${esc(w.name || "כסף בדרך")} הועבר לבנק">הועבר לבנק</button></li>`).join("")}</ul>` : ""}
-      ${diff ? `<div class="bk-diff ${diff.amt < 0 ? "neg" : ""}">${(diff.amt < 0 ? svgIcon("triangle-alert", 18) : lineIcon("info", 18))}<span>${diff.amt < 0 ? `יש בחשבון ${money(-diff.amt)} פחות ממה שציפינו. אולי שכחת לרשום הוצאה?` : `יש בחשבון ${money(diff.amt)} יותר ממה שציפינו. אולי נכנסה הכנסה שלא רשמת, או שתשלום עוד לא ירד.`}</span><span class="bk-dbtn">${diff.amt < 0 ? `<button class="pin-link" id="bkAddExp">לרישום הוצאה</button>` : ""}<button class="pin-link" id="bkDiffX">הבנתי</button></span></div>` : ""}
+      ${diff ? `<div class="bk-diff ${diff.amt < 0 ? "neg" : ""}">${(diff.amt < 0 ? svgIcon("triangle-alert", 18) : lineIcon("info", 18))}<span>${diff.amt < 0 ? `יש בחשבון ${money(-diff.amt)} פחות ממה שציפינו. אולי שכחת לרשום הוצאה?` : `יש בחשבון ${money(diff.amt)} יותר ממה שציפינו. אולי נכנסה הכנסה שלא רשמת, או שהוראת קבע עוד לא ירדה.`}</span><span class="bk-dbtn">${diff.amt < 0 ? `<button class="pin-link" id="bkAddExp">לרישום הוצאה</button>` : ""}<button class="pin-link" id="bkDiffX">הבנתי</button></span></div>` : ""}
       <details class="bk-det"${ui.bkOpen ? " open" : ""}>
         <summary>${lineIcon("calculator", 18)}<span>איך זה מחושב</span></summary>
         <ul class="bk-rows">
           ${row("bankloan", 'בעו"ש עכשיו', Math.abs(c.bal), c.bal < 0 ? "−" : "", c.bal < 0 ? "minus" : "")}
           ${row("owedme", "בדרך לבנק", c.way, "+")}
           ${row("salary", "הכנסות שעוד לא נכנסו", c.incomeWait, "+")}
-          ${row("creditcard", "חיוב האשראי הקרוב", c.card, "−", "minus")}
-          ${row("payments", "הוצאות קבועות שעוד לא ירדו", c.fixedWait, "−", "minus")}
+          ${row("creditcard", `קבועות באשראי (יורד ב־${shortDate(c.cardDate)})`, c.cardFixed, "−", "minus")}
+          ${row("nav-exp", `משתנות שרשמת (יורד ב־${shortDate(c.cardDate)})`, c.cardVar, "−", "minus")}
+          ${row("standing", "הוראות קבע שעוד לא ירדו", c.bankWait, "−", "minus")}
           ${row("wallet", "מה שנשאר להוציא במעטפות", c.envLeft, "−", "minus")}
-          ${row("editbudget", "הוצאות שרשמת אחרי העדכון", c.newSpend, "−", "minus")}
           ${row("target", "חיסכון שעוד לא הועבר", c.saveWait, "−", "minus")}
         </ul>
       </details>
@@ -5073,19 +5083,13 @@ function bankHTML(){
 function openBankSheet(){
   const bk = bankSt() || {}, way = (bk.way || []).map(w => Object.assign({}, w));
   if(!way.length) way.push({ id:uid(), name:"", amt:"" });
-  const days = d => `<option value="">אין לי כרטיס אשראי</option>${Array.from({length:31}, (_, i) => `<option value="${i + 1}" ${String(d) === String(i + 1) ? "selected" : ""}>${i + 1} בחודש</option>`).join("")}`;
   const wayRows = () => way.map(w => `<div class="bk-wr" data-w="${w.id}"><input class="field" data-f="name" value="${esc(w.name || "")}" placeholder="למשל ביט" aria-label="מאיפה"><input class="field" data-f="amt" inputmode="decimal" value="${w.amt === "" || w.amt == null ? "" : esc(String(w.amt))}" placeholder="₪" aria-label="סכום"><button type="button" class="bk-wx" data-wx="${w.id}" aria-label="מחיקה">×</button></div>`).join("");
   const sheet = showSheet(`
     <h3 id="sheetTitle">העובר ושב שלי</h3>
-    <p class="hint" style="text-align:center">מעתיקים את המספרים מהאפליקציה של הבנק ושל כרטיס האשראי. הם נשמרים רק בטלפון שלך.</p>
+    <p class="hint" style="text-align:center">מעתיקים את היתרה מהאפליקציה של הבנק. מה ששולם באשראי מחושב לבד מההוצאות שבאפליקציה. הכול נשמר רק בטלפון שלך.</p>
     <label class="lbl" for="bkBal">יתרה בעו"ש היום</label>
     <div class="amount bk-amt"><input id="bkBal" inputmode="decimal" value="${bk.at ? esc(String(bk.bal)) : ""}" placeholder="0" aria-describedby="bkBalH"><span>₪</span></div>
     <small class="bk-h" id="bkBalH">במינוס? כתבו מינוס לפני המספר, למשל ‎-1,200</small>
-    <label class="lbl" for="bkCard">החיוב הקרוב בכרטיס האשראי</label>
-    <div class="amount bk-amt"><input id="bkCard" inputmode="decimal" value="${bk.at && bk.card ? esc(String(bk.card)) : ""}" placeholder="0" aria-describedby="bkCardH"><span>₪</span></div>
-    <small class="bk-h" id="bkCardH">הסכום שמופיע באפליקציה של הכרטיס כ"חיוב הבא". כמה כרטיסים? מחברים.</small>
-    <label class="lbl" for="bkDay">יום החיוב של הכרטיס</label>
-    <select class="field" id="bkDay">${days(bk.cardDay)}</select>
     <div class="lbl bk-wl">כסף בדרך לבנק <small>(ביט, פייבוקס, מזומן שעוד לא הופקד)</small></div>
     <div id="bkWay">${wayRows()}</div>
     <button type="button" class="pin-link bk-wadd" id="bkWadd">${lineIcon("plus", 16)} עוד שורה</button>
@@ -5100,9 +5104,8 @@ function openBankSheet(){
   const val = id => { const raw = document.getElementById(id).value.replace(/[\u200e\u200f\s₪]/g, "").replace(/[−–]/g, "-"); return raw === "" ? null : (/^-?[\d,]*\.?\d*$/.test(raw) ? num(raw) : NaN); };
   document.getElementById("bkSave").onclick = () => {
     read();
-    const bal = val("bkBal"), card = val("bkCard"), err = document.getElementById("sErr");
+    const bal = val("bkBal"), err = document.getElementById("sErr");
     if(bal == null || isNaN(bal)){ err.textContent = "הזינו את היתרה בעו\"ש (מספר)"; return; }
-    if(isNaN(card) || (card != null && card < 0)){ err.textContent = "החיוב בכרטיס צריך להיות מספר חיובי"; return; }
     const w2 = [];
     for(const w of way){
       if(!w.name && !w.amt) continue;
@@ -5112,7 +5115,7 @@ function openBankSheet(){
     }
     const ym = curYM(), old = bankSt();
     const before = old && old.at && old.pend && old.pend.ym === ym ? bankCalc(old, ym).left : null;
-    const nb = { bal:Math.round(bal * 100) / 100, card:Math.round((card || 0) * 100) / 100, cardDay: Number(document.getElementById("bkDay").value) || 0, way:w2, at:Date.now(), pend:bankPend(ym) };
+    const nb = { bal:Math.round(bal * 100) / 100, way:w2, at:Date.now(), pend:bankPend(ym) };
     const after = bankCalc(nb, ym).left;
     if(before != null && Math.abs(after - before) >= 1) nb.diff = { amt: Math.round((after - before) * 100) / 100 };
     state.bank = nb; ui.bkOpen = false;
@@ -5329,6 +5332,7 @@ function lineMeta(k, l, ym){
     const base = k === "income" ? "התקבל" : "חויב";
     if(d > 0 && k !== "income") return { cls:"over", text:`${base}, ${money(d)} יותר מהתכנון` };
     if(d < 0 && k === "income") return { cls:"over", text:`${base}, חסרו ${money(-d)}` };
+    if(k !== "income" && !payByBank(l)) return { cls:"ok", text: `שולם באשראי${cd ? " ב-" + shortDate(cd) : ""} · יורד מהבנק ב-${shortDate(cardOutDate(ym))}` };
     return { cls:"ok", text: (k === "income" ? base : l.autoPaid ? "חויב אוטומטית" : "חויב") + (cd ? " ב-" + shortDate(cd) : "") };
   }
   if(!(l.plan > 0)) return { cls:"none", text:"ללא סכום" };
@@ -6549,6 +6553,7 @@ function openLineSheet(k, id, opt){
     <select class="field" id="lDay"><option value="">לא מוגדר</option>${Array.from({length:31}, (_, i) => `<option value="${i+1}" ${l && l.day === i+1 ? "selected" : ""}>${i+1} בחודש</option>`).join("")}</select>`}
     ${S.isIncome ? `<label class="tgl-row"><input type="checkbox" id="lBiz" ${kind === "biz" ? "checked" : ""}><span>הכנסה מעסק (עצמאי)<small>חלק מההכנסה נשמר בצד למס הכנסה ולביטוח לאומי, ולא נספר ככסף פנוי.</small></span></label>
     <div id="lBizWrap" ${kind === "biz" ? "" : "hidden"}><label class="lbl" for="lBizPct">כמה אחוז לשמור בצד</label><input class="field" id="lBizPct" inputmode="decimal" value="${l && l.bizPct != null ? l.bizPct : BIZ_PCT}"><p class="hint">ההמלצה הרגילה היא כ-40%. רואה החשבון יכול לומר לכם את האחוז המדויק.</p></div>` : ""}
+    ${S.isIncome || (l && l.debtId) ? "" : payMethodHTML(l && l.bank)}
     <p class="hint">${S.isIncome ? "את הסכום בפועל מזינים כשהכסף נכנס לחשבון." : "משאירים ריק עד שהתשלום יורד. עד אז נספר הסכום המתוכנן."}</p>
     <label class="lbl" for="lNote">הערה (לא חובה)</label>
     <input class="field" id="lNote" value="${l ? esc(l.note || "") : ""}">
@@ -6568,6 +6573,11 @@ function openLineSheet(k, id, opt){
     const dSel = document.getElementById("lDay");
     const data = { name, plan:num(document.getElementById("lPlan").value), actual: actRaw === "" ? null : num(actRaw), note:document.getElementById("lNote").value.trim() };
     if(dSel) data.day = dSel.value ? Number(dSel.value) : null;
+    const pmv = readPayMethod();
+    if(pmv != null){
+      data.bank = pmv;
+      if(l) Object.keys(state.months).filter(x => x > ui.month).forEach(x => (state.months[x].lines[k] || []).forEach(o => { if(!o.debtId && o.name === l.name){ if(pmv) o.bank = true; else delete o.bank; } }));
+    }
     if(bz){ data.biz = bz.checked; if(bz.checked){ const pc = num(document.getElementById("lBizPct").value); data.bizPct = Math.min(90, Math.max(0, pc)); } else delete data.bizPct; }
     if(l && k !== "income"){ if(data.actual == null && l.actual != null) data.noAuto = true; else if(data.actual != null) data.noAuto = false; if(data.actual !== l.actual) data.autoPaid = false; }
     const wasAct = l ? l.actual : null;
