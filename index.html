@@ -968,6 +968,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .spl-base{position:relative;width:132px;height:132px;display:block;filter:drop-shadow(0 14px 28px rgba(0,0,0,.35))}
 /* the logo's own coin (cut from the logo) flips and hops; copies of it drop into the wallet, behind its front */
 .spl-coin{position:absolute;left:74.22%;top:5.86%;width:21.48%;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));animation:splFlip 1.7s ease-in-out .9s infinite}
+.spl-stack{position:absolute;left:8.98%;top:73.44%;width:26.17%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));animation:splHop 1.9s ease-in-out 1.2s infinite}
 .spl-drop{position:absolute;top:8%;width:17%;height:auto;opacity:0;animation:splDrop 1.65s cubic-bezier(.45,0,.8,.6) infinite}
 .spl-drop.d1{left:33%;animation-delay:1s}
 .spl-drop.d2{left:47%;animation-delay:1.55s}
@@ -999,9 +1000,10 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes splSp{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
 @keyframes splUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes splFlip{0%{transform:perspective(240px) translateY(0) rotateY(0)}30%{transform:perspective(240px) translateY(-10px) rotateY(180deg)}60%,100%{transform:perspective(240px) translateY(0) rotateY(360deg)}}
+@keyframes splHop{0%,50%,100%{transform:none}57%{transform:translateY(1px) scale(1.07,.88)}68%{transform:translateY(-18px) rotate(-12deg) scale(.95,1.06)}80%{transform:translateY(0) rotate(5deg) scale(1.08,.9)}88%{transform:translateY(-4px) rotate(-2deg)}94%{transform:none}}
 @keyframes splDrop{0%{opacity:0;transform:translateY(-80px) rotate(-35deg)}12%{opacity:1}72%{opacity:1;transform:translateY(34px) rotate(150deg)}73%,100%{opacity:0;transform:translateY(34px) rotate(150deg)}}
 @keyframes splBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (prefers-reduced-motion: reduce){ .spl,.spl-logo,.spl-fl,.spl-coin,.spl-shine,.spl-t,.spl-hi,.spl-last{animation:none} .spl-ring,.spl-sp,.spl-drop{display:none} .spl.out{animation:none;opacity:0} }
+@media (prefers-reduced-motion: reduce){ .spl,.spl-logo,.spl-fl,.spl-coin,.spl-stack,.spl-shine,.spl-t,.spl-hi,.spl-last{animation:none} .spl-ring,.spl-sp,.spl-drop{display:none} .spl.out{animation:none;opacity:0} }
 .pin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px max(24px, env(safe-area-inset-bottom, 0px));position:relative;text-align:center}
 .pin-cancel{position:absolute;top:10px;left:16px;border:0;background:none;color:var(--seal);font-size:16px;font-weight:600;padding:8px}
 .pin-ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg, var(--hero-a), var(--hero-b));box-shadow:0 8px 22px rgba(68,80,194,.3);margin-bottom:18px}
@@ -2891,7 +2893,7 @@ function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen &&
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
 const APP_VERSION = 114;
 const WHATS_NEW = [
-  { v:114, ic:"sparkles", t:"מטבעות בכניסה", d:"במסך הפתיחה, אחרי הקשת הקוד, המטבע של הלוגו מתהפך ומטבעות נופלים לתוך הארנק." },
+  { v:114, ic:"sparkles", t:"מטבעות בכניסה", d:"במסך הפתיחה, אחרי הקשת הקוד, המטבעות של הלוגו זזים: המטבע למעלה מתהפך, ערימת המטבעות למטה קופצת, ומטבעות נופלים לתוך הארנק." },
   { v:112, ic:"chart-pie", t:"קטגוריות וצבעים בכל האפליקציה", d:"דף הבית, ההוצאות המשתנות והקבועות מחולקים עכשיו לפי אותן 10 קטגוריות, כל אחת בצבע ובאייקון משלה. כל הוצאה מסומנת בנקודה בצבע הקטגוריה שלה. במשתנות, היעד של כל קטגוריה מופיע בתוך השורה שלה. לחיצה על קטגוריה בדף הבית פותחת אותה בפירוט." },
   { v:111, ic:"chart-pie", t:"לאן הלך הכסף", d:"בהוצאות ← פירוט יש עכשיו תרשים של כל החיובים בחודש לפי 10 קטגוריות, כל אחת עם צבע ואייקון: קבועות, משתנות, עסקאות בתשלומים והלוואות. אפשר לראות לפי קטגוריה, לפי סוג הוצאה, או לפי תאריך כמו קודם. הקטגוריה נבחרת לפי השם, ואפשר לשנות אותה בעריכה." },
   { v:108, ic:"landmark", t:"הכרטיסים שלי", d:"בהגדרות ← הכרטיסים שלי מגדירים את כרטיסי האשראי: שם, 4 ספרות אחרונות, צבע ויום החיוב מהבנק. בכל הוצאה בוחרים באיזה כרטיס שילמת, או מהבנק, מזומן או ביט. בדפי ההוצאות רואים את הכרטיס ליד כל הוצאה, והצפי בעו״ש מוריד כל כרטיס ביום החיוב שלו." },
@@ -3223,6 +3225,7 @@ function showSplash(prev){
           ${[1,2,3].map(i => `<img class="spl-drop d${i}" src="${coin}" alt="" decoding="async">`).join("")}
           <img class="spl-base" src="${src}" alt="" width="132" height="132" decoding="async">
           <img class="spl-coin" src="${coin}" alt="" decoding="async">
+          <img class="spl-stack" src="${(window.__IC && window.__IC["spl-stack"]) || "ic/spl-stack.webp"}" alt="" decoding="async">
           <i class="spl-shine"></i>
         </div>
         ${[1,2,3,4,5].map(i => `<i class="spl-sp s${i}" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z"/></svg></i>`).join("")}
