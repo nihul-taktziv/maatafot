@@ -1496,64 +1496,51 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .crop-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px rgba(10,20,50,.55);border:2px solid #fff;pointer-events:none}
 .crop-zoom{display:flex;align-items:center;gap:10px;margin:16px 4px 4px;font-size:14px;color:var(--ink-2)}
 .crop-zoom input{flex:1;accent-color:var(--seal)}
-/* v98: current account card */
+/* v100: current account card (replaces the month hero once a balance was entered) */
 .bk-empty{width:100%;display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:24px;background:var(--surface);color:var(--ink);padding:14px 16px;margin:14px 0 0;text-align:right;font:inherit}
 .bk-empty span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
 .bk-empty b{font-size:16px}
 .bk-empty small{color:var(--ink-2);font-size:13.5px}
 .bk-empty .go{color:var(--seal);font-weight:700;font-size:14px;white-space:nowrap}
-.card.bk{margin-top:14px;padding:16px}
-.bk-head{display:flex;align-items:center;gap:10px}
-.bk-ht{flex:1;min-width:0}
-.bk-ht h2{margin:0;font-size:18px;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.bk-ht small{color:var(--ink-2);font-size:13px}
-.bk-ht small.bk-stale{color:var(--rose-ink);font-weight:600}
-.bk-upd{flex:none;width:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;background:var(--seal-soft);color:var(--seal);font-weight:700;border:0}
-.bk-warn{display:flex;gap:6px;align-items:flex-start;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--rose-soft);color:var(--rose-ink);font-size:13.5px}
-.bk-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.bk-t{background:#EAF2FF;border-radius:16px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;min-width:0}
-.bk-t:nth-child(2){background:#E4FAF2}
-.bk-t:nth-child(3){background:#E9EDFF}
-.bk-t small{color:var(--ink-2);font-size:12.5px;line-height:1.2}
-.bk-t b{font-size:16px;white-space:nowrap}
-.bk-t b.neg{color:var(--rose-ink)}
-.bk-way{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.bk-way li{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;font-size:14px}
-.bk-way li span{flex:1}
-.bk-moved{border:0;border-radius:10px;background:var(--ok-soft);color:var(--ok);font:inherit;font-size:13px;font-weight:700;padding:6px 10px;min-height:36px;white-space:nowrap}
-.bk-diff{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--seal-soft);color:var(--ink);font-size:14px}
-.bk-diff>span:first-of-type{flex:1;min-width:200px}
-.bk-diff.neg{background:var(--rose-soft);color:var(--rose-ink)}
-.bk-diff .bk-dbtn{display:flex;gap:18px;width:100%;justify-content:flex-start;padding-inline-start:26px}
-.bk-diff .pin-link{margin:0;padding:4px 0;min-height:36px}
-.bk-det{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
-.bk-det summary{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--seal);font-weight:700;font-size:14px;min-height:36px;list-style:none}
+.bk2-upd{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;font-size:14px;opacity:.95}
+.bk2-btn{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:0 14px;min-height:36px}
+.bk2-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bk2-body{padding:14px 12px 4px}
+.bk2-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bk2-t{display:flex;align-items:center;gap:8px;border-radius:16px;padding:12px 10px;min-width:0}
+.bk2-t.month{background:#E4FAF2}
+.bk2-t.acct{background:#EAF2FF}
+.bk2-t.neg{background:var(--rose-soft)}
+.bk2-t span{display:flex;flex-direction:column;min-width:0}
+.bk2-t small{font-size:13px;font-weight:700;color:var(--ink-2)}
+.bk2-t b{font-size:19px;white-space:nowrap;color:var(--ink)}
+.bk2-t.month b{color:var(--ok)}
+.bk2-t.neg b{color:var(--rose-ink)}
+.bk2-t em{font-style:normal;font-size:12px;color:var(--ink-2)}
+.bk2-link{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:14px;color:var(--ink-2)}
+.bk2-link .lin{color:var(--seal);flex:none}
+.bk2-link b{color:var(--ink)}
+.bk2-note{margin:0;padding:0 14px 12px;text-align:center;font-size:12px;color:var(--ink-2)}
+.bk-det{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.bk-det summary{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--seal);font-weight:700;font-size:14px;min-height:40px;list-style:none}
 .bk-det summary::-webkit-details-marker{display:none}
 .bk-det summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:4px;margin-top:-4px;transition:transform .15s}
 .bk-det[open] summary::after{transform:rotate(-135deg);margin-top:4px}
-.bk-rows{list-style:none;margin:6px 0 0;padding:0}
+.bk-rows{list-style:none;margin:4px 0 0;padding:0}
 .bk-rows li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .bk-rows li:last-child{border-bottom:0}
 .bk-rows li span{flex:1}
 .bk-rows li b{white-space:nowrap;color:var(--ok)}
 .bk-rows li.minus b{color:var(--rose-ink)}
-.bk-res{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--ok-soft);color:var(--ok)}
-.bk-res span{flex:1;display:flex;flex-direction:column}
-.bk-res small{font-size:15px;font-weight:700}
-.bk-res em{font-style:normal;font-size:12.5px;color:var(--ink-2)}
-.bk-res b{font-size:22px;white-space:nowrap}
-.bk-res.neg{background:var(--rose-soft);color:var(--rose-ink)}
-.bk-note{display:flex;gap:6px;align-items:center;margin:10px 0 0;color:var(--ink-2);font-size:12.5px}
+.bk-note{display:flex;gap:6px;align-items:flex-start;margin:6px 0 8px;color:var(--ink-2);font-size:12.5px}
 .bk-amt{margin-top:4px}
 .bk-h{display:block;color:var(--ink-2);font-size:12.5px;margin:4px 2px 0}
-.bk-wl small{font-weight:400;color:var(--ink-2)}
-.bk-wr{display:grid;grid-template-columns:1fr 110px 40px;gap:8px;margin-top:8px}
-.bk-wx{border:0;background:var(--rose-soft);color:var(--rose-ink);border-radius:12px;font-size:20px;min-height:44px}
-.bk-wadd{display:inline-flex;align-items:center;gap:4px;margin-top:8px}
-@container (max-width:296px){ .bk-tiles{grid-template-columns:1fr} }
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .bk-t{background:rgba(120,150,255,.12)} :root:not([data-theme="light"]) .bk-t:nth-child(2){background:rgba(30,229,177,.10)} }
-:root[data-theme="dark"] .bk-t{background:rgba(120,150,255,.12)}
-:root[data-theme="dark"] .bk-t:nth-child(2){background:rgba(30,229,177,.10)}
+.bk2 .hm-stats{border-top:1px solid var(--line);margin:8px 12px 0}
+@container (max-width:296px){ .bk2-tiles{grid-template-columns:1fr} }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .bk2-t.month{background:rgba(30,229,177,.10)} :root:not([data-theme="light"]) .bk2-t.acct{background:rgba(120,150,255,.12)} :root:not([data-theme="light"]) .bk2-t.neg{background:rgba(222,100,117,.14)} }
+:root[data-theme="dark"] .bk2-t.month{background:rgba(30,229,177,.10)}
+:root[data-theme="dark"] .bk2-t.acct{background:rgba(120,150,255,.12)}
+:root[data-theme="dark"] .bk2-t.neg{background:rgba(222,100,117,.14)}
 .pm{border:0;padding:0;margin:12px 0 0}
 .pm-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pm-opts label{position:relative}
@@ -2425,8 +2412,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 99;
+const APP_VERSION = 100;
 const WHATS_NEW = [
+  { v:100, ic:"landmark", t:"העובר ושב בראש דף הבית", d:"אחרי שמזינים את היתרה מהבנק, הכרטיס הראשי מראה כמה יש עכשיו בעו״ש, את הצפי לחודש ואת הצפי בעו״ש אחרי כל ההורדות. כסף שנכנס (כמו ביט) מוסיפים בהכנסות, והוא נכנס ישר ליתרה." },
   { v:99, ic:"creditcard", t:"אשראי או ישר מהבנק", d:"בכל הוצאה קבועה והלוואה בוחרים איך משולם. מה ששולם באשראי יורד מהבנק עם חיוב הכרטיס בסוף החודש, והעובר ושב מחשב את זה לבד, בלי להזין את חיוב הכרטיס." },
   { v:98, ic:"landmark", t:"העובר ושב שלי", d:"בדף הבית: מזינים את היתרה בבנק, את חיוב האשראי הקרוב וכסף שבדרך (כמו ביט), ורואים כמה צפוי להישאר בחשבון אחרי שכל ההוצאות של החודש ישולמו." },
   { v:97, ic:"user-round", t:"תמונת פרופיל", d:"אפשר להוסיף תמונה בהגדרות ← הפרופיל שלי. היא מופיעה בדף הבית ונשמרת רק בטלפון שלך." },
@@ -2597,7 +2585,7 @@ const HELP = {
   fcplan: ["מה מתוכנן", "הוצאה או הכנסה חד־פעמית מופיעה רק בחודש שבחרתם. שינוי לתקופה משנה סכום של הוצאה משתנה, הוצאה קבועה או הכנסה מחודש מסוים, ואם בחרתם חודש סיום, אחריו חוזרים לסכום הקודם. חודשים שכבר עברו לא משתנים."],
   fcast:  ["תחזית שנתית", "כמה צפוי להישאר בכל חודש: ההכנסות פחות כל ההוצאות. בחודשים שעברו רואים מה קרה בפועל, ובחודשים הבאים את התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד שהן נגמרות. הקו המקווקו הוא יעד החיסכון החודשי, מצטבר."],
   freeup: ["מתי יתפנה כסף", "מסודר לפי שנים: באיזה חודש נגמרת כל עסקה בתשלומים וכל הלוואה, כמה כסף מתפנה מאותו חודש, ו״סה״כ״ הוא כמה מתפנה בחודש עד אז, לעומת היום. שנים רחוקות יותר מופיעות למטה, ב״בהמשך״. בהלוואה בריבית משתנה המועד הוא הערכה."],
-  bank:   ["העובר ושב שלי", "היתרה שהזנת מהבנק, ועוד כסף שבדרך לבנק (כמו ביט). מזה מורידים את מה ששולם באשראי בחודש התקציבי (הוא יורד מהבנק עם חיוב הכרטיס, בסוף החודש), הוראות קבע שעוד לא ירדו, מה שנשאר במעטפות והחיסכון שעוד לא הועבר. איך כל הוצאה קבועה משולמת בוחרים בלחיצה עליה. כשמעדכנים יתרה, האפליקציה בודקת אם יש הפרש מהחישוב, למשל הוצאה ששכחת לרשום. זו הערכה בלבד: האפליקציה לא מחוברת לבנק."],
+  bank:   ["העובר ושב שלי", "המספר הגדול הוא היתרה בעו\"ש, כמו באפליקציה של הבנק. מעתיקים אותה מהבנק פעם אחת, ומשם היא מתעדכנת לבד: הכנסה שסומנה כהתקבלה (גם כסף נוסף כמו ביט או מענק) נוספת, הוראת קבע יורדת ביום החיוב, ומה ששולם באשראי יורד בסוף החודש התקציבי עם חיוב הכרטיס. אם משהו לא תואם לבנק, לוחצים עדכון. הצפי לחודש הוא מה שנשאר להוציא. הצפי בעו\"ש הוא כמה יהיה בחשבון אחרי כל ההורדות של החודש, אם לא תוציא עוד. זו הערכה בלבד: האפליקציה לא מחוברת לבנק."],
   tsfix:  ["הוצאות קבועות", "כמה מהתשלומים הקבועים כבר ירדו מהחשבון. תשלום עם יום חיוב מסומן \"שולם\" לבד ביום הזה. תשלום בלי יום חיוב מסמנים בעיגול. לחיצה על שורה פותחת עריכה, כולל יום החיוב."],
   funds: ["קופות לשימוש", "קופה היא כסף שנשמר בצד כל חודש להוצאה שלא מגיעה כל חודש, כמו בגדים, תחזוקת רכב או מוצרים לדירה. ההפקדה נספרת כחיסכון ולא כהוצאה. כל עוד לא הגעתם ליעד הקופה אדומה, וכשמגיעים אליו היא ירוקה ואפשר להשתמש בכסף. קנייה מהקופה נרשמת בכפתור + (או בלחיצה על הקופה), יורדת מהקופה ולא נספרת בהוצאות של החודש. אין כסף החודש? לוחצים על הקופה ובוחרים \"לא מפקיד החודש\"."],
   yrsave: ["סך הכול בחיסכון", "החיסכון של כל חודש הוא מה ששמתם בצד בתחילתו: ההפקדות לקופות והחיסכון לטווח ארוך, ועוד מה שבחרתם להעביר לחיסכון ממה שנשאר. מה שנשאר בסוף החודש לא נספר כחיסכון: הוא עובר לחודש הבא. העברתם בפועל סכום אחר? מעדכנים בלחיצה על החודש."],
@@ -5005,133 +4993,124 @@ function payMethodHTML(bank){ return `<fieldset class="pm"><legend class="lbl">�
     <label><input type="radio" name="pm" value="bank" ${bank ? "checked" : ""}><span>${pic("bankloan", 26)}ישר מהבנק</span></label>
   </div><p class="hint">הוראת קבע או העברה יורדות מהבנק ביום החיוב. תשלום באשראי יורד מהבנק עם חיוב הכרטיס, בסוף החודש התקציבי.</p></fieldset>`; }
 function readPayMethod(){ const r = document.querySelector('input[name="pm"]:checked'); return r ? r.value === "bank" : null; }
-function bankSt(){ return state.bank && typeof state.bank === "object" ? state.bank : null; }
-/* Pending items are fixed at the moment the balance was typed in: a payment that went out after that is still
-   "waiting" for this balance, because the typed balance does not show it yet. So the forecast stays put when
-   things are recorded, and moves only when something was not recorded. */
-function bankCalc(bk, ym){
-  ym = ym || curYM();
-  const r = calc(ym), m = r.m, same = bk.pend && bk.pend.ym === ym;
-  const was = (k, l) => l.actual == null || (same && (bk.pend[k] || []).includes(l.id));
-  const amt = l => l.actual == null ? (l.plan || 0) : l.actual;
-  const incomeWait = m.lines.income.filter(l => was("income", l)).reduce((a, l) => a + amt(l), 0);
-  let cardFixed = 0, bankWait = 0;
-  ["fixed","extra"].forEach(k => m.lines[k].forEach(l => { if(payByBank(l)){ if(was("fixed", l)) bankWait += amt(l); } else cardFixed += amt(l); }));
-  let envLeft = 0;
-  Object.keys(m.env).forEach(id => { const c = state.cats.find(x => x.id === id); if(c && !c.archived) envLeft += Math.max(0, (m.env[id] || 0) - (r.byCat[id] || 0)); });
-  const cardVar = r.variable || 0;
-  const saveGoal = (m.saving || 0) + (r.kupot || 0);
-  const saveWait = m.savedActual == null || (same && bk.pend.save) ? saveGoal : 0;
-  const way = (bk.way || []).reduce((a, w) => a + (w.amt || 0), 0);
-  const bal = bk.bal || 0, card = cardFixed + cardVar;
-  const left = bal + way + incomeWait - card - bankWait - envLeft - saveWait;
-  return { bal, way, card, cardFixed, cardVar, incomeWait, bankWait, envLeft, saveWait, left: Math.round(left * 100) / 100, ym, cardDate: cardOutDate(ym) };
+/* The current account works like the bank app: a balance typed in from the bank, then money that comes in
+   (incomes marked as received), standing orders on their day, the card charge at the end of each budget month
+   and saving that was moved out change it by themselves, until the next time it is copied from the bank. */
+function bankSt(){
+  const bk = state.bank && typeof state.bank === "object" ? state.bank : null;
+  if(bk && bk.at && bk.v !== 2){   // the first version kept "money on its way"; it now simply belongs to the balance
+    const ym = (bk.pend && bk.pend.ym) || curYM(), snap = bankSnap(ym);
+    state.bank = Object.assign({ bal: Math.round(((bk.bal || 0) + (bk.way || []).reduce((x, w) => x + (w.amt || 0), 0)) * 100) / 100, at: bk.at }, snap);
+    save(); return state.bank;
+  }
+  return bk;
 }
-function bankPend(ym){
+function bankSnap(ym){
   const m = monthData(ym);
-  return { ym, income: m.lines.income.filter(l => l.actual == null).map(l => l.id),
-    fixed: ["fixed","extra"].flatMap(k => m.lines[k].filter(l => l.actual == null).map(l => l.id)),
-    save: m.savedActual == null };
+  return { v:2, ym, incDone: m.lines.income.filter(l => l.actual != null).map(l => l.id),
+    fixDone: ["fixed","extra"].flatMap(k => m.lines[k].filter(l => l.actual != null).map(l => l.id)), saveDone: m.savedActual != null };
 }
-function agoLabel(ts){ const d = daysSince(ts); return d <= 0 ? "עודכן היום" : d === 1 ? "עודכן אתמול" : `עודכן לפני ${d} ימים`; }
-function bankHTML(){
-  const bk = bankSt();
-  if(!bk || !bk.at) return `
+function cardTotal(ym){
+  const m = monthData(ym), amt = l => l.actual == null ? (l.plan || 0) : l.actual;
+  let t = calc(ym).variable || 0;
+  ["fixed","extra"].forEach(k => m.lines[k].forEach(l => { if(!payByBank(l)) t += amt(l); }));
+  return t;
+}
+function savingOut(ym){ const m = monthData(ym); return m.savedActual != null || ym < curYM() ? calc(ym).savingEff : 0; }
+/* the balance now: what was typed in, plus what changed since then */
+function bankLive(bk){
+  const cur = curYM(), at = bk.at, atISO = isoOf(new Date(at)), today = new Date(); today.setHours(0,0,0,0);
+  let bal = bk.bal || 0;
+  for(let k = bk.ym, i = 0; k <= cur && i < 36; k = shiftYM(k, 1), i++){
+    if(!state.months[k]) continue;
+    const m = state.months[k], first = k === bk.ym, ended = k < cur;
+    /* in a month that ended, what was planned and not marked is taken as done, as in the month's own numbers */
+    const val = l => l.actual != null ? l.actual : ended ? (l.plan || 0) : null;
+    m.lines.income.forEach(l => {
+      const v = val(l);
+      if(v == null || (first && bk.incDone.includes(l.id))) return;
+      if(l.once && l.date && l.date < atISO) return;   // came in before the balance was copied
+      bal += v;
+    });
+    ["fixed","extra"].forEach(sec => m.lines[sec].forEach(l => { const v = val(l); if(v != null && payByBank(l) && !(first && bk.fixDone.includes(l.id))) bal -= v; }));
+    if(!(first && bk.saveDone)) bal -= savingOut(k);
+    const cd = cardOutDate(k);
+    if(cd <= today && cd.getTime() > at) bal -= cardTotal(k);
+  }
+  return Math.round(bal * 100) / 100;
+}
+function bankCalc(bk){
+  const ym = curYM(), r = calc(ym), m = r.m, live = bankLive(bk);
+  const incomeWait = m.lines.income.filter(l => l.actual == null).reduce((a, l) => a + (l.plan || 0), 0);
+  let bankWait = 0;
+  ["fixed","extra"].forEach(k => m.lines[k].forEach(l => { if(l.actual == null && payByBank(l)) bankWait += l.plan || 0; }));
+  const card = cardTotal(ym), saveWait = m.savedActual == null ? r.savingEff : 0;
+  const end = Math.round((live + incomeWait - bankWait - card - saveWait) * 100) / 100;
+  return { live, incomeWait, bankWait, card, saveWait, end, avail: r.avail, r, cardDate: cardOutDate(ym) };
+}
+function bankCtaHTML(){
+  return `
     <button class="bk-empty" id="bkSet">
       ${pic("bankloan", 48)}
-      <span><b>העובר ושב שלי</b><small>הזינו את היתרה בבנק, ותראו כמה צפוי להישאר אחרי שהכול ישולם</small></span>
+      <span><b>העובר ושב שלי</b><small>הזינו את היתרה מהבנק, ותראו כמה יש עכשיו וכמה צפוי להישאר</small></span>
       <span class="go">להוספה</span>
     </button>`;
-  const ym = curYM(), c = bankCalc(bk, ym), stale = daysSince(bk.at) >= 7, oldMonth = !bk.pend || bk.pend.ym !== ym;
-  const row = (ic, t, v, sign, cls) => v ? `<li class="${cls || ""}">${pic(ic, 30)}<span>${t}</span><b>${sign}${money(v)}</b></li>` : "";
-  const diff = bk.diff && Math.abs(bk.diff.amt) >= 1 ? bk.diff : null;
+}
+/* the main card of the home page once a balance was entered (it replaces "נשאר להוציא") */
+function bankHeroHTML(statsHTML){
+  const bk = bankSt(), c = bankCalc(bk), ym = curYM(), endD = shortDate(cycleEnd(ym));
+  const row = (ic, t, v, sign, cls) => v ? `<li class="${cls || ""}">${pic(ic, 30)}<span>${t}</span><b>${sign}${money(Math.abs(v))}</b></li>` : "";
+  const upd = daysSince(bk.at), updT = upd <= 0 ? "היום" : upd === 1 ? "אתמול" : `לפני ${upd} ימים`;
   return `
-    <section class="card bk" aria-labelledby="bkTitle">
-      <div class="bk-head">
-        ${pic("bankloan", 40)}
-        <div class="bk-ht"><h2 id="bkTitle">העובר ושב שלי${qh("bank")}</h2><small class="${stale || oldMonth ? "bk-stale" : ""}">${agoLabel(bk.at)}${oldMonth ? " · לפני החודש הנוכחי" : ""}</small></div>
-        <button class="btn bk-upd" id="bkSet">${lineIcon("pen-line", 16)}עדכון</button>
+    <section class="hero2 hm bk2 ${c.live < 0 ? "over" : ""}" aria-label="העובר ושב שלי">
+      <div class="hm-top">
+        <div class="hm-label">יש לך עכשיו בעו"ש${qh("bank", true)}</div>
+        <div class="h2-num" data-count="${Math.round(c.live)}">${smoney(c.live)}</div>
+        <div class="bk2-upd"><span>הועתק מהבנק ${updT}</span><button class="bk2-btn" id="bkSet">${lineIcon("pen-line", 15)}עדכון</button></div>
       </div>
-      ${stale || oldMonth ? `<p class="bk-warn">${svgIcon("triangle-alert", 16)} <span>היתרה ${oldMonth ? "מהחודש הקודם" : "לא עודכנה שבוע"}. כדאי לעדכן אותה מהבנק כדי שהחישוב יהיה מדויק.</span></p>` : ""}
-      <div class="bk-tiles">
-        <div class="bk-t"><small>בעו"ש עכשיו</small><b class="${c.bal < 0 ? "neg" : ""}">${smoney(c.bal)}</b></div>
-        <div class="bk-t"><small>בדרך לבנק</small><b>${money(c.way)}</b></div>
-        <div class="bk-t"><small>באשראי, יורד ב־${shortDate(c.cardDate)}</small><b>${money(c.card)}</b></div>
+      <div class="bk2-body">
+        <div class="bk2-tiles">
+          <div class="bk2-t month ${c.avail < 0 ? "neg" : ""}">${pic("daily", 40)}<span><small>${c.avail < 0 ? "חריגה החודש" : "הצפי לחודש הזה"}</small><b>${smoney(c.avail)}</b><em>${c.avail < 0 ? "יותר מההכנסות" : `נשאר להוציא עד ${endD}`}</em></span></div>
+          <div class="bk2-t acct ${c.end < 0 ? "neg" : ""}">${pic("bankloan", 40)}<span><small>הצפי בעו"ש</small><b>${smoney(c.end)}</b><em>אחרי כל ההורדות</em></span></div>
+        </div>
+        ${c.avail > 0 ? `<p class="bk2-link">${lineIcon("info", 16)}<span>אם תוציא את כל ה־${money(c.avail)} שנשארו, יישאר בעו"ש <b>${smoney(c.end - c.avail)}</b></span></p>` : ""}
+        <details class="bk-det"${ui.bkOpen ? " open" : ""}>
+          <summary>${lineIcon("calculator", 18)}<span>איך מחושב הצפי בעו"ש</span></summary>
+          <ul class="bk-rows">
+            ${row("bankloan", 'יש עכשיו בעו"ש', c.live, c.live < 0 ? "−" : "", c.live < 0 ? "minus" : "")}
+            ${row("salary", "הכנסות שעוד ייכנסו", c.incomeWait, "+")}
+            ${row("creditcard", `אשראי של החודש (יורד ב־${shortDate(c.cardDate)})`, c.card, "−", "minus")}
+            ${row("standing", "הוראות קבע שעוד לא ירדו", c.bankWait, "−", "minus")}
+            ${row("target", "חיסכון שעוד לא הועבר", c.saveWait, "−", "minus")}
+          </ul>
+          <p class="bk-note">${lineIcon("info", 14)} <span>הצפי מניח שלא תוציא עוד החודש. מה ששולם באשראי יורד מהבנק ב־${shortDate(c.cardDate)}.</span></p>
+        </details>
       </div>
-      ${(bk.way || []).length ? `<ul class="bk-way">${bk.way.map(w => `<li>${pic("owedme", 26)}<span>${esc(w.name || "כסף בדרך")}</span><b>${money(w.amt)}</b><button class="bk-moved" data-wmove="${w.id}" aria-label="${esc(w.name || "כסף בדרך")} הועבר לבנק">הועבר לבנק</button></li>`).join("")}</ul>` : ""}
-      ${diff ? `<div class="bk-diff ${diff.amt < 0 ? "neg" : ""}">${(diff.amt < 0 ? svgIcon("triangle-alert", 18) : lineIcon("info", 18))}<span>${diff.amt < 0 ? `יש בחשבון ${money(-diff.amt)} פחות ממה שציפינו. אולי שכחת לרשום הוצאה?` : `יש בחשבון ${money(diff.amt)} יותר ממה שציפינו. אולי נכנסה הכנסה שלא רשמת, או שהוראת קבע עוד לא ירדה.`}</span><span class="bk-dbtn">${diff.amt < 0 ? `<button class="pin-link" id="bkAddExp">לרישום הוצאה</button>` : ""}<button class="pin-link" id="bkDiffX">הבנתי</button></span></div>` : ""}
-      <details class="bk-det"${ui.bkOpen ? " open" : ""}>
-        <summary>${lineIcon("calculator", 18)}<span>איך זה מחושב</span></summary>
-        <ul class="bk-rows">
-          ${row("bankloan", 'בעו"ש עכשיו', Math.abs(c.bal), c.bal < 0 ? "−" : "", c.bal < 0 ? "minus" : "")}
-          ${row("owedme", "בדרך לבנק", c.way, "+")}
-          ${row("salary", "הכנסות שעוד לא נכנסו", c.incomeWait, "+")}
-          ${row("creditcard", `קבועות באשראי (יורד ב־${shortDate(c.cardDate)})`, c.cardFixed, "−", "minus")}
-          ${row("nav-exp", `משתנות שרשמת (יורד ב־${shortDate(c.cardDate)})`, c.cardVar, "−", "minus")}
-          ${row("standing", "הוראות קבע שעוד לא ירדו", c.bankWait, "−", "minus")}
-          ${row("wallet", "מה שנשאר להוציא במעטפות", c.envLeft, "−", "minus")}
-          ${row("target", "חיסכון שעוד לא הועבר", c.saveWait, "−", "minus")}
-        </ul>
-      </details>
-      <div class="bk-res ${c.left < 0 ? "neg" : ""}">
-        <span><small>${c.left < 0 ? "צפוי מינוס" : "צפוי להישאר"} בעו"ש</small><em>אחרי שכל ההוצאות של החודש ישולמו</em></span>
-        <b>${smoney(c.left)}</b>
-      </div>
-      <p class="bk-note">${lineIcon("info", 14)} <span>הערכה לפי מה שהזנת. האפליקציה לא מחוברת לבנק.</span></p>
+      ${statsHTML}
+      <p class="bk2-note">הערכה לפי מה שרשמת. האפליקציה לא מחוברת לבנק.</p>
     </section>`;
 }
 function openBankSheet(){
-  const bk = bankSt() || {}, way = (bk.way || []).map(w => Object.assign({}, w));
-  if(!way.length) way.push({ id:uid(), name:"", amt:"" });
-  const wayRows = () => way.map(w => `<div class="bk-wr" data-w="${w.id}"><input class="field" data-f="name" value="${esc(w.name || "")}" placeholder="למשל ביט" aria-label="מאיפה"><input class="field" data-f="amt" inputmode="decimal" value="${w.amt === "" || w.amt == null ? "" : esc(String(w.amt))}" placeholder="₪" aria-label="סכום"><button type="button" class="bk-wx" data-wx="${w.id}" aria-label="מחיקה">×</button></div>`).join("");
-  const sheet = showSheet(`
-    <h3 id="sheetTitle">העובר ושב שלי</h3>
-    <p class="hint" style="text-align:center">מעתיקים את היתרה מהאפליקציה של הבנק. מה ששולם באשראי מחושב לבד מההוצאות שבאפליקציה. הכול נשמר רק בטלפון שלך.</p>
-    <label class="lbl" for="bkBal">יתרה בעו"ש היום</label>
-    <div class="amount bk-amt"><input id="bkBal" inputmode="decimal" value="${bk.at ? esc(String(bk.bal)) : ""}" placeholder="0" aria-describedby="bkBalH"><span>₪</span></div>
+  const bk = bankSt(), cur = bk && bk.at ? bankLive(bk) : null;
+  showSheet(`
+    <h3 id="sheetTitle">היתרה בעו"ש</h3>
+    <p class="hint" style="text-align:center">מעתיקים את היתרה מהאפליקציה של הבנק. מכאן היא מתעדכנת לבד לפי ההכנסות, הוראות הקבע וחיוב האשראי שבאפליקציה. נשמר רק בטלפון שלך.</p>
+    <label class="lbl" for="bkBal">יתרה בעו"ש עכשיו</label>
+    <div class="amount bk-amt"><input id="bkBal" inputmode="decimal" value="${cur != null ? esc(String(cur)) : ""}" placeholder="0" aria-describedby="bkBalH"><span>₪</span></div>
     <small class="bk-h" id="bkBalH">במינוס? כתבו מינוס לפני המספר, למשל ‎-1,200</small>
-    <div class="lbl bk-wl">כסף בדרך לבנק <small>(ביט, פייבוקס, מזומן שעוד לא הופקד)</small></div>
-    <div id="bkWay">${wayRows()}</div>
-    <button type="button" class="pin-link bk-wadd" id="bkWadd">${lineIcon("plus", 16)} עוד שורה</button>
     <div class="err" id="sErr"></div>
-    <div class="actions"><button class="btn btn-ghost" id="sCancel">ביטול</button><button class="btn btn-primary" id="bkSave">שמירה</button></div>`);
-  sheet.classList.add("set-sheet");
-  const box = document.getElementById("bkWay");
-  const read = () => box.querySelectorAll(".bk-wr").forEach(rw => { const w = way.find(x => x.id === rw.dataset.w); if(w){ w.name = rw.querySelector('[data-f="name"]').value.trim(); w.amt = rw.querySelector('[data-f="amt"]').value.trim(); } });
-  const bindW = () => box.querySelectorAll("[data-wx]").forEach(b => b.onclick = () => { read(); const i = way.findIndex(x => x.id === b.dataset.wx); if(i >= 0) way.splice(i, 1); if(!way.length) way.push({ id:uid(), name:"", amt:"" }); box.innerHTML = wayRows(); bindW(); });
-  bindW();
-  document.getElementById("bkWadd").onclick = () => { read(); way.push({ id:uid(), name:"", amt:"" }); box.innerHTML = wayRows(); bindW(); const l = box.querySelector(".bk-wr:last-child input"); if(l) l.focus(); };
-  const val = id => { const raw = document.getElementById(id).value.replace(/[\u200e\u200f\s₪]/g, "").replace(/[−–]/g, "-"); return raw === "" ? null : (/^-?[\d,]*\.?\d*$/.test(raw) ? num(raw) : NaN); };
+    <div class="actions"><button class="btn btn-ghost" id="sCancel">ביטול</button><button class="btn btn-primary" id="bkSave">שמירה</button></div>`).classList.add("set-sheet");
+  setTimeout(() => { const i = document.getElementById("bkBal"); if(i){ i.focus(); i.select(); } }, 280);
   document.getElementById("bkSave").onclick = () => {
-    read();
-    const bal = val("bkBal"), err = document.getElementById("sErr");
-    if(bal == null || isNaN(bal)){ err.textContent = "הזינו את היתרה בעו\"ש (מספר)"; return; }
-    const w2 = [];
-    for(const w of way){
-      if(!w.name && !w.amt) continue;
-      const a = num(w.amt);
-      if(!(a > 0)){ err.textContent = "בכסף בדרך לבנק, הזינו סכום חיובי בכל שורה"; return; }
-      w2.push({ id:w.id, name:w.name.slice(0, 40), amt:Math.round(a * 100) / 100 });
-    }
-    const ym = curYM(), old = bankSt();
-    const before = old && old.at && old.pend && old.pend.ym === ym ? bankCalc(old, ym).left : null;
-    const nb = { bal:Math.round(bal * 100) / 100, way:w2, at:Date.now(), pend:bankPend(ym) };
-    const after = bankCalc(nb, ym).left;
-    if(before != null && Math.abs(after - before) >= 1) nb.diff = { amt: Math.round((after - before) * 100) / 100 };
-    state.bank = nb; ui.bkOpen = false;
-    save(); closeSheet(); renderApp(); toast(nb.diff ? "עודכן. יש הפרש מהחישוב, פרטים בכרטיס" : "העובר ושב עודכן");
+    const raw = document.getElementById("bkBal").value.replace(/[\u200e\u200f\s₪]/g, "").replace(/[−–]/g, "-");
+    if(raw === "" || !/^-?[\d,]*\.?\d+$/.test(raw)){ document.getElementById("sErr").textContent = "הזינו את היתרה בעו\"ש (מספר)"; return; }
+    state.bank = Object.assign({ bal: Math.round(num(raw) * 100) / 100, at: Date.now() }, bankSnap(curYM()));
+    save(); closeSheet(); renderApp(); toast("היתרה עודכנה");
   };
 }
 function bindBank(){
   const s = document.getElementById("bkSet"); if(s) s.onclick = openBankSheet;
   const det = app.querySelector(".bk-det"); if(det) det.ontoggle = () => { ui.bkOpen = det.open; };
-  app.querySelectorAll("[data-wmove]").forEach(b => b.onclick = () => {
-    const bk = bankSt(), i = bk.way.findIndex(w => w.id === b.dataset.wmove); if(i < 0) return;
-    const w = bk.way[i]; bk.way.splice(i, 1); bk.bal = Math.round((bk.bal + w.amt) * 100) / 100;
-    save(); renderApp(); toast(`${money(w.amt)} נוספו ליתרה בעו"ש`);
-  });
-  const dx = document.getElementById("bkDiffX"); if(dx) dx.onclick = () => { delete state.bank.diff; save(); renderApp(); };
-  const ae = document.getElementById("bkAddExp"); if(ae) ae.onclick = () => openSheet();
 }
 function homeHTML(){
   const ym = ui.month;
@@ -5182,6 +5161,11 @@ function homeHTML(){
       <span><b>${monthNameOf(ym)} לפני שהתחלתם</b>החיסכון של החודש הזה לא נספר לבד. חסכתם בו? לחצו והזינו כמה.</span>
       <span class="go">להוסיף</span>
     </button>` : "";
+  const statsHTML = `      <div class="hm-stats">
+        ${isCurrent && avail >= 0 ? `<div class="hm-st">${pic("daily", 44)}<span><b>${daysLeft === 1 ? smoney(avail) : money(Math.floor(avail / daysLeft))}</b><small>${daysLeft === 1 ? "להיום" : "בערך ליום"}</small></span></div>` : ""}
+        ${isCurrent ? `<div class="hm-st">${pic("cycle", 44)}<span><b>${daysLeft === 1 ? "יום אחרון" : daysLeft + " ימים"}</b><small>${cycleDay() > 1 ? "עד המשכורת" : "עד סוף החודש"}</small></span></div>` : ""}
+        <button class="hm-st" id="sealBtn" aria-label="מעבר למעקב חיסכון: ${money(r.savingEff)} ${r.savedActual != null ? "הועברו לחיסכון" : "לחיסכון"}">${pic("target", 44)}<span><b>${money(r.savingEff)}</b><small>${r.savedActual != null ? "הועברו לחיסכון" : "לחיסכון"}</small></span></button>
+      </div>`;
   return `
     ${greetHTML()}
     ${install}
@@ -5189,7 +5173,7 @@ function homeHTML(){
     ${estNudge}
     ${bkNudge}
     ${preStart}
-    <section class="hero2 hm ${avail < 0 ? "over" : ""}" aria-label="מצב החודש">
+    ${isCurrent && bankSt() && bankSt().at ? bankHeroHTML(statsHTML) : `    <section class="hero2 hm ${avail < 0 ? "over" : ""}" aria-label="מצב החודש">
       <div class="hm-top">
         <div class="hm-label">${avail < 0 ? "חריגה ב" + monthNameOf(ym) : isCurrent ? "נשאר להוציא עד " + shortDate(cycleEnd(ym)) : "נשאר ב" + monthNameOf(ym)}${qh("hero", true)}</div>
         <div class="h2-num" data-count="${Math.round(avail)}">${smoney(avail)}</div>
@@ -5198,14 +5182,10 @@ function homeHTML(){
         <div class="h2-bar" aria-hidden="true"><i class="sp" style="width:${Math.max(0, usedRatio - savRatio)*100}%"></i><i class="sv" style="width:${savRatio*100}%"></i>${avail > 0 ? `<i class="rm"></i>` : ""}</div>
         <div class="h2-legend"><span><i class="sp"></i>הוצאות</span><span><i class="sv"></i>חיסכון</span><span><i class="rm"></i>נשאר</span></div>
       </div>
-      <div class="hm-stats">
-        ${isCurrent && avail >= 0 ? `<div class="hm-st">${pic("daily", 44)}<span><b>${daysLeft === 1 ? smoney(avail) : money(Math.floor(avail / daysLeft))}</b><small>${daysLeft === 1 ? "להיום" : "בערך ליום"}</small></span></div>` : ""}
-        ${isCurrent ? `<div class="hm-st">${pic("cycle", 44)}<span><b>${daysLeft === 1 ? "יום אחרון" : daysLeft + " ימים"}</b><small>${cycleDay() > 1 ? "עד המשכורת" : "עד סוף החודש"}</small></span></div>` : ""}
-        <button class="hm-st" id="sealBtn" aria-label="מעבר למעקב חיסכון: ${money(r.savingEff)} ${r.savedActual != null ? "הועברו לחיסכון" : "לחיסכון"}">${pic("target", 44)}<span><b>${money(r.savingEff)}</b><small>${r.savedActual != null ? "הועברו לחיסכון" : "לחיסכון"}</small></span></button>
-      </div>
+${statsHTML}
     </section>
+    ${isCurrent ? bankCtaHTML() : ""}`}
 
-    ${isCurrent ? bankHTML() : ""}
 
     ${spendBarsHTML(r)}
 
@@ -5845,7 +5825,7 @@ function openOnceIncomeSheet(id){
     <input class="field" type="date" id="oDate" value="${l && l.date ? l.date : isoOf(new Date())}">
     <label class="lbl" for="oNote">הערה (לא חובה)</label>
     <input class="field" id="oNote" value="${l ? esc(l.note || "") : ""}" placeholder="למשל מאבא">
-    <p class="hint">הכסף נרשם כהתקבל ונכנס מיד ל״נשאר להוציא״ של ${monthNameOf(ui.month)}. הוא לא עובר לחודש הבא.</p>
+    <p class="hint">הכסף נרשם כהתקבל, ונכנס מיד ל״נשאר להוציא״ של ${monthNameOf(ui.month)}${bankSt() && bankSt().at ? " וליתרה בעו״ש" : ""}.</p>
     <div class="err" id="sErr"></div>
     <div class="actions">${l ? `<button class="btn btn-danger" id="oDel">מחיקה</button>` : `<button class="btn btn-ghost" id="oBack">חזרה</button>`}<button class="btn btn-primary" id="oSave">שמירה</button></div>`);
   if(!l) setTimeout(() => document.getElementById("oAmt").focus(), 280);
@@ -5863,7 +5843,7 @@ function openOnceIncomeSheet(id){
     const name = src === "other" ? (document.getElementById("oName").value.trim() || "הכנסה נוספת") : incSrc(src).l;
     const data = { name, plan:v, actual:v, once:true, src, date:document.getElementById("oDate").value || isoOf(new Date()), note:document.getElementById("oNote").value.trim(), day:null };
     if(l) Object.assign(l, data); else m.lines.income.push(Object.assign({ id:uid() }, data));
-    save(); back(); toast(l ? "השינוי נשמר" : `${money(v)} נוספו ל״נשאר להוציא״`);
+    save(); back(); toast(l ? "השינוי נשמר" : `${money(v)} נוספו ${bankSt() && bankSt().at ? "לעו״ש" : "ל״נשאר להוציא״"}`);
   };
 }
 function amtOf(l){ return l.actual != null ? l.actual : (l.plan || ""); }
