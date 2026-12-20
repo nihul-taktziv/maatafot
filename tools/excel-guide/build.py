@@ -9,7 +9,7 @@ cells), with numbered markers that match the explanations next to it.
 
 Run both again whenever budget-planning.xlsx changes.
 """
-import datetime, html, re
+import base64, datetime, html, re
 from pathlib import Path
 import openpyxl
 from openpyxl.utils import get_column_letter, column_index_from_string
@@ -301,9 +301,8 @@ sheet("9", "9 מה מזינים באתר", "מה מזינים באתר: העתק
 
 
 # ---------------------------------------------------------------- page html
-LOGO = ('<svg viewBox="11 8 98 98" aria-hidden="true">'
-        '<defs><clipPath id="LGc"><rect x="0" y="0" width="120" height="48"/></clipPath></defs> <rect x="15" y="40" width="86" height="62" rx="12" fill="#2242FB"/> <rect x="15" y="40" width="86" height="13" rx="10" fill="#5C76FB"/> <rect x="20" y="43.5" width="76" height="6" rx="3" fill="#121C66"/> <g clip-path="url(#LGc)"> <g transform="translate(0 4) rotate(-13 44 34)"><rect x="23" y="15" width="42" height="40" rx="8.5" fill="#2BE6BD"/><path d="M44 24.5v19M34.5 34h19" stroke="#0B1230" stroke-width="7" stroke-linecap="round"/></g> <g transform="translate(0 4) rotate(15 80 36)"><rect x="59" y="17" width="42" height="40" rx="8.5" fill="#FDC41E"/><path d="M70 34h20" stroke="#0B1230" stroke-width="7" stroke-linecap="round"/></g> </g> <rect x="15" y="48" width="86" height="5" fill="#5C76FB"/> <path d="M37 93V61.3H62V80M72.4 57.3V79.5Q72.4 88.7 63.2 88.7H50.6V67.5" fill="none" stroke="#FFFFFF" stroke-width="8.4"/> <rect x="81" y="64" width="25" height="19" rx="9.5" fill="#0B1230"/> <circle cx="91" cy="73.5" r="4.2" fill="#FFFFFF"/>'
-        '</svg>')
+LOGO_FILE = Path(__file__).resolve().parent.parent.parent / "ic" / "logo3d.webp"
+LOGO = '<img alt="" src="data:image/webp;base64,' + base64.b64encode(LOGO_FILE.read_bytes()).decode() + '">'
 
 blocks = []  # (html, new_page_before)
 
