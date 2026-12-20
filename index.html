@@ -628,7 +628,11 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .sp-legend span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-legend b{font-weight:700;white-space:nowrap}
 .sp-legend .sp-none{color:var(--ink-2);font-size:13.5px}
-.sp-dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+/* dots from the design: a glossy ball in the item's color, a thin white ring and a soft halo of the same color */
+.sp-dot{--c:#9AA1B8;width:13px;height:13px;border-radius:50%;flex:none;display:inline-block;margin:4px;
+  background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 45%),
+    linear-gradient(150deg, color-mix(in srgb, var(--c) 78%, #FFFFFF) 0%, var(--c) 50%, color-mix(in srgb, var(--c) 72%, #000000) 100%);
+  box-shadow:0 0 0 1.5px var(--surface), 0 0 0 4.5px color-mix(in srgb, var(--c) 22%, transparent)}
 .sp-fixed{margin-top:14px;border-top:1px solid var(--line)}
 .sp-fixed + .sp-fixed{margin-top:0}
 .grp-h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;color:var(--ink-2);margin:0;padding:14px 18px 8px;background:var(--paper-2, transparent);border-top:1px solid var(--line)}
@@ -2086,7 +2090,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 90;
+const APP_VERSION = 91;
 const WHATS_NEW = [
   { v:90, ic:"palette", t:"עוד אייקונים", d:"אייקונים חדשים לכרית ביטחון, יעד חיסכון, ביטוח בריאות, טיפוח, מטבח, מקרר, טיפות עיניים, מדרסים ומנויים כמו YouTube Premium, Free TV ו-SMART." },
   { v:88, ic:"sparkles", t:"לוגו חדש", d:"הלוגו החדש מופיע עכשיו בראש כל דף ובמסך הפתיחה." },
@@ -4469,7 +4473,7 @@ function spendBarsHTML(r){
   const tot = fmt(total), dot = tot.indexOf(".");
   const ctrSize = Math.min(34, Math.round(34 * 150 / ((tot.length * 0.6 + 1.2) * 34) * 10) / 10);
   const pct = v => Math.round(v / total * 100);
-  const legend = varItems.length ? varItems.map(x => `<li><i class="sp-dot" style="background:${x.color}"></i><span>${esc(x.name)}</span><b>${money(x.amount)}</b></li>`).join("")
+  const legend = varItems.length ? varItems.map(x => `<li><i class="sp-dot" style="--c:${x.color}"></i><span>${esc(x.name)}</span><b>${money(x.amount)}</b></li>`).join("")
     : `<li class="sp-none">עוד אין הוצאות משתנות החודש</li>`;
   return `
     <section class="card spend" aria-label="לאן הלך הכסף">
@@ -4495,7 +4499,7 @@ function spendBarsHTML(r){
         return `
       <details class="sp-fixed" ${g === "fixed" ? "open" : ""}>
         <summary><span>${label}</span><b class="${xs.some(x => x.est) ? "est" : ""}">${money(sum(xs))}</b>${ICONS.next}</summary>
-        <ul>${xs.map(x => `<li><i class="sp-dot" style="background:${x.color}"></i><span>${esc(x.name)}</span><b class="${x.est ? "est" : ""}">${money(x.amount)}</b></li>`).join("")}</ul>
+        <ul>${xs.map(x => `<li><i class="sp-dot" style="--c:${x.color}"></i><span>${esc(x.name)}</span><b class="${x.est ? "est" : ""}">${money(x.amount)}</b></li>`).join("")}</ul>
       </details>`; }).join("")}
     </section>`;
 }
