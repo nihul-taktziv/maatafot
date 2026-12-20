@@ -68,4 +68,4 @@ The app icons (`icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-51
 
 ## Color icons (ic/)
 
-The color icons in `ic/` (navigation bar, settings, categories, loans and debts) were designed by the owner, Binyamin Ambaw, with the help of ChatGPT (OpenAI). Under OpenAI's terms of use, the rights in that output belong to the user. The files are cut from the owner's design images without redrawing. They are part of this project and are covered by `LICENSE` (all rights reserved). The desktop file `maatafot.html` embeds the same images.
+The color icons in `ic/` (navigation bar, settings, categories, loans and debts) were designed by the owner, Binyamin Ambaw, with the help of ChatGPT (OpenAI). Under OpenAI's terms of use, the rights in that output belong to the user. The files are cut from the owner's design images without redrawing. They are part of this project and are covered by `LICENSE` (all rights reserved). The desktop file `maatafot.html` embeds the same images. The icons `add` and `report` are converted from the SVG files in the owner's design guide, with no change to the drawing.

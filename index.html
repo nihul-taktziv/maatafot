@@ -617,6 +617,9 @@ main{padding:4px 16px 32px}
 .wf-an{background:color-mix(in srgb, #5560F0 10%, var(--surface));border-radius:18px;padding:12px 14px}
 .wf-an .pic{width:48px;height:48px;flex:none}
 @media (max-width:360px){ .hm .h2-num{font-size:42px} .hm-st b{font-size:16px} .hm-st .pic{width:34px;height:34px} .wc-pic{width:76px;height:76px} .wc-t b{font-size:28px} }
+.wl-points .wp-ic{background:#fff !important}
+.wl-points .wp-ic .pic{width:34px;height:34px}
+img.pic.pl-ic{width:22px;height:22px;flex:none;vertical-align:-5px}
 /* ---------- home: cards ---------- */
 .card-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
 .card-head h2{margin:0}
@@ -702,10 +705,13 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .grp-h span{font-weight:600}
 .ts-groups{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--ink-2)}
 .ts-groups span{display:inline-flex;align-items:center;gap:6px}
-.fu-dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block;background:var(--seal)}
-.fu-dot.inst{background:#D2531A}.fu-dot.loan{background:#7A3BE6}.fu-dot.fixed{background:#2F4FD0}
+.fu-dot{--c:var(--seal);width:11px;height:11px;border-radius:50%;flex:none;display:inline-block;margin:3px;
+  background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 45%),
+    linear-gradient(150deg, color-mix(in srgb, var(--c) 78%, #FFFFFF) 0%, var(--c) 50%, color-mix(in srgb, var(--c) 72%, #000000) 100%);
+  box-shadow:0 0 0 1.5px var(--surface), 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent)}
+.fu-dot.inst{--c:#D2531A}.fu-dot.loan{--c:#7A3BE6}.fu-dot.fixed{--c:#2F4FD0}
 .fu{margin-top:16px}
-.fu-dot.var{background:#008C7A}
+.fu-dot.var{--c:#008C7A}
 .fc-sub{margin-top:6px;font-size:14px;opacity:.9}
 .fc-chart{width:100%;height:auto;display:block;margin-top:6px}
 .fc-chart .fc-line{fill:none;stroke:var(--ok);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
@@ -754,7 +760,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .fu-year span{font-size:14px;color:var(--ink-2)}.fu-year span b{color:var(--ok);font-weight:700}
 .fu-later{margin-top:18px}.fu-later h3{font-size:15px;color:var(--ink-2)}
 .fu-what{font-size:14px;color:var(--ink)}.fu-what small{display:block;font-size:13px;color:var(--ink-2)}
-.fu-dot.mix{background:linear-gradient(90deg,#D2531A 50%,#7A3BE6 50%)}
+.fu-dot.mix{--c:#A43A80;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 45%),linear-gradient(90deg,#D2531A 50%,#7A3BE6 50%)}
 .st-no{color:var(--rose-ink);font-weight:600}
 .yr-long{margin-top:16px}
 .db-group{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 4px 8px}
@@ -1002,7 +1008,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .cavg{grid-column:2 / 4;font-size:12px;color:var(--ink-2);margin-top:-4px}
 .cavg.roll{display:inline-flex;align-items:center;gap:5px;color:var(--seal)}
 .tgl-row small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
-.fu-dot.event{background:#B5179E}
+.fu-dot.event{--c:#B5179E}
 .pl-list{display:flex;flex-direction:column;margin:0 -4px 10px}
 .pl-row{display:flex;align-items:center;gap:12px;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:right;cursor:pointer;width:100%}
 .pl-row:last-child{border-bottom:0}
@@ -1034,7 +1040,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .pp-go span b{display:inline-flex;align-items:center;gap:7px;font-weight:600}
 .pp-go span small{font-size:12.5px;color:var(--ink-2);font-weight:400}
 .pl-amt.pos{color:var(--seal)}
-.fu-dot.tax{background:#8A6D1F}
+.fu-dot.tax{--c:#8A6D1F}
 .pl-ic.ch{background:var(--seal-soft, #E9EDFB);color:var(--seal)}
 .pl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pl-main b{font-weight:600;font-size:15px}
@@ -1499,7 +1505,7 @@ function appLogo(id, cls){ return pic("logo3d", 96, cls || "app-logo"); }
 function pic(k, size, cls){ const z = size || 24; return `<img class="pic${cls ? " " + cls : ""}" src="${(window.__IC && window.__IC[k]) || "ic/" + k + ".webp"}" width="${z}" height="${z}" alt="" aria-hidden="true" decoding="async">`; }
 const PIC_KEYS = new Set("car home grocery fuel fastfood clothes health cinema salary business bonus giftmoney phone tv aichat rent electric water study appliance furniture internet restaurant fun club hotel vacation mortgage carloan bankloan privateloan installments standing creditcard overdraft debtpay owedme late debtdone safety target kitchen fridge insurance eyedrops insoles perfume freetv youtube smart".split(" "));
 /* lucide names that have a matching picture in the design */
-const PIC_ALIAS = { "calendar-check":"cycle", "calendar-days":"cycle", "compass":"tour", "sparkles":"whatsnew", "shield":"privacy", "shield-check":"insurance", "landmark":"bankloan",
+const PIC_ALIAS = { "piggy-bank":"piggy", "pen-line":"editbudget", "circle-check":"debtdone", "calculator":"report", "triangle-alert":"late", "file-spreadsheet":"report", "chart-pie":"chart", "zap":"add", "receipt":"nav-exp", "house":"home", "calendar-check":"cycle", "calendar-days":"cycle", "compass":"tour", "sparkles":"whatsnew", "shield":"privacy", "shield-check":"insurance", "landmark":"bankloan",
   "lock":"lock", "chart-column":"chart", "circle-help":"help", "life-buoy":"backup", "smartphone":"install", "message-circle":"contact", "alarm-clock":"reminders",
   "user-round":"profile", "palette":"appearance", "book-open":"terms", "book-marked":"terms" };
 function svgIcon(n, size){ if(PIC_KEYS.has(n)) return pic(n, size); if(PIC_ALIAS[n]) return pic(PIC_ALIAS[n], size); return `<svg class="lic" viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n] || LUCIDE.tag}</svg>`; }
@@ -2162,8 +2168,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 94;
+const APP_VERSION = 95;
 const WHATS_NEW = [
+  { v:95, ic:"palette", t:"עוד אייקונים צבעוניים", d:"כפתורי ההוספה, העריכה והאזהרות קיבלו אייקונים צבעוניים, והנקודות ברשימות ההוצאות הקבועות עוצבו כמו בדף הבית." },
   { v:94, ic:"house", t:"דף בית בעיצוב חדש", d:"הכרטיס של כמה נשאר להוציא וסיכום החודש עוצבו מחדש: תקציב יומי, ימים עד המשכורת וחיסכון במבט אחד, והסכום שצפוי לעבור לחודש הבא בולט יותר." },
   { v:92, ic:"piggy-bank", t:"סיכום חיסכון חדש", d:"בדף חיסכון, הכרטיס של סך הכול בחיסכון מעוצב מחדש: הסכום הכולל למעלה, ומתחתיו קופות וטווח ארוך, כל אחד עם הסכום שנכנס אליו בחודש." },
   { v:90, ic:"palette", t:"עוד אייקונים", d:"אייקונים חדשים לכרית ביטחון, יעד חיסכון, ביטוח בריאות, טיפוח, מטבח, מקרר, טיפות עיניים, מדרסים ומנויים כמו YouTube Premium, Free TV ו-SMART." },
@@ -4420,7 +4427,7 @@ function tabBtn(id, label){
   return `<button class="tab" data-tab="${id}" ${ui.tab===id?'aria-current="page"':""}>${pic(k, 30)}<span>${label}</span></button>`;
 }
 
-const PLUS_SM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const PLUS_SM = pic("add", 20, "pl-ic");
 function lineStatus(sec, l){
   if(SECTIONS[sec].isIncome){
     if(l.actual == null) return { cls:"none", text:"טרם הוזן" };
@@ -4481,7 +4488,7 @@ function donutHTML(r){
   }).join("");
   const group = (title, items) => items.length ? `
     <li class="lg-head"><span>${title}</span><b>${money(items.reduce((a,x) => a + x.amount, 0))}</b></li>
-    ${items.map(s => `<li><i class="dot" style="background:${s.color}"></i><span>${esc(s.name)}</span><b>${money(s.amount)}</b></li>`).join("")}` : "";
+    ${items.map(s => `<li><i class="sp-dot" style="--c:${s.color}"></i><span>${esc(s.name)}</span><b>${money(s.amount)}</b></li>`).join("")}` : "";
   return `
     <section class="card chart" aria-label="לאן הלך הכסף">
       <h2>לאן הלך הכסף</h2>
@@ -4688,7 +4695,7 @@ function homeHTML(){
     <div class="sec-head sec-q"><h2>הכנסות${qh("rows")}</h2></div>
     <div class="list rows">
       <button class="row-link" id="editIncome">
-        <span class="rl-ic">${ICONS.budget}</span>
+        <span class="rl-ic">${pic("salary", 30)}</span>
         <span class="rl-main">הכנסות החודש<small>${incomeNote}</small></span>
         <b>${money(income)}</b>${ICONS.next}
       </button>
