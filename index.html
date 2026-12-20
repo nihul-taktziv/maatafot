@@ -572,6 +572,9 @@ main{padding:4px 16px 32px}
 .greet span{font-size:15px}
 .greet span i{font-style:normal;opacity:.7}
 .greet em{font-style:normal;font-weight:700;color:var(--seal)}
+.gr-avb{border:0;background:none;padding:0;margin:0;border-radius:50%;flex:none;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.gr-avb:active{transform:scale(.94)}
+.gr-avb:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
 .gr-av{width:58px;height:58px;border-radius:50%;background:var(--surface);display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgba(34,66,251,.12)}
 .hero2.hm{padding:0;background:var(--surface);color:var(--ink);box-shadow:0 10px 30px rgba(34,66,251,.14);overflow:hidden}
 .hero2.hm.over{background:var(--surface);box-shadow:0 10px 30px rgba(184,52,74,.16)}
@@ -2415,8 +2418,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 104;
+const APP_VERSION = 105;
 const WHATS_NEW = [
+  { v:105, ic:"profile", t:"תמונת הפרופיל בדף הבית", d:"התמונה עברה לצד ימין, ליד הברכה. לחיצה עליה פותחת את עריכת הפרופיל." },
   { v:103, ic:"landmark", t:"כל חודש עם אותו כרטיס עו״ש", d:"החודשים הבאים מציגים בדיוק את אותו כרטיס עו״ש כמו החודש הנוכחי: מה שצפוי להישאר מהחודש הקודם ביום חיוב האשראי, הצפי לחודש, הצפי בעו״ש, הפירוט והניתוח." },
   { v:102, ic:"landmark", t:"תחזית עו״ש לחודשים הבאים", d:"בחודש שעוד לא התחיל, הכרטיס מראה כמה צפוי בעו״ש ביום חיוב האשראי: מה שנשאר מהחודש הקודם, ועוד ההכנסות פחות ההוצאות הקבועות של החודש." },
   { v:101, ic:"landmark", t:"כרטיס עו״ש מסודר יותר", d:"הצפי בעו״ש מראה כמה יהיה בחשבון ביום חיוב האשראי, אחרי החיוב ועם המשכורת הבאה. משכורת שכבר נכנסה לא נספרת פעמיים. ניתוח החודש נמצא עכשיו בתוך כרטיס העו״ש, וכרטיס הסיכום הכפול ירד." },
@@ -2836,7 +2840,7 @@ function applyProfile(){
 function greetingWord(){ const h = new Date().getHours(); return h < 5 ? "לילה טוב" : h < 12 ? "בוקר טוב" : h < 17 ? "צהריים טובים" : h < 22 ? "ערב טוב" : "לילה טוב"; }
 function greetHTML(){
   const p = state.profile;
-  if(p && p.first) return `<div class="greet"><div class="gr-t"><b>${greetingWord()}, ${esc(p.first)} 👋</b>${p.focus ? `<span>${pic("target", 18)} המטרה שלך <i aria-hidden="true">•</i> <em>${FOCUS_TXT[p.focus]}</em></span>` : ""}</div>${avatarHTML(58, "gr-av")}</div>`;
+  if(p && p.first) return `<div class="greet"><button type="button" class="gr-avb" id="grProfile" aria-label="עריכת הפרופיל שלי">${avatarHTML(58, "gr-av")}</button><div class="gr-t"><b>${greetingWord()}, ${esc(p.first)} 👋</b>${p.focus ? `<span>${pic("target", 18)} המטרה שלך <i aria-hidden="true">•</i> <em>${FOCUS_TXT[p.focus]}</em></span>` : ""}</div></div>`;
   if(!state.profileDismissed) return `<button class="greet-card" id="profileCta"><span class="gc-ic">${svgIcon("sparkles")}</span><span class="gc-t"><b>ספרו לנו קצת עליכם</b><small>כמה שאלות קצרות, כדי שנתאים לכם את האפליקציה</small></span><i class="gc-x" id="profileX" role="button" aria-label="לא עכשיו">×</i></button>`;
   return "";
 }
@@ -6417,6 +6421,7 @@ function bindApp(){
   const bkNow = document.getElementById("bkNow"); if(bkNow) bkNow.onclick = doBackup;
   const wn = document.getElementById("whatsNew"); if(wn) wn.onclick = () => openWhatsNew(true);
   const ct = document.getElementById("contact"); if(ct) ct.onclick = openContactSheet;
+  const gp = document.getElementById("grProfile"); if(gp) gp.onclick = openProfileSheet;
   const pc = document.getElementById("profileCta"); if(pc) pc.onclick = e => { if(e.target.closest("#profileX")){ state.profileDismissed = true; save(); renderApp(); return; } openProfileSheet(); };
   const oc = document.getElementById("openCopy"); if(oc) oc.onclick = () => { openMonth(ui.month, false); renderApp(); toast(`${monthNameOf(ui.month)} נפתח`); };
   const oe = document.getElementById("openEmpty"); if(oe) oe.onclick = () => { openMonth(ui.month, true); renderApp(); toast(`${monthNameOf(ui.month)} נפתח`); };
