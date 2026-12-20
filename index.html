@@ -2466,7 +2466,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 109;
+const APP_VERSION = 110;
 const WHATS_NEW = [
   { v:108, ic:"landmark", t:"הכרטיסים שלי", d:"בהגדרות ← הכרטיסים שלי מגדירים את כרטיסי האשראי: שם, 4 ספרות אחרונות, צבע ויום החיוב מהבנק. בכל הוצאה בוחרים באיזה כרטיס שילמת, או מהבנק, מזומן או ביט. בדפי ההוצאות רואים את הכרטיס ליד כל הוצאה, והצפי בעו״ש מוריד כל כרטיס ביום החיוב שלו." },
   { v:107, ic:"lock", t:"קוד כניסה ומסך פתיחה", d:"מעכשיו נכנסים לאפליקציה רק עם קוד בן 4 ספרות. מי שעוד אין לו קוד יבחר אחד בכניסה הבאה. אחרי הקשת הקוד מופיע לחמש שניות מסך פתיחה עם הלוגו, ומתי הייתה הכניסה האחרונה." },
@@ -4539,6 +4539,12 @@ function periodText(c){
   if(c.to === c.from) return `ב${ymLabel(c.from)}`;
   return c.to.slice(0, 4) === c.from.slice(0, 4) ? `${monthNameOf(c.from)} עד ${ymLabel(c.to)}` : `${ymLabel(c.from)} עד ${ymLabel(c.to)}`;
 }
+function monthOptions(from, sel, n){
+  let out = "";
+  for(let i = 0, k = from; i < n; i++, k = shiftYM(k, 1)) out += `<option value="${k}" ${k === sel ? "selected" : ""}>${ymLabel(k)}</option>`;
+  return out;
+}
+function prepayLoans(){ return debts().filter(d => d.type === "loan" && !d.done && (d.payment || 0) > 0 && debtBalance(d) > 0); }
 function openPrepaySheet(evId, debtId){
   const ev = evId ? (state.events || []).find(e => e.id === evId) : null, cur = curYM();
   const loans = prepayLoans(); if(!loans.length && !ev) return;
