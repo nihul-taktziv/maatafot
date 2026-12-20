@@ -6,6 +6,7 @@ The desktop file opens by double-click with no server, so it:
 - sets window.__BUILD = "file"
 - drops the service worker registration
 - embeds the color icons from ic/ as data URIs (window.__IC)
+- embeds the Heebo font from fonts/ as a data URI
 
 Run from the repo root after every change to index.html:
     python3 tools/build-desktop.py
@@ -37,6 +38,11 @@ ic_script = "<script>window.__IC=" + json.dumps(icons, separators=(",", ":")) + 
 for name, block in (("head links", PWA_HEAD), ("service worker", SW)):
     if src.count(block) != 1:
         sys.exit(f"index.html: expected exactly one {name} block")
+
+FONT = 'url("fonts/heebo.woff2")'
+if src.count(FONT) != 1:
+    sys.exit("index.html: expected exactly one Heebo font url")
+src = src.replace(FONT, 'url("data:font/woff2;base64,' + base64.b64encode((root / "fonts" / "heebo.woff2").read_bytes()).decode() + '")')
 
 out = src.replace(PWA_HEAD, favicon + '\n<script>window.__BUILD="file";</script>\n' + ic_script).replace(SW, "")
 (root / "maatafot.html").write_text(out, encoding="utf-8")

@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ניהול פיננסי">
-<meta name="theme-color" content="#F4F6FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F2F6FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A0F1F" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -28,6 +28,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://nihul-taktziv.github.io/og.jpg">
 <style>
+@font-face{font-family:"Heebo";font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/heebo.woff2") format("woff2")}
 :root{
   --paper:#F5F7F4; --surface:#FFFFFF; --ink:#1E2A28; --ink-2:#5C6B68; --line:#E3E8E4;
   --kraft:#E9DBBF; --kraft-ink:#7A6440;
@@ -464,16 +465,16 @@ select.field{appearance:none;-webkit-appearance:none}
 
 /* ===================== Redesign: calm blue ===================== */
 :root{
-  --paper:#F4F6FB; --surface:#FFFFFF; --ink:#0F1530; --ink-2:#565E7A; --line:#E6EAF3;
-  --seal:#2242FB; --seal-soft:#E8ECFF; --on-seal:#FFFFFF;
-  --kraft:#E8ECFF; --kraft-ink:#2242FB;
-  --ok:#187A50; --ok-soft:#E4F4EC;
+  --paper:#F2F6FF; --surface:#FFFFFF; --ink:#10204B; --ink-2:#495871; --line:#E0E8FA;
+  --seal:#123BEC; --seal-soft:#E6ECFF; --on-seal:#FFFFFF;
+  --kraft:#E6ECFF; --kraft-ink:#123BEC;
+  --ok:#006D42; --ok-soft:#E4FAF2;
   --amber:#946010; --amber-soft:#FBF0DD;
-  --rose:#C83E50; --rose-soft:#FCE8EB; --rose-ink:#9B2335;
+  --rose:#C83E50; --rose-soft:#FFF0F1; --rose-ink:#A52B3C;
   --spent:#A3B3FF; --track:#ECEFF6; --fixed-bar:#96A3D6;
-  --hero-a:#1D39E0; --hero-b:#3A5AFA;
-  --shadow:0 1px 2px rgba(20,22,43,.04), 0 6px 20px rgba(20,22,43,.05);
-  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Hebrew", "Segoe UI", Roboto, "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
+  --hero-a:#1233DE; --hero-b:#3A5AFA;
+  --shadow:0 4px 18px rgba(16,32,75,.07), 0 1px 3px rgba(16,32,75,.04);
+  --font:"Heebo", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Hebrew", "Segoe UI", Roboto, "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -1300,7 +1301,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .ct-btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:14px;text-decoration:none;color:#fff}
 .ct-btn:active{opacity:.85}
 .ct-wa{background:#1FA855}
-.ct-mail{background:#2242FB}
+.ct-mail{background:#123BEC}
 .ob-main label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
 .ob-main .field{min-height:44px;padding:9px 10px;font-size:16px}
 .ob-main .mg-monthly{margin-top:8px}
@@ -1372,6 +1373,21 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .ov-ic{flex:none}
 .ov-ic .pic{width:64px;height:64px}
 .ov-ic .lic{width:40px;height:40px}
+/* v96: global look from the design guide */
+.card{border-radius:24px}
+.btn{border-radius:12px;min-height:48px}
+.sec-head h2{display:flex;align-items:center;gap:8px;font-weight:800}
+.sec-head h2::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--seal);flex:none}
+.card-head h2{font-weight:800}
+.wf{container-type:inline-size}
+@container (max-width:296px){
+  .wf .wf-tiles{grid-template-columns:1fr}
+  .wf .wf-tile{display:grid;grid-template-columns:44px 1fr auto;align-items:center;text-align:right;column-gap:10px;padding:10px 12px}
+  .wf .wf-tile .pic{grid-row:1/3;width:40px;height:40px;margin:0}
+  .wf .wf-tile b{grid-column:3;grid-row:1}
+  .wf .wf-tile small{grid-column:2/4;border-top:0;padding-top:0;margin-top:0}
+  .wc-pic{display:none}
+}
 @media (max-width:360px){ .tsum .ts-num{font-size:27px} }
 </style>
 </head>
@@ -2226,7 +2242,7 @@ function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen &&
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
 const APP_VERSION = 95;
 const WHATS_NEW = [
-  { v:95, ic:"palette", t:"עוד אייקונים צבעוניים", d:"כפתורי ההוספה, העריכה והאזהרות קיבלו אייקונים צבעוניים, והנקודות ברשימות ההוצאות הקבועות עוצבו כמו בדף הבית." },
+  { v:95, ic:"palette", t:"עיצוב חדש לכל האפליקציה", d:"גופן חדש, צבעים מעודכנים ואייקונים צבעוניים בכל המסכים. כרטיסי ההוצאות, החובות וניתוח החודש עוצבו מחדש, וחריגה מתקציב מוצגת בהודעה בולטת." },
   { v:94, ic:"house", t:"דף בית בעיצוב חדש", d:"הכרטיס של כמה נשאר להוציא וסיכום החודש עוצבו מחדש: תקציב יומי, ימים עד המשכורת וחיסכון במבט אחד, והסכום שצפוי לעבור לחודש הבא בולט יותר." },
   { v:92, ic:"piggy-bank", t:"סיכום חיסכון חדש", d:"בדף חיסכון, הכרטיס של סך הכול בחיסכון מעוצב מחדש: הסכום הכולל למעלה, ומתחתיו קופות וטווח ארוך, כל אחד עם הסכום שנכנס אליו בחודש." },
   { v:90, ic:"palette", t:"עוד אייקונים", d:"אייקונים חדשים לכרית ביטחון, יעד חיסכון, ביטוח בריאות, טיפוח, מטבח, מקרר, טיפות עיניים, מדרסים ומנויים כמו YouTube Premium, Free TV ו-SMART." },

@@ -58,7 +58,9 @@ SOFTWARE.
 
 The PDF guides embed the fonts Assistant (Copyright 2020 The Assistant Project Authors) and Rubik (Copyright 2015 The Rubik Project Authors), licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
 
-The app itself uses the fonts already installed on the device.
+## Heebo font (app)
+
+The app uses the font Heebo (Copyright 2014 The Heebo Project Authors, https://github.com/OdedEzer/heebo), licensed under the SIL Open Font License, Version 1.1. The font file is `fonts/heebo.woff2`, served from this site, and the full license text is in `fonts/OFL-Heebo.txt`. The desktop file `maatafot.html` embeds the same font.
 
 ## Logo
 
