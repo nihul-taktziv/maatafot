@@ -595,6 +595,14 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .sp-fixed + .sp-fixed{margin-top:0}
 .grp-h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;color:var(--ink-2);margin:0;padding:14px 18px 8px;background:var(--paper-2, transparent);border-top:1px solid var(--line)}
 .grp-h:first-child{border-top:0;padding-top:12px}
+.inc-sum{text-align:center;margin:-6px 0 12px;color:var(--ink-2);font-size:14.5px}
+.inc-sum b{color:var(--ink);font-weight:700}
+.inc-kinds{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px}
+.inc-kind{display:flex;align-items:center;gap:14px;width:100%;text-align:right;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit}
+.inc-kind .ik-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--seal-soft);color:var(--seal);flex:none}
+.inc-kind .ik-t{flex:1;display:flex;flex-direction:column;gap:2px}
+.inc-kind b{font-size:16px}.inc-kind small{font-size:13.5px;color:var(--ink-2)}
+.inc-kind > svg:last-child{width:18px;height:18px;color:var(--ink-2);flex:none}
 .grp-h span{font-weight:600}
 .ts-groups{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--ink-2)}
 .ts-groups span{display:inline-flex;align-items:center;gap:6px}
@@ -1400,7 +1408,7 @@ function cloneLines(lines){
   const out = {};
   const doneIds = new Set((state && state.debts || []).filter(d => d.done).map(d => d.id));
   const payOf = id => { const d = (state && state.debts || []).find(x => x.id === id); return d && d.type !== "overdraft" && d.payment > 0 ? d.payment : null; };
-  ["income","fixed","extra"].forEach(k => out[k] = (lines[k] || []).filter(l => !(l.debtId && doneIds.has(l.debtId)) && !l.eventId).map(l => Object.assign({ id:uid(), name:l.name, plan:(l.debtId && payOf(l.debtId)) || l.plan, actual:null, note:l.note || "", day:l.day || null }, l.debtId ? { debtId:l.debtId } : {}, l.chgId ? { chgId:l.chgId } : {}, l.biz ? { biz:true, bizPct:l.bizPct } : {})));
+  ["income","fixed","extra"].forEach(k => out[k] = (lines[k] || []).filter(l => !(l.debtId && doneIds.has(l.debtId)) && !l.eventId && !l.once).map(l => Object.assign({ id:uid(), name:l.name, plan:(l.debtId && payOf(l.debtId)) || l.plan, actual:null, note:l.note || "", day:l.day || null }, l.debtId ? { debtId:l.debtId } : {}, l.chgId ? { chgId:l.chgId } : {}, l.biz ? { biz:true, bizPct:l.bizPct } : {})));
   return out;
 }
 function defaultLines(income){
@@ -1901,7 +1909,7 @@ const COACH = {
     { sel:".spend, .chart", t:"לאן הלך הכסף", what:"כל ההוצאות של החודש, מהגדולה לקטנה.", why:"רואים מיד על מה יוצא הכי הרבה.", act:"סכום באפור עוד לא שולם בפועל, ונספר לפי התכנון." },
     { sel:".wf", t:"סיכום החודש", what:"הכנסות, חיסכון והוצאות: מה תכננתם ומה קרה בפועל.", why:"מראה אם התכנון של החודש מחזיק.", act:"בתחתית הכרטיס נמצא ניתוח החודש." },
     { sel:"#openSummary", t:"ניתוח החודש", what:"פירוט מלא: איפה חרגתם, כמה נחסך, והצעות לחודש הבא.", why:"כאן לומדים מהחודש ומשפרים את הבא.", act:"פותחים בסוף כל חודש, ומאשרים הצעות בלחיצה." },
-    { sel:"#editIncome", t:"הכנסות ויעד חיסכון", what:"ההכנסה של החודש ויעד החיסכון.", why:"מכאן מתחיל כל החישוב.", act:"כשהמשכורת נכנסת, לוחצים ומסמנים \"התקבל\"." },
+    { sel:"#editIncome", t:"הכנסות", what:"כל ההכנסות של החודש: עבודה קבועה, עסק וכסף נוסף כמו ביט או מענק.", why:"מכאן מתחיל כל החישוב.", act:"כשהמשכורת נכנסת, לוחצים ומסמנים \"התקבל\"." },
     { sel:"#fab", t:"הוספת הוצאה", what:"הכפתור שבו רושמים כל קנייה.", why:"מה שלא נרשם, לא נספר.", act:"סכום, \"על מה?\", קטגוריה ושמירה. כמה שניות." },
     { sel:"[data-tab=settings]", t:"הלכתם לאיבוד?", what:"הסיור, בלוני ההסבר ומדריך השימוש נמצאים תמיד בהגדרות.", why:"אפשר לחזור אליהם בכל רגע.", act:"הגדרות ← סיור היכרות, או ← איך משתמשים?" }
   ],
@@ -2019,8 +2027,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 79;
+const APP_VERSION = 80;
 const WHATS_NEW = [
+  { v:80, ic:"piggy-bank", t:"הכנסות מסודרות", d:"בדף הבית, ב״הכנסות״, ההכנסות מחולקות לעבודה קבועה, עסק וכסף נוסף לעו״ש. כסף מביט, העברה בנקאית, מענק או מילואים מוסיפים בכמה לחיצות, והוא נכנס מיד ל״נשאר להוציא״. את יעד החיסכון קובעים עכשיו בדף חיסכון." },
   { v:79, ic:"circle-check", t:"בלי כרטיס יתרה בעו״ש", d:"הכרטיס של היתרה בעו״ש הוסר מדף הבית. כסף נוסף שנכנס, כמו ביט או מענק, מוסיפים ב״הכנסות החודש״, והוא נכנס ל״נשאר להוציא״." },
   { v:78, ic:"calendar-check", t:"בלי דף תחזית", d:"דף התחזית בחיסכון הוסר. התכנון של השנה (הוצאות והכנסות חד־פעמיות ושינויים לתקופה) נמצא בתחתית דף הוצאות." },
   { v:76, ic:"calendar-days", t:"מה שנשאר עובר לחודש הבא", d:"כמו בעו״ש: מה שנשאר בסוף החודש מצטרף ל״נשאר להוציא״ של החודש הבא, וחריגה עוברת כמינוס. בתחילת כל חודש אפשר לבחור אם להשאיר את הסכום, להעביר אותו לחיסכון או לקופה. החיסכון של החודש הוא מה ששמתם בצד: היעד וההפקדות לקופות." },
@@ -2156,7 +2165,7 @@ document.addEventListener("keydown", e => { if(coach && e.key === "Escape") endC
 
 /* ================= ? HELP BALLOONS ================= */
 const HELP = {
-  rows:   ["הכנסות ויעד חיסכון", "ההכנסה של החודש והסכום שנשמר בצד לפני ההוצאות. לחיצה על שורה: עדכון ההכנסה בפועל, או שינוי היעד לחודש הזה."],
+  rows:   ["הכנסות", "כל ההכנסות של החודש, בשלושה סוגים: עבודה קבועה (משכורת), עסק (עצמאי), וכסף נוסף לעו״ש כמו ביט, העברה בנקאית או מענק. כסף נוסף נרשם רק לחודש הזה ונכנס מיד ל״נשאר להוציא״. את החיסכון קובעים בדף חיסכון."],
   cats:   ["קטגוריות", "לכל סוג הוצאה משתנה יש תקציב חודשי. הפס מתמלא כשמוסיפים הוצאות, ומתחת רואים כמה נשאר. לחיצה על קטגוריה: ההוצאות שלה ושינוי התקציב."],
   list:   ["כל ההוצאות", "כל ההוצאות של החודש, משתנות וקבועות. אפשר לחפש לפי שם, לסנן לפי קטגוריה ולמיין לפי תאריך או סכום. לחיצה על הוצאה: עריכה או מחיקה."],
   sc:     ["חיסכון לפי חודש", "עמודה לכל חודש: ירוק חודש שעמד ביעד, כחול חודש שנחסך בו פחות, ומקווקו החיסכון הצפוי בחודש הנוכחי. הקו הכתום הוא היעד החודשי."],
@@ -4445,7 +4454,8 @@ function homeHTML(){
       <span><b>הגיע זמן לגיבוי</b>${state.lastBackup ? `הגיבוי האחרון היה לפני ${daysSince(state.lastBackup)} ימים.` : "עוד לא נשמר גיבוי של הנתונים."}</span>
       <span class="go">לגיבוי</span>
     </button>` : "";
-  const incomeNote = (r.incomeAct > 0 ? "לפי מה שנכנס בפועל" : "לפי התכנון") + (r.bizHold > 0 ? `, מתוכן ${money(r.bizHold)} בצד למס` : "");
+  const incL = m.lines.income, incGot = incL.reduce((a, l) => a + (l.actual || 0), 0), incWait = incL.filter(l => l.actual == null && (l.plan || 0) > 0);
+  const incomeNote = (!incWait.length ? (incGot > 0 ? "הכול התקבל" : "עוד אין הכנסות") : incGot > 0 ? `התקבלו ${money(incGot)} מתוך ${money(income)}` : incWait.length === 1 ? `עוד לא התקבל: ${esc(incWait[0].name)}` : `עוד לא התקבלו ${incWait.length} הכנסות`) + (r.bizHold > 0 ? `, ${money(r.bizHold)} בצד למס` : "");
   const preStart = ym < curYM() && !isTracked(ym) ? `
     <button class="nudge" id="preStart">
       <span><b>${monthNameOf(ym)} לפני שהתחלתם</b>החיסכון של החודש הזה לא נספר לבד. חסכתם בו? לחצו והזינו כמה.</span>
@@ -4473,17 +4483,12 @@ function homeHTML(){
 
     ${summaryCardHTML(r, ym)}
 
-    <div class="sec-head sec-q"><h2>הכנסות ויעד חיסכון${qh("rows")}</h2></div>
+    <div class="sec-head sec-q"><h2>הכנסות${qh("rows")}</h2></div>
     <div class="list rows">
       <button class="row-link" id="editIncome">
         <span class="rl-ic">${ICONS.budget}</span>
         <span class="rl-main">הכנסות החודש<small>${incomeNote}</small></span>
         <b>${money(income)}</b>${ICONS.next}
-      </button>
-      <button class="row-link" id="editSaving">
-        <span class="rl-ic">${ICONS.saving}</span>
-        <span class="rl-main">יעד חיסכון<small>נשמר בצד לפני כל ההוצאות</small></span>
-        <b>${money(m.saving)}</b>${ICONS.next}
       </button>
     </div>`;
 }
@@ -4591,6 +4596,7 @@ function emptyMonthHTML(){
 }
 
 function lineMeta(k, l, ym){
+  if(k === "income" && l.once){ const d = l.date ? new Date(l.date + "T12:00:00") : null; return { cls:"ok", text:`התקבל${d ? " ב-" + shortDate(d) : ""}${l.src && l.src !== "other" && l.name !== incSrc(l.src).l ? " · " + incSrc(l.src).l : ""}${l.note ? " · " + esc(l.note) : ""}` }; }
   const cd = k === "income" ? null : chargeDate(ym, l.day);
   const today = new Date(); today.setHours(0,0,0,0);
   if(l.actual != null){
@@ -4615,11 +4621,11 @@ function lineRowHTML(k, l, paidLabel){
   const amt = paid ? l.actual : (l.plan || 0);
   return `
     <div class="frow ${paid ? "is-paid" : ""}${k === "income" ? "" : " no-chk"}">
-      ${k !== "income" ? "" : canPay ? `<button class="chk" data-paid="${k}:${l.id}" aria-label="סימון ${esc(l.name)} כ${paidLabel}"></button>`
+      ${k !== "income" ? "" : l.once ? `<span class="chk on" aria-hidden="true">${CHECK}</span>` : canPay ? `<button class="chk" data-paid="${k}:${l.id}" aria-label="סימון ${esc(l.name)} כ${paidLabel}"></button>`
         : paid ? `<button class="chk on" data-unpaid="${k}:${l.id}" aria-label="ביטול הסימון של ${esc(l.name)}">${CHECK}</button>`
         : `<span class="chk off"></span>`}
       <button class="fmain" data-line="${k}:${l.id}">
-        <span class="cico">${(() => { const d = l.debtId && (state.debts || []).find(x => x.id === l.debtId); return d ? DEBT_TYPES[d.type].ic : iconFor(l.name); })()}</span>
+        <span class="cico">${(() => { const d = l.debtId && (state.debts || []).find(x => x.id === l.debtId); return d ? DEBT_TYPES[d.type].ic : l.once ? svgIcon(incSrc(l.src).ic) : k === "income" && ICON_MAP.every(([re]) => !re.test(l.name || "")) ? svgIcon(l.biz ? "chart-pie" : "briefcase") : iconFor(l.name); })()}</span>
         <span class="cmain"><b>${esc(l.name)}</b><small class="st-${meta.cls}">${meta.text}</small></span>
         <span class="camt"><b class="${paid ? "" : "est"}">${amt ? money(amt) : "–"}</b>${l.biz && k === "income" ? `<small>${money(bizHoldOf(l, true))} בצד למס</small>` : paid && l.actual !== (l.plan || 0) && l.plan ? `<small>תכנון ${money(l.plan)}</small>` : ""}</span>
       </button>
@@ -5047,22 +5053,81 @@ function incomeDiffPrompt(l, ym){
   };
   document.getElementById("bnKeep").onclick = () => { closeSheet(); toast(`${fmt(diff)} ₪ נוספו למה שנשאר להוציא החודש`); };
 }
+/* ---------- income: regular work, a business, and extra money that comes in once ---------- */
+const INC_SRC = [
+  { k:"bit", l:"ביט", ic:"smartphone" }, { k:"paybox", l:"פייבוקס", ic:"smartphone" }, { k:"transfer", l:"העברה בנקאית", ic:"landmark" },
+  { k:"grant", l:"מענק", ic:"gift" }, { k:"reserve", l:"מילואים", ic:"shield" }, { k:"taxback", l:"החזר מס", ic:"receipt" }, { k:"other", l:"אחר", ic:"piggy-bank" }];
+function incSrc(k){ return INC_SRC.find(x => x.k === k) || INC_SRC[INC_SRC.length - 1]; }
+function incKind(l){ return l.once || l.eventId ? "once" : l.biz ? "biz" : "work"; }
+const INC_KINDS = [
+  ["work", "עבודה קבועה", "briefcase", "משכורת שנכנסת כל חודש"],
+  ["biz", "עסק (עצמאי)", "chart-pie", "הכנסה מהעסק. חלק ממנה נשמר בצד למס"],
+  ["once", "כסף נוסף לעו״ש", "piggy-bank", "ביט, העברה בנקאית, מענק או מילואים. רק לחודש הזה"]];
 function openIncomeSheet(){
-  const m = monthData(ui.month);
+  const m = monthData(ui.month), L = m.lines.income;
+  const amt = l => l.actual != null ? l.actual : (l.plan || 0);
+  const got = L.reduce((a, l) => a + (l.actual || 0), 0), all = L.reduce((a, l) => a + amt(l), 0);
+  const sec = ([k, label]) => { const ls = L.filter(l => incKind(l) === k); if(!ls.length) return "";
+    return `<h3 class="grp-h">${label}<span>${money(ls.reduce((a, l) => a + amt(l), 0))}</span></h3>${ls.map(l => lineRowHTML("income", l, "התקבל")).join("")}`; };
   showSheet(`
     <h3 id="sheetTitle">הכנסות ${monthNameOf(ui.month)}</h3>
+    ${L.length ? `<p class="inc-sum">צפוי <b>${money(all)}</b> · התקבל <b>${money(got)}</b></p>` : ""}
     <div class="list" style="box-shadow:none">
-      ${m.lines.income.map(l => lineRowHTML("income", l, "התקבל")).join("") || `<div class="empty">אין מקורות הכנסה.</div>`}
-      <button class="addline" id="incAdd">${PLUS_SM}הוספת מקור הכנסה</button>
+      ${INC_KINDS.map(sec).join("") || `<div class="empty">אין הכנסות.</div>`}
+      <button class="addline" id="incAdd">${PLUS_SM}הוספת הכנסה</button>
     </div>
-    <label class="switch inc-var"><span>ההכנסה שלי משתנה מחודש לחודש<small class="hint" style="display:block;margin:0">מתכננים לפי החודש הנמוך. כשמסמנים "התקבל", מזינים כמה נכנס בפועל.</small></span><input type="checkbox" id="incVar" ${state.incomeVariable ? "checked" : ""}></label>
+    ${L.some(l => incKind(l) === "work") ? `<label class="switch inc-var"><span>המשכורת שלי משתנה מחודש לחודש<small class="hint" style="display:block;margin:0">מתכננים לפי החודש הנמוך. כשמסמנים "התקבל", מזינים כמה נכנס בפועל.</small></span><input type="checkbox" id="incVar" ${state.incomeVariable ? "checked" : ""}><i aria-hidden="true"></i></label>` : ""}
     <div class="actions"><button class="btn btn-ghost" id="sCancel">סגירה</button></div>`);
-  const iv = document.getElementById("incVar"); if(iv) iv.onchange = () => { state.incomeVariable = iv.checked; save(); toast(iv.checked ? "מעכשיו, בסימון \"התקבל\" תתבקשו להזין כמה נכנס" : "הכנסה קבועה: \"התקבל\" מסמן את הסכום המתוכנן"); };
+  const iv = document.getElementById("incVar"); if(iv) iv.onchange = () => { state.incomeVariable = iv.checked; save(); toast(iv.checked ? "מעכשיו, בסימון \"התקבל\" תתבקשו להזין כמה נכנס" : "הכנסה קבועה: \"התקבל\" רושם את הסכום המתוכנן"); };
   document.querySelectorAll('#sheet [data-line]').forEach(b => b.onclick = () => openLineSheet("income", b.dataset.line.split(":")[1]));
   document.querySelectorAll('#sheet [data-paid]').forEach(b => b.onclick = () => markPaid(b.dataset.paid, true));
   document.querySelectorAll('#sheet [data-unpaid]').forEach(b => b.onclick = () => markUnpaid(b.dataset.unpaid, true));
-  document.getElementById("incAdd").onclick = () => openLineSheet("income");
+  document.getElementById("incAdd").onclick = openIncomeKindSheet;
 }
+function openIncomeKindSheet(){
+  showSheet(`
+    <h3 id="sheetTitle">איזו הכנסה להוסיף?</h3>
+    <div class="inc-kinds">${INC_KINDS.map(([k, label, ic, d]) => `
+      <button type="button" class="inc-kind" data-ik="${k}"><span class="ik-ic">${svgIcon(ic, 22)}</span><span class="ik-t"><b>${label}</b><small>${d}</small></span>${ICONS.next}</button>`).join("")}</div>
+    <div class="actions"><button class="btn btn-ghost" id="ikBack">חזרה</button></div>`);
+  document.getElementById("ikBack").onclick = openIncomeSheet;
+  document.querySelectorAll("#sheet [data-ik]").forEach(b => b.onclick = () => b.dataset.ik === "once" ? openOnceIncomeSheet() : openLineSheet("income", null, { kind:b.dataset.ik }));
+}
+function openOnceIncomeSheet(id){
+  const m = monthData(ui.month), l = id ? m.lines.income.find(x => x.id === id) : null;
+  let src = l ? (l.src || "other") : "bit";
+  showSheet(`
+    <h3 id="sheetTitle">${l ? "עריכת כסף נוסף" : "כסף נוסף לעו״ש"}</h3>
+    <div class="amount"><input id="oAmt" inputmode="decimal" placeholder="0" value="${l ? amtOf(l) : ""}" aria-label="סכום"><span>₪</span></div>
+    <span class="lbl" id="oSrcL">מאיפה הכסף</span>
+    <div class="chips" role="radiogroup" aria-labelledby="oSrcL">${INC_SRC.map(x => `<button type="button" class="chip" role="radio" data-os="${x.k}" aria-checked="${x.k === src}">${svgIcon(x.ic, 16)} ${x.l}</button>`).join("")}</div>
+    <div id="oNameW" ${src === "other" ? "" : "hidden"}><label class="lbl" for="oName">שם</label><input class="field" id="oName" value="${l && src === "other" ? esc(l.name) : ""}" placeholder="למשל מכירה ביד 2"></div>
+    <label class="lbl" for="oDate">תאריך</label>
+    <input class="field" type="date" id="oDate" value="${l && l.date ? l.date : isoOf(new Date())}">
+    <label class="lbl" for="oNote">הערה (לא חובה)</label>
+    <input class="field" id="oNote" value="${l ? esc(l.note || "") : ""}" placeholder="למשל מאבא">
+    <p class="hint">הכסף נרשם כהתקבל ונכנס מיד ל״נשאר להוציא״ של ${monthNameOf(ui.month)}. הוא לא עובר לחודש הבא.</p>
+    <div class="err" id="sErr"></div>
+    <div class="actions">${l ? `<button class="btn btn-danger" id="oDel">מחיקה</button>` : `<button class="btn btn-ghost" id="oBack">חזרה</button>`}<button class="btn btn-primary" id="oSave">שמירה</button></div>`);
+  if(!l) setTimeout(() => document.getElementById("oAmt").focus(), 280);
+  const back = () => { renderApp(); openIncomeSheet(); };
+  const ob = document.getElementById("oBack"); if(ob) ob.onclick = openIncomeKindSheet;
+  document.querySelectorAll("#sheet [data-os]").forEach(b => b.onclick = () => {
+    src = b.dataset.os; document.querySelectorAll("#sheet [data-os]").forEach(x => x.setAttribute("aria-checked", x === b ? "true" : "false"));
+    document.getElementById("oNameW").hidden = src !== "other";
+  });
+  const del = document.getElementById("oDel");
+  if(del) armDelete(del, "למחוק?", () => { m.lines.income = m.lines.income.filter(x => x.id !== l.id); save(); back(); toast("נמחק"); });
+  document.getElementById("oSave").onclick = () => {
+    const v = Math.round(num(document.getElementById("oAmt").value) * 100) / 100;
+    if(!(v > 0)){ document.getElementById("sErr").textContent = "הזינו את הסכום שנכנס"; return; }
+    const name = src === "other" ? (document.getElementById("oName").value.trim() || "הכנסה נוספת") : incSrc(src).l;
+    const data = { name, plan:v, actual:v, once:true, src, date:document.getElementById("oDate").value || isoOf(new Date()), note:document.getElementById("oNote").value.trim(), day:null };
+    if(l) Object.assign(l, data); else m.lines.income.push(Object.assign({ id:uid() }, data));
+    save(); back(); toast(l ? "השינוי נשמר" : `${money(v)} נוספו ל״נשאר להוציא״`);
+  };
+}
+function amtOf(l){ return l.actual != null ? l.actual : (l.plan || ""); }
 
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -5695,21 +5760,23 @@ function showSheet(html){
 function armDelete(btn, label, fn){
   btn.onclick = () => { if(!btn.dataset.armed){ btn.dataset.armed = "1"; btn.textContent = label; return; } fn(); };
 }
-function openLineSheet(k, id){
+function openLineSheet(k, id, opt){
   const S = SECTIONS[k], m = monthData(ui.month);
   const l = id ? m.lines[k].find(x => x.id === id) : null;
+  if(k === "income" && l && l.once){ openOnceIncomeSheet(l.id); return; }
+  const kind = S.isIncome ? (l ? incKind(l) : (opt && opt.kind) || "work") : null;
   const sheet = showSheet(`
-    <h3 id="sheetTitle">${l ? "עריכה" : S.add}</h3>
+    <h3 id="sheetTitle">${l ? "עריכה" : kind === "biz" ? "הכנסה מעסק" : kind === "work" ? "עבודה קבועה" : S.add}</h3>
     <label class="lbl" for="lName">שם</label>
-    <input class="field" id="lName" value="${l ? esc(l.name) : ""}" placeholder="${S.isIncome ? "למשל עבודה נוספת" : "למשל ארנונה"}">
+    <input class="field" id="lName" value="${l ? esc(l.name) : ""}" placeholder="${kind === "biz" ? "למשל העסק שלי" : S.isIncome ? "למשל משכורת" : "למשל ארנונה"}">
     <div class="row2" style="grid-template-columns:1fr 1fr">
       <div><label class="lbl" for="lPlan">תכנון לחודש</label><input class="field" id="lPlan" inputmode="decimal" placeholder="₪" value="${l && l.plan ? l.plan : ""}"></div>
       <div><label class="lbl" for="lAct">בפועל</label><input class="field" id="lAct" inputmode="decimal" placeholder="טרם הוזן" value="${l && l.actual != null ? l.actual : ""}"></div>
     </div>
-    ${S.isIncome ? "" : `<label class="lbl" for="lDay">יום חיוב בחודש (לא חובה)</label>
+    ${`<label class="lbl" for="lDay">${S.isIncome ? "באיזה יום בחודש היא נכנסת (לא חובה)" : "יום חיוב בחודש (לא חובה)"}</label>
     <select class="field" id="lDay"><option value="">לא מוגדר</option>${Array.from({length:31}, (_, i) => `<option value="${i+1}" ${l && l.day === i+1 ? "selected" : ""}>${i+1} בחודש</option>`).join("")}</select>`}
-    ${S.isIncome ? `<label class="tgl-row"><input type="checkbox" id="lBiz" ${l && l.biz ? "checked" : ""}><span>הכנסה מעסק (עצמאי)<small>חלק מההכנסה נשמר בצד למס הכנסה ולביטוח לאומי, ולא נספר ככסף פנוי.</small></span></label>
-    <div id="lBizWrap" ${l && l.biz ? "" : "hidden"}><label class="lbl" for="lBizPct">כמה אחוז לשמור בצד</label><input class="field" id="lBizPct" inputmode="decimal" value="${l && l.bizPct != null ? l.bizPct : BIZ_PCT}"><p class="hint">ההמלצה הרגילה היא כ-40%. רואה החשבון יכול לומר לכם את האחוז המדויק.</p></div>` : ""}
+    ${S.isIncome ? `<label class="tgl-row"><input type="checkbox" id="lBiz" ${kind === "biz" ? "checked" : ""}><span>הכנסה מעסק (עצמאי)<small>חלק מההכנסה נשמר בצד למס הכנסה ולביטוח לאומי, ולא נספר ככסף פנוי.</small></span></label>
+    <div id="lBizWrap" ${kind === "biz" ? "" : "hidden"}><label class="lbl" for="lBizPct">כמה אחוז לשמור בצד</label><input class="field" id="lBizPct" inputmode="decimal" value="${l && l.bizPct != null ? l.bizPct : BIZ_PCT}"><p class="hint">ההמלצה הרגילה היא כ-40%. רואה החשבון יכול לומר לכם את האחוז המדויק.</p></div>` : ""}
     <p class="hint">${S.isIncome ? "את הסכום בפועל מזינים כשהכסף נכנס לחשבון." : "משאירים ריק עד שהתשלום יורד. עד אז נספר הסכום המתוכנן."}</p>
     <label class="lbl" for="lNote">הערה (לא חובה)</label>
     <input class="field" id="lNote" value="${l ? esc(l.note || "") : ""}">
@@ -5736,7 +5803,7 @@ function openLineSheet(k, id){
     if(l && l.eventId){ const ev = (state.events || []).find(e => e.id === l.eventId); if(ev){ ev.name = data.name; if(data.plan > 0) ev.amount = data.plan; } }
     save(); closeSheet(); renderApp();
     if(k === "income" && l && data.actual != null && data.actual !== wasAct) incomeDiffPrompt(l, ui.month);
-    else toast(l ? "השינוי נשמר" : "השורה נוספה");
+    else { if(k === "income") openIncomeSheet(); toast(l ? "השינוי נשמר" : k === "income" ? "ההכנסה נוספה" : "השורה נוספה"); }
   };
 }
 function openEnvSheet(catId){
