@@ -2879,7 +2879,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 112;
+const APP_VERSION = 113;
 const WHATS_NEW = [
   { v:112, ic:"chart-pie", t:"קטגוריות וצבעים בכל האפליקציה", d:"דף הבית, ההוצאות המשתנות והקבועות מחולקים עכשיו לפי אותן 10 קטגוריות, כל אחת בצבע ובאייקון משלה. כל הוצאה מסומנת בנקודה בצבע הקטגוריה שלה. במשתנות, היעד של כל קטגוריה מופיע בתוך השורה שלה. לחיצה על קטגוריה בדף הבית פותחת אותה בפירוט." },
   { v:111, ic:"chart-pie", t:"לאן הלך הכסף", d:"בהוצאות ← פירוט יש עכשיו תרשים של כל החיובים בחודש לפי 10 קטגוריות, כל אחת עם צבע ואייקון: קבועות, משתנות, עסקאות בתשלומים והלוואות. אפשר לראות לפי קטגוריה, לפי סוג הוצאה, או לפי תאריך כמו קודם. הקטגוריה נבחרת לפי השם, ואפשר לשנות אותה בעריכה." },
@@ -5131,6 +5131,7 @@ window.addEventListener("popstate", () => {
   } finally { nav.fromPop = false; navReconcile(); }
 });
 function renderApp(){
+  if(document.scrollingElement && document.scrollingElement.scrollTop) document.scrollingElement.scrollTop = 0;
   { const sh = document.getElementById("sheet"); if(sh && sh.classList.contains("open") && !nav.fromPop) navDrop("sheet"); }
   navSync();
   if(coach){ coach = null; }
@@ -6177,10 +6178,16 @@ function openMcatGuide(){
       <span class="mfe-sample"><span aria-hidden="true" class="mfe-dot"></span><span class="mfe-meta">${c.n}</span></span></li>`).join("")}</ul>
     <div class="actions" style="margin-top:8px"><button class="btn btn-primary" id="sCancel">סגירה</button></div>`);
 }
+/* Scroll only the content area (main). scrollIntoView would also move the page itself and leave it shifted up. */
+function mfeScrollTo(el, smooth){
+  const mn = document.getElementById("main"); if(!mn || !el) return;
+  const top = mn.scrollTop + el.getBoundingClientRect().top - mn.getBoundingClientRect().top - 8;
+  if(smooth && mn.scrollTo) mn.scrollTo({ top, behavior:"smooth" }); else mn.scrollTop = top;
+}
 function bindWhere(){
   const root = app;
   const goCat = k => { ui.tab = "budget"; ui.expTab = "list"; ui.mfeMode = "categories"; ui.mfeSel = k; setOpen("mf-all-" + k, true); renderApp();
-    const t = document.getElementById("mf-all-" + k + "-t"); if(t){ t.focus({ preventScroll:true }); t.scrollIntoView({ block:"start" }); } };
+    const t = document.getElementById("mf-all-" + k + "-t"); if(t){ t.focus({ preventScroll:true }); mfeScrollTo(t, false); } };
   root.querySelectorAll("[data-mfgo]").forEach(b => b.onclick = () => goCat(b.dataset.mfgo));
   const setOpen = (id, v) => { ui.mfeOpen = ui.mfeOpen || {}; ui.mfeOpen[id] = !!v; };
   const keep = fn => { const mn = document.getElementById("main"), y = mn ? mn.scrollTop : 0; fn(); renderApp(); const m2 = document.getElementById("main"); if(m2) m2.scrollTop = y; };
@@ -6197,7 +6204,7 @@ function bindWhere(){
     const k = p.dataset.mfCategory, id = "mf-all-" + k;
     ui.mfeMode = "categories"; ui.mfeSel = k; setOpen(id, true); renderApp();
     const t = document.getElementById(id + "-t");
-    if(t){ t.focus({ preventScroll:true }); t.scrollIntoView({ block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+    if(t){ t.focus({ preventScroll:true }); mfeScrollTo(t, !matchMedia("(prefers-reduced-motion: reduce)").matches); }
   });
   root.querySelectorAll("[data-mfo]").forEach(b => b.onclick = () => {
     const [t, a, c] = b.dataset.mfo.split(":");
