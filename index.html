@@ -1345,6 +1345,33 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .lsearch input:focus{border-color:var(--seal);box-shadow:0 0 0 3px color-mix(in srgb, var(--seal) 25%, transparent)}
 .fchip{min-height:40px;box-shadow:none;border:1.5px solid var(--line)}
 .fchip[aria-pressed="true"]{border-color:var(--seal)}
+.db-hero .db-img{width:96px;height:96px;margin:-4px 0 -8px}
+.yt-bot.one{grid-template-columns:1fr}
+.db-msg{margin:0 14px 14px;padding:10px 12px;border-radius:12px;background:var(--seal-soft);color:var(--ink);font-size:14px;line-height:1.5}
+.yr-total .yt-bot + .db-msg{margin-top:0}
+.yt-top + .db-msg{margin-top:14px}
+.sm-hero.hm2{padding:0;background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 10px 30px rgba(34,66,251,.14)}
+.sm-hero.hm2.over{background:var(--surface);box-shadow:0 10px 30px rgba(184,52,74,.16)}
+.sm-hero.hm2 .hm-top{text-align:center}
+.sm-hero.hm2.over .hm-top{background:linear-gradient(160deg, #DE6475, #B8344A)}
+.sm-hero.hm2 .h2-label{font-size:16px;font-weight:600;opacity:1}
+.sm-hero.hm2 .h2-label .qh{margin-inline-start:6px;vertical-align:-3px}
+.sm-hero.hm2 .sm-title{font-size:30px;font-weight:800;margin:6px 0 4px}
+.hm-st > span b bdi{white-space:nowrap}
+.sm-hero.hm2 .hm-st{flex-direction:column;gap:4px;text-align:center}
+.sm-hero.hm2 .hm-st span{align-items:center}
+.sm-hero.hm2 .hm-st .pic{width:34px;height:34px}
+.sm-h{justify-content:flex-start;align-items:center;gap:10px}
+.sm-h .pic{width:40px;height:40px;flex:none}
+.sm-h > span{margin-inline-start:auto}
+.ov-alert{display:flex;align-items:center;gap:12px;background:var(--rose-soft);color:var(--rose-ink, var(--rose));border-radius:16px;padding:14px 16px;margin:0 0 10px}
+.ov-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.ov-t b{font-size:16px;font-weight:800}
+.ov-amt{font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.6px}
+.ov-t small{font-size:13.5px}
+.ov-ic{flex:none}
+.ov-ic .pic{width:64px;height:64px}
+.ov-ic .lic{width:40px;height:40px}
 @media (max-width:360px){ .tsum .ts-num{font-size:27px} }
 </style>
 </head>
@@ -3534,11 +3561,17 @@ function debtsHTML(){
   };
   return `
     <div class="pot-pills" role="group" aria-label="סוג החוב">${tabs.map(([k, l, ic]) => `<button type="button" data-dbt="${k}" aria-pressed="${k === tab}">${svgIcon(ic, 18)}<span>${l}</span></button>`).join("")}</div>
-    <section class="yr db-hero">
-      <div class="yr-label">${T[3]}${qh("yrdebt", true)}</div>
-      <div class="yr-num">${money(total)}</div>
-      <div class="yr-of">${monthly ? `החזרים חודשיים: ${money(monthly)}` : ""}${grand !== total ? `${monthly ? " · " : ""}סך כל החובות: ${money(grand)}` : ""}</div>
-      ${down >= 1 ? `<div class="yr-msg">סך כל החובות ירד ב-${money(down)} מאז ${monthNameOf(series[0].k)}. ממשיכים ככה.</div>` : `<div class="yr-msg">כל תשלום שמסומן "שולם" בהוצאות הקבועות מוריד את היתרה כאן.</div>`}
+    <section class="yr db-hero yr-total">
+      <div class="yt-top">
+        <div class="yt-txt"><div class="yr-label">${T[3]}${qh("yrdebt", true)}</div>
+        <div class="yr-num">${money(total)}</div></div>
+        ${pic(tab === "installments" ? "payments" : tab === "loan" ? "loan" : "overdraft", 96, "yt-coins db-img")}
+      </div>
+      ${monthly || grand !== total ? `<div class="yt-bot${monthly && grand !== total ? "" : " one"}">
+        ${monthly ? `<div class="yt-col"><span class="yt-h">${pic("cycle", 30)}החזר חודשי</span><b>${money(monthly)}</b><small>בחודש</small></div>` : ""}
+        ${grand !== total ? `<div class="yt-col"><span class="yt-h">${pic("chart", 30)}כל החובות</span><b>${money(grand)}</b><small>בכל הסוגים</small></div>` : ""}
+      </div>` : ""}
+      <div class="db-msg">${down >= 1 ? `<span>סך כל החובות ירד ב-${money(down)} מאז ${monthNameOf(series[0].k)}. ממשיכים ככה.</span>` : `<span>כל תשלום שמסומן "שולם" בהוצאות הקבועות מוריד את היתרה כאן.</span>`}</div>
     </section>
     ${series.length >= 2 ? `<section class="card" style="margin-top:14px"><div class="card-head"><h2>החובות לאורך זמן${qh("debtch")}</h2></div>${lineChartSVG(series)}</section>` : ""}
     <div class="sec-head"><h2>החובות שלי${qh("debts")}</h2><button class="link-btn" id="addDebt" data-newdt="${tab}">${PLUS_SM}${T[5]}</button></div>
@@ -5159,20 +5192,27 @@ function monthSummaryHTML(ym){
       <span class="cmain"><b>${esc(x.c.name)}</b><small>הוצאו ${money(x.used)} מתוך ${money(x.budget)}</small></span>
       <span class="camt"><b class="${x.diff > 0 ? "st-over" : "st-ok"}">${fmt(Math.abs(x.diff))} ₪</b><small>${x.diff > 0 ? "חריגה" : "נשאר"}</small></span>
     </div>`;
+  const ovAlert = x => `
+    <div class="ov-alert">
+      <div class="ov-t"><b>חריגה מתקציב ה${esc(x.c.name)}</b><span class="ov-amt">${money(x.diff)}</span><small>התקציב היה ${money(x.budget)}. בפועל הוצאתם ${money(x.used)}.</small></div>
+      <span class="ov-ic">${iconFor(x.c.name)}</span>
+    </div>`;
   const nextName = monthNameOf(shiftYM(ym, 1));
   return `
-    <section class="sm-hero ${ok ? "" : "over"}">
-      <div class="h2-label">${cur ? "ניתוח ביניים, " + mName : "ניתוח " + mName}${qh("smhero", true)}<small>${cur ? "החודש עוד לא נגמר" : rangeLabel(ym)}</small></div>
-      <div class="sm-title">${ok ? "עמדת בתקציב" : "חרגת מהתקציב ב-" + money(d.diff)}</div>
-      <div class="sm-grid">
-        <div><span>הוצאות בפועל</span><b>${money(d.spent)}</b></div>
-        <div><span>תכנון</span><b>${money(d.planned)}</b></div>
-        <div><span>נשאר</span><b>${smoney(d.r.avail)}</b></div>
+    <section class="sm-hero hm2 ${ok ? "" : "over"}">
+      <div class="hm-top">
+        <div class="h2-label">${cur ? "ניתוח ביניים, " + mName : "ניתוח " + mName}${qh("smhero", true)}<small>${cur ? "החודש עוד לא נגמר" : rangeLabel(ym)}</small></div>
+        <div class="sm-title">${ok ? "עמדת בתקציב" : "חרגת מהתקציב ב-" + money(d.diff)}</div>
+      </div>
+      <div class="hm-stats">
+        <div class="hm-st">${pic("nav-exp", 36)}<span><b>${money(d.spent)}</b><small>הוצאות בפועל</small></span></div>
+        <div class="hm-st">${pic("editbudget", 36)}<span><b>${money(d.planned)}</b><small>תכנון</small></span></div>
+        <div class="hm-st">${pic("wallet", 36)}<span><b>${smoney(d.r.avail)}</b><small>נשאר</small></span></div>
       </div>
     </section>
 
     <section class="card sm-card" data-c="sm-save">
-      <div class="card-head"><h2>חיסכון${qh("smsave")}</h2><span>יעד ${money(m.saving)}</span></div>
+      <div class="card-head sm-h">${pic("piggy", 40)}<h2>חיסכון${qh("smsave")}</h2><span>יעד ${money(m.saving)}</span></div>
       ${(() => {
         const r = d.r, manual = m.savedActual != null;
         const val = manual ? m.savedActual : r.autoSaved;
@@ -5194,20 +5234,20 @@ function monthSummaryHTML(ym){
     ${overdraftSummaryHTML(ym)}
 
     <section class="card sm-card" data-c="sm-cats">
-      <div class="card-head"><h2>קטגוריות${qh("smcats")}</h2><span>${over.length ? (over.length === 1 ? "אחת בחריגה" : over.length + " בחריגה") : "אין חריגות"}</span></div>
-      ${d.cats.filter(x => x.budget > 0).length ? `<div class="list flat">${over.concat(under).map(catRow).join("")}</div>` : `<p class="hint">לא הוגדרו יעדים לקטגוריות.</p>`}
+      <div class="card-head sm-h">${pic("wallet", 40)}<h2>קטגוריות${qh("smcats")}</h2><span>${over.length ? (over.length === 1 ? "אחת בחריגה" : over.length + " בחריגה") : "אין חריגות"}</span></div>
+      ${d.cats.filter(x => x.budget > 0).length ? `${over.map(ovAlert).join("")}${under.length ? `<div class="list flat">${under.map(catRow).join("")}</div>` : ""}` : `<p class="hint">לא הוגדרו יעדים לקטגוריות.</p>`}
       ${d.prevCmp ? `<p class="sm-cmp">${d.prevCmp.diff === 0 ? `בהוצאות המשתנות הוצאת בדיוק כמו ב${d.prevCmp.name}.` : d.prevCmp.diff < 0 ? `בהוצאות המשתנות הוצאת <b class="st-ok">${money(-d.prevCmp.diff)} פחות</b> מאשר ב${d.prevCmp.name}.` : `בהוצאות המשתנות הוצאת <b class="st-over">${money(d.prevCmp.diff)} יותר</b> מאשר ב${d.prevCmp.name}.`}</p>` : ""}
     </section>
 
     ${d.fixedOver.length || (!cur && d.unpaid.length) ? `
     <section class="card sm-card">
-      <div class="card-head"><h2>הוצאות קבועות${qh("smfix")}</h2></div>
+      <div class="card-head sm-h">${pic("payments", 40)}<h2>הוצאות קבועות${qh("smfix")}</h2></div>
       ${d.fixedOver.map(l => `<p class="sm-line"><span>${iconFor(l.name)} ${esc(l.name)}</span><b class="st-over">${money(l.actual - l.plan)} יותר מהתכנון</b></p>`).join("")}
       ${!cur && d.unpaid.length ? `<p class="hint">${d.unpaid.length === 1 ? "תשלום אחד לא סומן כשולם" : d.unpaid.length + " תשלומים לא סומנו כשולמו"}: ${d.unpaid.map(l => esc(l.name)).join(", ")}. אם ירדו, כדאי לסמן אותם בדף ההוצאות.</p>` : ""}
     </section>` : ""}
 
     <section class="card sm-card" data-c="sm-sug">
-      <div class="card-head"><h2>מה לשנות ב${nextName}?${qh("smsug")}</h2></div>
+      <div class="card-head sm-h">${pic("insight", 40)}<h2>מה לשנות ב${nextName}?${qh("smsug")}</h2></div>
       ${d.sugg.length ? d.sugg.map(x => `
         <div class="sg">
           <p>${x.text}</p>
