@@ -2415,7 +2415,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 103;
+const APP_VERSION = 104;
 const WHATS_NEW = [
   { v:103, ic:"landmark", t:"כל חודש עם אותו כרטיס עו״ש", d:"החודשים הבאים מציגים בדיוק את אותו כרטיס עו״ש כמו החודש הנוכחי: מה שצפוי להישאר מהחודש הקודם ביום חיוב האשראי, הצפי לחודש, הצפי בעו״ש, הפירוט והניתוח." },
   { v:102, ic:"landmark", t:"תחזית עו״ש לחודשים הבאים", d:"בחודש שעוד לא התחיל, הכרטיס מראה כמה צפוי בעו״ש ביום חיוב האשראי: מה שנשאר מהחודש הקודם, ועוד ההכנסות פחות ההוצאות הקבועות של החודש." },
@@ -6158,12 +6158,12 @@ function settingsHTML(){
       ${tile('data-set="backup"', "backup", "גיבוי ושחזור", { t: bkVal, warn: due || never })}
       ${tile('data-set="lock" data-c="lock"', "lock", "נעילה בקוד", { t: lockOn() ? "פעילה" : "כבויה" })}
       ${tile('data-set="privacy"', "privacy", "פרטיות", { t: "רק במכשיר" })}
-      <h3 class="sg-h sg-amber sg-9">חודש ותזכורות</h3>
-      <h3 class="sg-h sg-green sg-3">תצוגה</h3>
-      ${tile('data-set="cycle"', "cycle", "חודש תקציבי", { t: cycleDay() === 1 ? "חודש קלנדרי" : `מתחיל ב-${cycleDay()}` })}
-      ${tile('data-set="rem"', "reminders", "תזכורות ביומן", { t: remVal })}
-      ${tile('id="goBudget"', "editbudget", "עריכת התקציב", { t: "בדף ההוצאות" })}
-      ${tile('data-set="theme"', "appearance", "מראה", { t: TH[state.theme || "auto"] })}
+      <h3 class="sg-h sg-amber sg-12">חודש ותזכורות</h3>
+      ${tile('data-set="cycle" class-w', "cycle", "חודש תקציבי", { t: cycleDay() === 1 ? "חודש קלנדרי" : `מתחיל ב-${cycleDay()}` })}
+      ${tile('data-set="rem" class-w', "reminders", "תזכורות ביומן", { t: remVal })}
+      ${tile('id="goBudget" class-w', "editbudget", "עריכת התקציב", { t: "בדף ההוצאות" })}
+      <h3 class="sg-h sg-green sg-12">תצוגה</h3>
+      ${tile('data-set="theme" class-w', "appearance", "מראה", { t: TH[state.theme || "auto"] })}
       <h3 class="sg-h sg-blue sg-12">עזרה ומידע</h3>
       ${tile('id="openHelp" class-w', "help", "איך משתמשים?", { t: "מדריך ושאלות" })}
       ${tile('id="whatsNew" class-w', "whatsnew", "מה חדש", { t: "עדכונים אחרונים" })}
