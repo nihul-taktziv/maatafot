@@ -580,11 +580,16 @@ main.anim .sc-bar{transform-box:fill-box;transform-origin:50% 100%;animation:col
 main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion: reduce){ main.anim .bar i,main.anim .cbar i,main.anim .ts-bar i,main.anim .sc-bar,main.anim .sp-donut{animation:none} }
 
-.sp-row{display:flex;align-items:center;gap:16px;margin-top:8px}
-.sp-donut{width:144px;height:144px;flex:none}
-.sp-num{font:700 15px var(--font);fill:var(--ink)}
-.sp-lbl{font:400 10px var(--font);fill:var(--ink-2)}
-.sp-side{flex:1;min-width:0}
+.sp-row{display:flex;flex-direction:column;gap:16px;margin-top:4px}
+.sp-ring{position:relative;width:min(100%,300px);aspect-ratio:1;margin:0 auto}
+.sp-donut{width:100%;height:100%;display:block}
+.sp-pct{font-weight:800;font-family:var(--font)}
+.sp-ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.sp-logo{width:46px;height:46px;margin-bottom:6px}
+.sp-num{font-weight:800;color:var(--ink);line-height:1.05;letter-spacing:-.5px;display:flex;align-items:center;gap:4px;direction:ltr}
+.sp-cur{font-size:.55em;font-weight:800}
+.sp-lbl{font-size:16px;color:var(--ink-2)}
+.sp-side{width:100%;min-width:0}
 .sp-sub{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink-2);margin-bottom:6px}
 .sp-sub b{font-weight:600}
 .sp-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
@@ -2031,8 +2036,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 84;
+const APP_VERSION = 85;
 const WHATS_NEW = [
+  { v:85, ic:"chart-pie", t:"גרף הוצאות חדש", d:"בדף הבית, ב״לאן הלך הכסף״, העיגול גדול וברור יותר: כל פרוסה מראה את האחוז שלה, ובמרכז מופיע סך ההוצאות." },
   { v:83, ic:"palette", t:"עיצוב חדש", d:"לוגו חדש וצבע כחול לכל האפליקציה. גם האייקון במסך הבית של הטלפון מתחלף. אם האייקון הישן עדיין מופיע, מוחקים את קיצור הדרך ומוסיפים אותו שוב." },
   { v:81, ic:"landmark", t:"חובות בשני כפתורים", d:"בדף חובות יש עכשיו כפתור לתשלומים וכפתור להלוואות, כל אחד עם הסכום וההחזר החודשי שלו. מחשבון הפירעון המוקדם נמצא בהלוואות." },
   { v:80, ic:"piggy-bank", t:"הכנסות מסודרות", d:"בדף הבית, ב״הכנסות״, ההכנסות מחולקות לעבודה קבועה, עסק וכסף נוסף לעו״ש. כסף מביט, העברה בנקאית, מענק או מילואים מוסיפים בכמה לחיצות, והוא נכנס מיד ל״נשאר להוציא״. את יעד החיסכון קובעים עכשיו בדף חיסכון." },
@@ -4297,6 +4303,19 @@ function lineStatus(sec, l){
 const PENCIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>';
 
 function monthNameOf(ym){ return MONTHS[Number(ym.slice(5))-1]; }
+/* donut slice: lighter start of the gradient, and a label color with enough contrast */
+function spGrad(hex){
+  const rgb = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const L = c => { const l = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
+  const c = rgb(hex), lite = c.map(v => Math.round(v + (255 - v) * 0.22));
+  const a = "#" + lite.map(v => v.toString(16).padStart(2, "0")).join("");
+  /* worst case over the gradient: white text vs the light end, dark text vs the dark end */
+  const onWhite = 1.05 / (L(lite) + 0.05), onDark = (L(c) + 0.05) / (0.0105 + 0.05);
+  const best = Math.max(onWhite, onDark);
+  /* mid tones reach 4.5:1 with neither, so white text gets a dark outline in the slice's own shade */
+  const halo = best < 4.5 ? "#" + c.map(v => Math.round(v * 0.45).toString(16).padStart(2, "0")).join("") : "";
+  return { a, text: halo || onWhite >= onDark ? "#FFFFFF" : "#0F1530", halo, min: best };
+}
 const FIXED_COLORS = ["#2F4FD0","#D2531A","#008C7A","#B02BC0","#1E8E46","#7A3BE6","#0A79B8","#CC2350"];
 function donutHTML(r){
   const m = r.m, fixedItems = [], varItems = [];
@@ -4370,14 +4389,29 @@ function spendBarsHTML(r){
   const all = varItems.concat(fixedItems), small = all.filter(x => x.amount / total < 0.02);
   const slices = all.filter(x => x.amount / total >= 0.02).map(x => ({ amount:x.amount, color:x.color }));
   if(small.length) slices.push({ amount:sum(small), color:"#9AA1B8" });
-  const ctr = fmt(Math.round(total)) + " ₪", ctrSize = Math.min(16, Math.round(66 / (ctr.length * 0.6) * 10) / 10);
-  const R = 44, C = 2 * Math.PI * R, gap = slices.length > 1 ? 1.6 : 0;
+  const CX = 150, RO = 140, RI = 94, RM = (RO + RI) / 2, CR = 6, GAP = slices.length > 1 ? 5 : 0;
+  const pt = (rad, ang) => [CX + rad * Math.sin(ang), CX - rad * Math.cos(ang)].map(v => +v.toFixed(2));
+  const pct1 = v => { const p = Math.round(v / total * 1000) / 10; return (p % 1 ? p.toFixed(1) : String(p)) + "%"; };
   let acc = 0;
-  const arcs = slices.map(x => {
-    const len = x.amount / total * C;
-    const a = `<circle r="${R}" cx="60" cy="60" fill="none" stroke-width="15" style="stroke:${x.color}" stroke-dasharray="${Math.max(0.6, len - gap)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;
-    acc += len; return a;
+  const arcs = slices.map((x, i) => {
+    const a0 = acc / total * 2 * Math.PI, a1 = (acc + x.amount) / total * 2 * Math.PI; acc += x.amount;
+    const mid = (a0 + a1) / 2, o = RO - CR, n = RI + CR, d = GAP / 2 + CR, g = spGrad(x.color);
+    let shape;
+    if(slices.length === 1) shape = `<circle cx="${CX}" cy="${CX}" r="${RM}" fill="none" stroke="url(#spg${i})" stroke-width="${RO - RI}"/>`;
+    else {
+      const off = rad => Math.asin(Math.min(1, d / rad)), big = v => v > Math.PI ? 1 : 0;
+      const s0o = Math.min(mid, a0 + off(o)), s1o = Math.max(mid, a1 - off(o)), s0i = Math.min(mid, a0 + off(n)), s1i = Math.max(mid, a1 - off(n));
+      shape = `<path d="M${pt(o, s0o)}A${o} ${o} 0 ${big(s1o - s0o)} 1 ${pt(o, s1o)}L${pt(n, s1i)}A${n} ${n} 0 ${big(s1i - s0i)} 0 ${pt(n, s0i)}Z" fill="url(#spg${i})" stroke="url(#spg${i})" stroke-width="${CR * 2}" stroke-linejoin="round"/>`;
+    }
+    const lbl = pct1(x.amount), arcLen = slices.length === 1 ? 999 : (a1 - a0) * RM - GAP - 4;
+    const across = (RO - RI - 8) / Math.max(0.01, Math.abs(Math.sin(mid)));
+    const fs = [15, 13, 11].find(f => lbl.length * f * 0.6 <= Math.min(arcLen, across));
+    const [lx, ly] = pt(RM, slices.length === 1 ? Math.PI / 2 : mid);
+    return shape + (fs ? `<text x="${lx}" y="${ly}" dy="${(fs * 0.35).toFixed(1)}" text-anchor="middle" direction="ltr" class="sp-pct" style="fill:${g.text};font-size:${fs}px${g.halo ? `;stroke:${g.halo};stroke-width:1.6px;paint-order:stroke;stroke-linejoin:round` : ""}">${lbl}</text>` : "");
   }).join("");
+  const grads = slices.map((x, i) => { const g = spGrad(x.color); return `<linearGradient id="spg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.a}"/><stop offset="1" stop-color="${x.color}"/></linearGradient>`; }).join("");
+  const tot = fmt(total), dot = tot.indexOf(".");
+  const ctrSize = Math.min(34, Math.round(34 * 150 / ((tot.length * 0.6 + 1.2) * 34) * 10) / 10);
   const pct = v => Math.round(v / total * 100);
   const legend = varItems.length ? varItems.map(x => `<li><i class="sp-dot" style="background:${x.color}"></i><span>${esc(x.name)}</span><b>${money(x.amount)}</b></li>`).join("")
     : `<li class="sp-none">עוד אין הוצאות משתנות החודש</li>`;
@@ -4385,12 +4419,17 @@ function spendBarsHTML(r){
     <section class="card spend" aria-label="לאן הלך הכסף">
       <div class="card-head"><h2>לאן הלך הכסף${qh("spend")}</h2><span>סך הכול ${money(total)}</span></div>
       <div class="sp-row">
-        <svg class="sp-donut" viewBox="0 0 120 120" role="img" aria-label="הוצאות משתנות ${pct(varTotal)}%${LINE_GROUPS.map(([g, label]) => { const v = sum(fixedItems.filter(x => x.g === g)); return v > 0 ? `, ${label} ${pct(v)}%` : ""; }).join("")}">
-          <circle r="${R}" cx="60" cy="60" fill="none" stroke-width="15" style="stroke:var(--track)"/>
-          ${arcs}
-          <text x="60" y="58" text-anchor="middle" direction="ltr" class="sp-num" style="font-size:${ctrSize}px">${ctr}</text>
-          <text x="60" y="74" text-anchor="middle" class="sp-lbl">סך ההוצאות</text>
-        </svg>
+        <div class="sp-ring">
+          <svg class="sp-donut" viewBox="0 0 300 300" role="img" aria-label="הוצאות משתנות ${pct(varTotal)}%${LINE_GROUPS.map(([g, label]) => { const v = sum(fixedItems.filter(x => x.g === g)); return v > 0 ? `, ${label} ${pct(v)}%` : ""; }).join("")}">
+            <defs>${grads}</defs>
+            ${arcs}
+          </svg>
+          <div class="sp-ctr" aria-hidden="true">
+            ${appLogo("sp", "sp-logo")}
+            <b class="sp-num" style="font-size:${ctrSize}px"><bdi>${tot}</bdi><span class="sp-cur">₪</span></b>
+            <span class="sp-lbl">סך ההוצאות</span>
+          </div>
+        </div>
         <div class="sp-side">
           <div class="sp-sub"><span>הוצאות משתנות</span><b>${money(varTotal)}</b></div>
           <ul class="sp-legend">${legend}</ul>
