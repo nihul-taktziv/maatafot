@@ -2021,9 +2021,10 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 78;
+const APP_VERSION = 79;
 const WHATS_NEW = [
-  { v:78, ic:"calendar-check", t:"בלי דף תחזית", d:"דף התחזית בחיסכון הוסר. היתרה בעו״ש נמצאת עכשיו בדף הבית, מתחת לסיכום החודש, והתכנון של השנה (הוצאות והכנסות חד־פעמיות ושינויים לתקופה) נמצא בתחתית דף הוצאות." },
+  { v:79, ic:"circle-check", t:"בלי כרטיס יתרה בעו״ש", d:"הכרטיס של היתרה בעו״ש הוסר מדף הבית. כסף נוסף שנכנס, כמו ביט או מענק, מוסיפים ב״הכנסות החודש״, והוא נכנס ל״נשאר להוציא״." },
+  { v:78, ic:"calendar-check", t:"בלי דף תחזית", d:"דף התחזית בחיסכון הוסר. התכנון של השנה (הוצאות והכנסות חד־פעמיות ושינויים לתקופה) נמצא בתחתית דף הוצאות." },
   { v:76, ic:"calendar-days", t:"מה שנשאר עובר לחודש הבא", d:"כמו בעו״ש: מה שנשאר בסוף החודש מצטרף ל״נשאר להוציא״ של החודש הבא, וחריגה עוברת כמינוס. בתחילת כל חודש אפשר לבחור אם להשאיר את הסכום, להעביר אותו לחיסכון או לקופה. החיסכון של החודש הוא מה ששמתם בצד: היעד וההפקדות לקופות." },
   { v:71, ic:"piggy-bank", t:"קופות חיסכון ודף חיסכון אחד", d:"חודשי ומטרות התאחדו לדף אחד: חיסכון. חדש: קופות לשימוש, כמו בגדים או תחזוקת רכב. לכל קופה הפקדה חודשית ויעד. היא אדומה עד שמגיעים ליעד וירוקה כשאפשר להשתמש בכסף. ההפקדה נספרת כחיסכון ולא כהוצאה, וקנייה מהקופה נרשמת בכפתור + ויורדת מהקופה. אפשר גם להפוך קטגוריה קיימת לקופה, בעריכת הקטגוריה." },
   { v:70, ic:"piggy-bank", t:"בלי קופות מצטברות", d:"כל הקטגוריות של ההוצאות המשתנות עובדות עכשיו אותו דבר, ושום סכום לא יורד מראש מ״נשאר להוציא״." },
@@ -2174,7 +2175,6 @@ const HELP = {
   wf:     ["סיכום החודש", "תכנון מול בפועל: הכנסות, פחות חיסכון, פחות הוצאות, שווה מה שנשאר. המספר הגדול זהה לזה שבראש הדף."],
   tsvar:  ["הוצאות משתנות", "כמה הוצאתם החודש בכל הקטגוריות, מתוך מה שתכננתם. לחיצה על קטגוריה מראה את ההוצאות שלה."],
   emfund: ["קרן חירום בחודשי מחיה", "חודש מחיה הוא ההוצאות המתוכננות שלכם בחודש: קבועות, הלוואות, תשלומים ותקציב ההוצאות המשתנות, בלי הוצאות חד־פעמיות. ההמלצה המקובלת היא קרן חירום של 3 עד 6 חודשי מחיה. בעריכת המטרה אפשר לבחור את היעד בחודשים, והסכום יחושב לבד."],
-  checking: ["יתרה בעו״ש", "מזינים כמה יש היום בעו״ש ואת הסכום שלא רוצים לרדת ממנו. היתרה בסוף החודש הזה מחושבת לפי מה שעוד צפוי להיכנס ולצאת, ובכל חודש אחריו: הכנסות, פחות הוצאות, פחות יעד החיסכון. זו הערכה לפי התכנון, וכדאי לעדכן את היתרה מדי פעם לפי אפליקציית הבנק."],
   fcplan: ["מה מתוכנן", "הוצאה או הכנסה חד־פעמית מופיעה רק בחודש שבחרתם. שינוי לתקופה משנה סכום של הוצאה משתנה, הוצאה קבועה או הכנסה מחודש מסוים, ואם בחרתם חודש סיום, אחריו חוזרים לסכום הקודם. חודשים שכבר עברו לא משתנים."],
   fcast:  ["תחזית שנתית", "כמה צפוי להישאר בכל חודש: ההכנסות פחות כל ההוצאות. בחודשים שעברו רואים מה קרה בפועל, ובחודשים הבאים את התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד שהן נגמרות. הקו המקווקו הוא יעד החיסכון החודשי, מצטבר."],
   freeup: ["מתי יתפנה כסף", "מסודר לפי שנים: באיזה חודש נגמרת כל עסקה בתשלומים וכל הלוואה, כמה כסף מתפנה מאותו חודש, ו״סה״כ״ הוא כמה מתפנה בחודש עד אז, לעומת היום. שנים רחוקות יותר מופיעות למטה, ב״בהמשך״. בהלוואה בריבית משתנה המועד הוא הערכה."],
@@ -3842,161 +3842,6 @@ function forecastMonth(ym){
   o.surplus = o.income - o.total;
   return o;
 }
-/* ---------- checking account: the balance today, and the lowest balance the person wants to keep ----------
-   End of this month = today's balance + income still to come − payments still to go − what is left of the variable budget − the saving not yet moved.
-   Each month after: + income − expenses − the saving target. */
-function checkingEnds(toYM){
-  const ck = state.checking; if(!ck || ck.bal == null) return null;
-  const cur = curYM(), r = calc(cur), m = r.m, out = {};
-  const inLeft = m.lines.income.filter(l => l.actual == null).reduce((a, l) => a + (l.plan || 0) - bizHoldOf(l, false), 0);
-  const outLeft = ["fixed","extra"].reduce((a, k) => a + m.lines[k].filter(l => l.actual == null).reduce((b, l) => b + (l.plan || 0), 0), 0);
-  let b = ck.bal + inLeft - outLeft - Math.max(0, r.envPlan - r.variable) - (m.savedActual == null ? (m.saving || 0) : 0) - r.kupot;
-  out[cur] = b;
-  for(let k = shiftYM(cur, 1), i = 0; k <= toYM && i < 120; k = shiftYM(k, 1), i++){ const f = forecastMonth(k); b += f.surplus - goalFor(k) - kupotDep(k); out[k] = b; }
-  return out;
-}
-function checkingCardHTML(){
-  const ck = state.checking, cur = curYM();
-  if(!ck || ck.bal == null) return `
-    <section class="card ck-card">
-      <div class="card-head"><h2>יתרה בעו״ש${qh("checking")}</h2></div>
-      <p class="hint" style="margin:0 0 12px">הזינו כמה יש היום בעו״ש, ומה הסכום שלא רוצים לרדת ממנו. האפליקציה תתריע מראש על חודש שבו היתרה צפויה לרדת מתחתיו.</p>
-      <button class="ob-adddebt" id="ckSet" style="margin:0">${PLUS_SM}הזנת יתרה ומינימום</button>
-    </section>`;
-  /* the next 12 months, from this month on */
-  const to = shiftYM(cur, 11), ends = checkingEnds(to) || {}, ks = Object.keys(ends).filter(k => k >= cur && k <= to).sort();
-  const mn = k => k.slice(0, 4) === cur.slice(0, 4) ? monthNameOf(k) : ymLabel(k);
-  if(!ks.length) return "";
-  const low = ks.reduce((a, k) => ends[k] < ends[a] ? k : a, ks[0]), min = ck.min || 0;
-  const below = ks.filter(k => ends[k] < min);
-  const stale = ck.asOf && ck.asOf.slice(0, 7) !== cur;
-  return `
-    <section class="card ck-card">
-      <div class="card-head"><h2>יתרה בעו״ש${qh("checking")}</h2><button class="link-btn" id="ckSet">עדכון</button></div>
-      <div class="ck-row"><span>היום</span><b class="${ck.bal < min ? "neg" : ""}">${ck.bal < 0 ? "−" : ""}${money(Math.abs(Math.round(ck.bal)))}</b></div>
-      <div class="ck-row"><span>הנקודה הנמוכה בשנה הקרובה</span><b class="${ends[low] < min ? "neg" : ""}">${ends[low] < 0 ? "−" : ""}${money(Math.abs(Math.round(ends[low])))}<small>סוף ${mn(low)}</small></b></div>
-      <div class="ck-row"><span>מינימום שקבעתם</span><b>${money(min)}</b></div>
-      ${funds().length && fundsBalance() > 0 ? `<p class="hint" style="margin:6px 0 0">${money(Math.round(fundsBalance()))} שמורים בקופות החיסכון. אם הם בעו״ש, הם חלק מהיתרה של היום, והחישוב לא סופר אותם ככסף פנוי.</p>` : ""}
-      ${below.length ? `<p class="wf-note over">${below.length > 3 ? `החל מסוף ${mn(below[0])}, ב-${below.length} חודשים בשנה הקרובה,` : `בסוף ${below.map(mn).join(", ")}`} היתרה צפויה לרדת מתחת ל-${money(min)}. כדאי להיערך מראש: להקטין הוצאה, להזיז תשלום או לחסוך פחות בחודש הזה.</p>`
-        : `<p class="wf-note ok">לפי התכנון, היתרה לא תרד מתחת ל-${money(min)} בשנה הקרובה.</p>`}
-      ${stale ? `<p class="hint" style="margin:8px 0 0">היתרה עודכנה ב${ymLabel(ck.asOf.slice(0, 7))}. כדאי לעדכן אותה לפי אפליקציית הבנק.</p>` : ""}
-    </section>`;
-}
-function openCheckingSheet(){
-  const ck = state.checking || {};
-  showSheet(`
-    <h3 id="sheetTitle">יתרה בעו״ש</h3>
-    <label class="lbl" for="ckBal">כמה יש היום בעו״ש</label>
-    <input class="field" id="ckBal" inputmode="decimal" placeholder="₪, אפשר גם מינוס: -1500" value="${ck.bal != null ? ck.bal : ""}">
-    <p class="hint">את היתרה רואים באפליקציית הבנק. במינוס? מזינים עם סימן מינוס.</p>
-    <label class="lbl" for="ckMin">לא לרדת מתחת ל</label>
-    <input class="field" id="ckMin" inputmode="decimal" placeholder="₪, למשל 2000" value="${ck.min != null ? ck.min : ""}">
-    <p class="hint">האפליקציה מחשבת את היתרה בסוף כל חודש: הכנסות, פחות הוצאות, פחות יעד החיסכון. היתרה נשמרת רק בטלפון שלכם.</p>
-    <div class="err" id="sErr" style="margin-top:8px"></div>
-    <div class="actions" style="margin-top:8px">
-      ${ck.bal != null ? `<button class="btn btn-danger" id="ckDel">מחיקה</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
-      <button class="btn btn-primary" id="ckSave">שמירה</button>
-    </div>`);
-  const del = document.getElementById("ckDel");
-  if(del) armDelete(del, "למחוק?", () => { delete state.checking; save(); closeSheet(); renderApp(); toast("היתרה נמחקה"); });
-  document.getElementById("ckSave").onclick = () => {
-    const raw = document.getElementById("ckBal").value.trim().replace(/[−–]/g, "-");
-    if(raw === ""){ document.getElementById("sErr").textContent = "הזינו את היתרה היום"; return; }
-    const neg = /^\s*-/.test(raw), bal = (neg ? -1 : 1) * num(raw.replace("-", ""));
-    state.checking = { bal, min: Math.max(0, num(document.getElementById("ckMin").value)), asOf: isoOf(new Date()) };
-    save(); closeSheet(); renderApp(); toast("נשמר");
-  };
-}
-function forecastHTML(){
-  const y = ui.year, cur = curYM();
-  let acc = 0, goalAcc = 0;
-  const rows = MONTHS.map((_, i) => {
-    const ym = y + "-" + pad(i + 1), f = forecastMonth(ym);
-    if(f.kind !== "none"){ acc += f.surplus; goalAcc += goalFor(ym); }
-    f.acc = acc; f.goalAcc = goalAcc; f.i = i; return f;
-  });
-  const live = rows.filter(f => f.kind !== "none");
-  if(!live.length) return `<section class="card empty-month"><div class="em-ill">${ill("month")}</div><h2>אין תחזית ל-${y}</h2><p>התחזית מתחילה מהחודש שבו התחלתם להשתמש באפליקציה.</p></section>`;
-  const R = n => money(Math.round(n));
-  const sum = k => live.reduce((a, f) => a + f[k], 0);
-  const end = live[live.length - 1].acc, goalYear = goalAcc;
-  const neg = live.filter(f => f.kind !== "past" && f.surplus < 0);
-  const verdict = goalYear > 0
-    ? (end >= goalYear ? `<p class="wf-note ok">לפי התחזית תעמדו ביעד החיסכון השנתי של ${R(goalYear)}, ואף יותר.</p>` : `<p class="wf-note over">לפי התחזית יחסרו ${R(goalYear - end)} כדי להגיע ליעד החיסכון השנתי של ${R(goalYear)}.</p>`)
-    : "";
-  /* chart: cumulative forecast against the cumulative saving target */
-  const W = 300, H = 120, P = 6, vals = rows.map(f => f.acc).concat(rows.map(f => f.goalAcc), [0]);
-  const mx = Math.max(...vals), mn = Math.min(...vals), span = (mx - mn) || 1;
-  const X = i => P + i * (W - 2 * P) / 11, Yv = v => H - P - (v - mn) / span * (H - 2 * P);
-  const pts = rows.filter(f => f.kind !== "none").map(f => `${X(f.i).toFixed(1)},${Yv(f.acc).toFixed(1)}`).join(" ");
-  const gpts = rows.filter(f => f.kind !== "none").map(f => `${X(f.i).toFixed(1)},${Yv(f.goalAcc).toFixed(1)}`).join(" ");
-  const nowI = cur.slice(0, 4) === String(y) ? Number(cur.slice(5)) - 1 : -1;
-  const chart = `
-    <svg class="fc-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="חיסכון מצטבר צפוי: ${R(end)} בסוף ${y}${goalYear > 0 ? `, מול יעד של ${R(goalYear)}` : ""}">
-      <line x1="${P}" x2="${W - P}" y1="${Yv(0).toFixed(1)}" y2="${Yv(0).toFixed(1)}" class="fc-zero"/>
-      ${nowI >= 0 ? `<line x1="${X(nowI).toFixed(1)}" x2="${X(nowI).toFixed(1)}" y1="${P}" y2="${H - P}" class="fc-now"/>` : ""}
-      ${goalYear > 0 ? `<polyline points="${gpts}" class="fc-goal"/>` : ""}
-      <polyline points="${pts}" class="fc-line"/>
-    </svg>
-    <div class="fc-axis"><span>ינו׳</span><span>יוני</span><span>דצמ׳</span></div>
-    <div class="fc-legend"><span><i class="l-line"></i>חיסכון מצטבר צפוי</span>${goalYear > 0 ? `<span><i class="l-goal"></i>יעד מצטבר</span>` : ""}</div>`;
-  const tag = f => f.kind === "past" ? "בפועל" : f.kind === "now" ? "החודש" : "צפי";
-  const ck = state.checking && state.checking.bal != null && y >= Number(cur.slice(0, 4)) ? checkingEnds(y + "-12") : null;
-  const list = rows.map(f => f.kind === "none" ? `
-      <div class="fc-row fc-off"><span class="fc-m">${MONTHS[f.i]}</span><span class="fc-na">לפני שהתחלתם</span></div>` : `
-      <details class="fc-row${f.kind === "now" ? " now" : ""}">
-        <summary>
-          <span class="fc-m">${MONTHS[f.i]}<small>${tag(f)}</small></span>
-          <span class="fc-v">${R(f.total)}</span>
-          <span class="fc-v ${f.surplus < 0 ? "neg" : "pos"}">${f.surplus < 0 ? "−" : ""}${R(Math.abs(f.surplus))}</span>
-          <span class="fc-v fc-acc ${f.acc < 0 ? "neg" : ""}">${f.acc < 0 ? "−" : ""}${R(Math.abs(f.acc))}</span>
-        </summary>
-        <dl class="fc-det">
-          <div><dt>הכנסות</dt><dd>${R(f.income)}</dd></div>
-          <div><dt><i class="fu-dot fixed"></i>קבועות</dt><dd>${R(f.fixed)}</dd></div>
-          <div><dt><i class="fu-dot var"></i>משתנות</dt><dd>${R(f.variable)}</dd></div>
-          ${f.inst ? `<div><dt><i class="fu-dot inst"></i>תשלומים</dt><dd>${R(f.inst)}</dd></div>` : ""}
-          ${f.loan ? `<div><dt><i class="fu-dot loan"></i>הלוואות</dt><dd>${R(f.loan)}</dd></div>` : ""}
-          ${f.event ? `<div><dt><i class="fu-dot event"></i>חד־פעמיות</dt><dd>${R(f.event)}</dd></div>` : ""}
-          ${f.tax ? `<div><dt><i class="fu-dot tax"></i>בצד למס</dt><dd>${R(f.tax)}</dd></div>` : ""}
-          ${f.kind === "past" && f.saved != null ? `<div><dt>נחסך בפועל</dt><dd>${R(f.saved)}</dd></div>` : ""}
-          ${ck && ck[f.ym] != null ? `<div class="${ck[f.ym] < (state.checking.min || 0) ? "ck-low" : ""}"><dt>בעו״ש בסוף החודש</dt><dd>${ck[f.ym] < 0 ? "−" : ""}${R(Math.abs(ck[f.ym]))}</dd></div>` : ""}
-        </dl>
-      </details>`).join("");
-  return `
-    <section class="yr fc-hero" aria-label="תחזית שנתית">
-      <div class="yr-label">חיסכון צפוי עד סוף ${y}${qh("fcast", true)}</div>
-      <div class="yr-num">${end < 0 ? "−" : ""}${R(Math.abs(end))}</div>
-      <div class="fc-sub">הכנסות ${R(sum("income"))} · הוצאות ${R(sum("total"))}</div>
-    </section>
-    <section class="card">
-      <div class="card-head"><h2>החיסכון לאורך השנה</h2></div>
-      ${chart}
-      ${verdict}
-      ${neg.length ? `<p class="wf-note over">צפוי חוסר ב${neg.map(f => MONTHS[f.i]).join(", ")}, ${R(-neg.reduce((a, f) => a + f.surplus, 0))} בסך הכול. כדאי להיערך מראש, למשל לא להתחייב לחיסכון בחודשים האלה.</p>` : ""}
-    </section>
-    <section class="card">
-      <div class="card-head"><h2>ההוצאות של ${y}</h2></div>
-      <dl class="fc-det fc-year">
-        <div><dt><i class="fu-dot fixed"></i>הוצאות קבועות</dt><dd>${R(sum("fixed"))}</dd></div>
-        <div><dt><i class="fu-dot var"></i>הוצאות משתנות</dt><dd>${R(sum("variable"))}</dd></div>
-        <div><dt><i class="fu-dot inst"></i>עסקאות בתשלומים</dt><dd>${R(sum("inst"))}</dd></div>
-        <div><dt><i class="fu-dot loan"></i>החזרי הלוואות</dt><dd>${R(sum("loan"))}</dd></div>
-        ${sum("event") > 0 ? `<div><dt><i class="fu-dot event"></i>הוצאות חד־פעמיות</dt><dd>${R(sum("event"))}</dd></div>` : ""}
-        ${sum("tax") > 0 ? `<div><dt><i class="fu-dot tax"></i>בצד למס וביטוח לאומי</dt><dd>${R(sum("tax"))}</dd></div>` : ""}
-        <div class="tot"><dt>סה״כ הוצאות</dt><dd>${R(sum("total"))}</dd></div>
-      </dl>
-    </section>
-    ${y >= Number(cur.slice(0, 4)) ? checkingCardHTML(y) : ""}
-    ${y >= Number(cur.slice(0, 4)) ? planCardHTML(y) : ""}
-    <div class="sec-head"><h2>חודש אחר חודש</h2></div>
-    <div class="fc-list">
-      <div class="fc-head" aria-hidden="true"><span>חודש</span><span>הוצאות</span><span>עודף</span><span>מצטבר</span></div>
-      ${list}
-    </div>
-    <p class="hint fc-hint">חודשים עתידיים מחושבים לפי התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד החודש שבו הן נגמרות. לחיצה על חודש מציגה פירוט.</p>`;
-}
-
 /* ---------- what is planned: one-time expenses and budgets for a period ---------- */
 const CHG_KIND = { cat:"הוצאה משתנה", line:"הוצאה קבועה", inc:"הכנסה" };
 function changeName(c){ if(c.kind === "cat"){ const k = state.cats.find(x => x.id === c.ref); return k ? k.name : "קטגוריה"; } return c.ref; }
@@ -4023,7 +3868,7 @@ function planCardHTML(y){
   return `
     <section class="card fc-plan">
       <div class="card-head"><h2>מה מתוכנן ב-${y}${qh("fcplan")}</h2></div>
-      ${items.length ? `<div class="pl-list">${items.map(x => x.html).join("")}</div>` : `<p class="hint" style="margin:0 0 12px">הוסיפו הוצאה או הכנסה שתגיע בחודש מסוים, כמו ביטוח שנתי או מענק, או שינוי לתקופה, כמו קייטנה ביולי ובאוגוסט או העלאה במשכורת. החודשים והיתרה בעו״ש יתעדכנו לבד.</p>`}
+      ${items.length ? `<div class="pl-list">${items.map(x => x.html).join("")}</div>` : `<p class="hint" style="margin:0 0 12px">הוסיפו הוצאה או הכנסה שתגיע בחודש מסוים, כמו ביטוח שנתי או מענק, או שינוי לתקופה, כמו קייטנה ביולי ובאוגוסט או העלאה במשכורת. החודשים יתעדכנו לבד.</p>`}
       <div class="pl-add">
         <button class="ob-adddebt" id="plAddEv">${PLUS_SM}הוצאה חד־פעמית</button>
         <button class="ob-adddebt" id="plAddInc">${PLUS_SM}הכנסה חד־פעמית</button>
@@ -4049,7 +3894,7 @@ function openEventSheet(id, type){
       <div><label class="lbl" for="evAmt">סכום</label><input class="field" id="evAmt" inputmode="decimal" placeholder="₪" value="${e ? e.amount : ""}"></div>
       <div><label class="lbl" for="evYM">באיזה חודש</label><select class="field" id="evYM">${monthOptions(start, e ? e.ym : cur, 36 + monthsBetween(start, cur))}</select></div>
     </div>
-    <p class="hint">${inc ? "בחודש הזה ההכנסה תופיע בהכנסות, ותיספר ביתרה בעו״ש. כשהכסף נכנס, מסמנים \"התקבל\". בחודשים אחרים היא לא חוזרת." : "בחודש הזה ההוצאה תופיע בהוצאות הקבועות, ותיספר בתחזית. בחודשים אחרים היא לא חוזרת."}</p>
+    <p class="hint">${inc ? "בחודש הזה ההכנסה תופיע בהכנסות, ותיכנס ל״נשאר להוציא״. כשהכסף נכנס, מסמנים \"התקבל\". בחודשים אחרים היא לא חוזרת." : "בחודש הזה ההוצאה תופיע בהוצאות הקבועות, ותיספר בתחזית. בחודשים אחרים היא לא חוזרת."}</p>
     <div class="err" id="sErr" style="margin-top:8px"></div>
     <div class="actions" style="margin-top:8px">
       ${e ? `<button class="btn btn-danger" id="evDel">מחיקה</button>` : `<button class="btn btn-ghost" id="sCancel">ביטול</button>`}
@@ -4629,8 +4474,6 @@ function homeHTML(){
     ${spendBarsHTML(r)}
 
     ${summaryCardHTML(r, ym)}
-
-    ${ym === curYM() ? checkingCardHTML() : ""}
 
     <div class="sec-head sec-q"><h2>הכנסות ויעד חיסכון${qh("rows")}</h2></div>
     <div class="list rows">
@@ -5722,7 +5565,6 @@ function bindApp(){
   app.querySelectorAll("[data-pt]").forEach(b => b.onclick = () => { ui.potTab = b.dataset.pt; renderApp(); });
   app.querySelectorAll("[data-plev]").forEach(b => b.onclick = () => { const e = (state.events || []).find(x => x.id === b.dataset.plev); if(e && e.prepayOf) openPrepaySheet(e.id); else openEventSheet(b.dataset.plev); });
   const ppo = document.getElementById("ppOpen"); if(ppo) ppo.onclick = () => openPrepaySheet();
-  const cks = document.getElementById("ckSet"); if(cks) cks.onclick = openCheckingSheet;
   app.querySelectorAll("[data-plch]").forEach(b => b.onclick = () => openChangeSheet(b.dataset.plch));
   const pe = document.getElementById("plAddEv"); if(pe) pe.onclick = () => openEventSheet();
   const pi = document.getElementById("plAddInc"); if(pi) pi.onclick = () => openEventSheet(null, "income");
