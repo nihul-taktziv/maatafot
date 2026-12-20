@@ -2414,8 +2414,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 101;
+const APP_VERSION = 102;
 const WHATS_NEW = [
+  { v:102, ic:"landmark", t:"תחזית עו״ש לחודשים הבאים", d:"בחודש שעוד לא התחיל, הכרטיס מראה כמה צפוי בעו״ש ביום חיוב האשראי: מה שנשאר מהחודש הקודם, ועוד ההכנסות פחות ההוצאות הקבועות של החודש." },
   { v:101, ic:"landmark", t:"כרטיס עו״ש מסודר יותר", d:"הצפי בעו״ש מראה כמה יהיה בחשבון ביום חיוב האשראי, אחרי החיוב ועם המשכורת הבאה. משכורת שכבר נכנסה לא נספרת פעמיים. ניתוח החודש נמצא עכשיו בתוך כרטיס העו״ש, וכרטיס הסיכום הכפול ירד." },
   { v:100, ic:"landmark", t:"העובר ושב בראש דף הבית", d:"אחרי שמזינים את היתרה מהבנק, הכרטיס הראשי מראה כמה יש עכשיו בעו״ש, את הצפי לחודש ואת הצפי בעו״ש אחרי כל ההורדות. כסף שנכנס (כמו ביט) מוסיפים בהכנסות, והוא נכנס ישר ליתרה." },
   { v:99, ic:"creditcard", t:"אשראי או ישר מהבנק", d:"בכל הוצאה קבועה והלוואה בוחרים איך משולם. מה ששולם באשראי יורד מהבנק עם חיוב הכרטיס בסוף החודש, והעובר ושב מחשב את זה לבד, בלי להזין את חיוב הכרטיס." },
@@ -2589,6 +2590,7 @@ const HELP = {
   fcast:  ["תחזית שנתית", "כמה צפוי להישאר בכל חודש: ההכנסות פחות כל ההוצאות. בחודשים שעברו רואים מה קרה בפועל, ובחודשים הבאים את התכנון של החודש האחרון. עסקאות בתשלומים והלוואות נספרות רק עד שהן נגמרות. הקו המקווקו הוא יעד החיסכון החודשי, מצטבר."],
   freeup: ["מתי יתפנה כסף", "מסודר לפי שנים: באיזה חודש נגמרת כל עסקה בתשלומים וכל הלוואה, כמה כסף מתפנה מאותו חודש, ו״סה״כ״ הוא כמה מתפנה בחודש עד אז, לעומת היום. שנים רחוקות יותר מופיעות למטה, ב״בהמשך״. בהלוואה בריבית משתנה המועד הוא הערכה."],
   bank:   ["העובר ושב שלי", "המספר הגדול הוא היתרה בעו\"ש, כמו באפליקציה של הבנק. מעתיקים אותה מהבנק פעם אחת, ומשם היא מתעדכנת לבד: הכנסה שסומנה כהתקבלה (גם כסף נוסף כמו ביט או מענק) נוספת, הוראת קבע יורדת ביום החיוב, ומה ששולם באשראי יורד בסוף החודש התקציבי עם חיוב הכרטיס. אם משהו לא תואם לבנק, לוחצים עדכון. הצפי לחודש הוא מה שנשאר להוציא. הצפי בעו\"ש הוא כמה יהיה בחשבון אחרי כל ההורדות של החודש, אם לא תוציא עוד. זו הערכה בלבד: האפליקציה לא מחוברת לבנק."],
+  bankf:  ["תחזית העובר ושב", "חודש שעוד לא התחיל ממשיך ממה שצפוי להישאר בעו\"ש ביום הראשון שלו, אחרי חיוב האשראי ועם המשכורת. מוסיפים את ההכנסות של החודש ומורידים את ההוצאות הקבועות והחיסכון, בלי הוצאות משתנות. התוצאה היא מה שצפוי בעו\"ש ביום חיוב האשראי הבא. כל חודש הבא ממשיך מהקודם."],
   tsfix:  ["הוצאות קבועות", "כמה מהתשלומים הקבועים כבר ירדו מהחשבון. תשלום עם יום חיוב מסומן \"שולם\" לבד ביום הזה. תשלום בלי יום חיוב מסמנים בעיגול. לחיצה על שורה פותחת עריכה, כולל יום החיוב."],
   funds: ["קופות לשימוש", "קופה היא כסף שנשמר בצד כל חודש להוצאה שלא מגיעה כל חודש, כמו בגדים, תחזוקת רכב או מוצרים לדירה. ההפקדה נספרת כחיסכון ולא כהוצאה. כל עוד לא הגעתם ליעד הקופה אדומה, וכשמגיעים אליו היא ירוקה ואפשר להשתמש בכסף. קנייה מהקופה נרשמת בכפתור + (או בלחיצה על הקופה), יורדת מהקופה ולא נספרת בהוצאות של החודש. אין כסף החודש? לוחצים על הקופה ובוחרים \"לא מפקיד החודש\"."],
   yrsave: ["סך הכול בחיסכון", "החיסכון של כל חודש הוא מה ששמתם בצד בתחילתו: ההפקדות לקופות והחיסכון לטווח ארוך, ועוד מה שבחרתם להעביר לחיסכון ממה שנשאר. מה שנשאר בסוף החודש לא נספר כחיסכון: הוא עובר לחודש הבא. העברתם בפועל סכום אחר? מעדכנים בלחיצה על החודש."],
@@ -5067,6 +5069,21 @@ function bankCalc(bk){
   const end = Math.round((live + incomeWait - bankWait - card - saveWait + nextPay) * 100) / 100;
   return { live, incomeWait, nextPay, bankWait, card, saveWait, end, avail: r.avail, r, cardDate: cardOutDate(ym) };
 }
+/* A month that has not started yet: it starts from what is expected to be left in the account on its first day
+   (the card day, when the salary comes in), then adds its incomes and takes off its fixed payments and saving. */
+function bankFuture(bk, ym){
+  let end = bankCalc(bk).end;
+  for(let k = shiftYM(curYM(), 1), i = 0; k <= ym && i < 36; k = shiftYM(k, 1), i++){
+    const m = monthData(k), r = calc(k), start = end;
+    const inc = m.lines.income.filter(l => l.once || (l.day && l.day !== cycleDay())).reduce((a, l) => a + incVal(l), 0);
+    let bankOut = 0;
+    ["fixed","extra"].forEach(sec => m.lines[sec].forEach(l => { if(payByBank(l)) bankOut += l.actual != null ? l.actual : (l.plan || 0); }));
+    const net = inc - cardTotal(k) - bankOut - r.savingEff + nextPayIncome(k);
+    end = Math.round((start + net) * 100) / 100;
+    if(k === ym) return { start: Math.round(start * 100) / 100, net: Math.round(net * 100) / 100, end, avail: r.avail };
+  }
+  return null;
+}
 function bankCtaHTML(){
   return `
     <button class="bk-empty" id="bkSet">
@@ -5076,6 +5093,35 @@ function bankCtaHTML(){
     </button>`;
 }
 /* the main card of the home page once a balance was entered (it replaces "נשאר להוציא") */
+function bankFutureHTML(statsHTML, ym){
+  const f = bankFuture(bankSt(), ym); if(!f) return "";
+  const day = shortDate(cardOutDate(ym)), from = shortDate(cycleStart(ym)), prev = monthNameOf(shiftYM(ym, -1));
+  return `
+    <section class="hero2 hm bk2 ${f.end < 0 ? "over" : ""}" aria-label="תחזית העובר ושב ל${monthNameOf(ym)}">
+      <div class="hm-top">
+        <div class="hm-label">צפוי בעו"ש ב־${day}${qh("bankf", true)}</div>
+        <div class="h2-num" data-count="${Math.round(f.end)}">${smoney(f.end)}</div>
+        <div class="bk2-upd"><span>תחזית: ממשיך ממה שנשאר ב${prev}</span></div>
+      </div>
+      <div class="bk2-body">
+        <div class="bk2-tiles">
+          <div class="bk2-t month ${f.avail < 0 ? "neg" : ""}">${pic("daily", 40)}<span><small>${f.avail < 0 ? "חריגה בתכנון" : "הצפי לחודש הזה"}</small><b>${smoney(f.avail)}</b><em>נשאר להוציא עד ${shortDate(cycleEnd(ym))}</em></span></div>
+          <div class="bk2-t acct ${f.start < 0 ? "neg" : ""}">${pic("bankloan", 40)}<span><small>נשאר עד ${from}</small><b>${smoney(f.start)}</b><em>מ${prev}</em></span></div>
+        </div>
+        ${f.avail > 0 ? `<p class="bk2-link">${lineIcon("info", 16)}<span>אם תוציא את כל ה־${money(f.avail)} שנשארו להוציא, יישאר ב־${day} <b>${smoney(f.end - f.avail)}</b></span></p>` : ""}
+        <details class="bk-det"${ui.bkOpen ? " open" : ""}>
+          <summary>${lineIcon("calculator", 18)}<span>איך זה מחושב</span></summary>
+          <ul class="bk-rows">
+            <li class="${f.start < 0 ? "minus" : ""}">${pic("bankloan", 30)}<span>נשאר עד ${from}</span><b>${smoney(f.start)}</b></li>
+            <li class="${f.net < 0 ? "minus" : ""}">${pic("salary", 30)}<span>${monthNameOf(ym)} (<bdi>${from}–${shortDate(cycleEnd(ym))}</bdi>): הכנסות פחות קבועות</span><b>${f.net < 0 ? "−" : "+"}${money(Math.abs(f.net))}</b></li>
+          </ul>
+          <p class="bk-note">${lineIcon("info", 14)} <span>בלי הוצאות משתנות. כולל את חיוב האשראי ואת המשכורת של ${day}, והחיסכון של החודש.</span></p>
+        </details>
+      </div>
+      ${statsHTML}
+      <p class="bk2-note">תחזית לפי התכנון. האפליקציה לא מחוברת לבנק.</p>
+    </section>`;
+}
 function bankHeroHTML(statsHTML){
   const bk = bankSt(), c = bankCalc(bk), ym = curYM(), endD = shortDate(cycleEnd(ym));
   const row = (ic, t, v, sign, cls) => v ? `<li class="${cls || ""}">${pic(ic, 30)}<span>${t}</span><b>${sign}${money(Math.abs(v))}</b></li>` : "";
@@ -5198,7 +5244,7 @@ function homeHTML(){
     ${estNudge}
     ${bkNudge}
     ${preStart}
-    ${isCurrent && bankSt() && bankSt().at ? bankHeroHTML(statsHTML) : `    <section class="hero2 hm ${avail < 0 ? "over" : ""}" aria-label="מצב החודש">
+    ${isCurrent && bankSt() && bankSt().at ? bankHeroHTML(statsHTML) : ym > curYM() && bankSt() && bankSt().at ? bankFutureHTML(statsHTML, ym) : `    <section class="hero2 hm ${avail < 0 ? "over" : ""}" aria-label="מצב החודש">
       <div class="hm-top">
         <div class="hm-label">${avail < 0 ? "חריגה ב" + monthNameOf(ym) : isCurrent ? "נשאר להוציא עד " + shortDate(cycleEnd(ym)) : "נשאר ב" + monthNameOf(ym)}${qh("hero", true)}</div>
         <div class="h2-num" data-count="${Math.round(avail)}">${smoney(avail)}</div>
@@ -5214,7 +5260,7 @@ ${statsHTML}
 
     ${spendBarsHTML(r)}
 
-    ${isCurrent && bankSt() && bankSt().at ? "" : summaryCardHTML(r, ym)}
+    ${ym >= curYM() && bankSt() && bankSt().at ? "" : summaryCardHTML(r, ym)}
 
     <div class="sec-head sec-q"><h2>הכנסות${qh("rows")}</h2></div>
     <div class="list rows">
