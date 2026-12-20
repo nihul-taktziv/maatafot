@@ -1654,52 +1654,52 @@ button.ccard:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
   background: var(--mfe-paper); border: 1px solid var(--mfe-edge);
   box-shadow: var(--mfe-shadow); border-radius: var(--mfe-radius);
 }
-.mfe [data-mf-category="housing"] {
+[data-mf-category="housing"] {
   --mfe-color: #2864F5;
   --mfe-iw: 100%; --mfe-ih: 85.7971%;
   --mfe-size: 296.81159% 518.91892%; --mfe-pos: 82.76878% 4.27419%;
 }
-.mfe [data-mf-category="health"] {
+[data-mf-category="health"] {
   --mfe-color: #12AC48;
   --mfe-iw: 94%; --mfe-ih: 80.9759%;
   --mfe-size: 308.43373% 537.06294%; --mfe-pos: 17.19653% 5.28%;
 }
-.mfe [data-mf-category="transport"] {
+[data-mf-category="transport"] {
   --mfe-color: #FF7914;
   --mfe-iw: 108%; --mfe-ih: 75.9375%;
   --mfe-size: 266.66667% 568.88889%; --mfe-pos: 85.15625% 30.41074%;
 }
-.mfe [data-mf-category="communication"] {
+[data-mf-category="communication"] {
   --mfe-color: #8645EF;
   --mfe-iw: 78.70968%; --mfe-ih: 100%;
   --mfe-size: 419.67213% 495.48387%; --mfe-pos: 19.48718% 29.20065%;
 }
-.mfe [data-mf-category="leisure"] {
+[data-mf-category="leisure"] {
   --mfe-color: #F4328E;
   --mfe-iw: 91.68276%; --mfe-ih: 92%;
   --mfe-size: 354.32526% 529.65517%; --mfe-pos: 79.86395% 53.77207%;
 }
-.mfe [data-mf-category="digital"] {
+[data-mf-category="digital"] {
   --mfe-color: #00B5C1;
   --mfe-iw: 103%; --mfe-ih: 82.9469%;
   --mfe-size: 302.0649% 562.63736%; --mfe-pos: 15.62044% 54.3943%;
 }
-.mfe [data-mf-category="homeware"] {
+[data-mf-category="homeware"] {
   --mfe-color: #F4B900;
   --mfe-iw: 74.63961%; --mfe-ih: 97%;
   --mfe-size: 432.06751% 498.7013%; --mfe-pos: 77.76366% 78.09446%;
 }
-.mfe [data-mf-category="food"] {
+[data-mf-category="food"] {
   --mfe-color: #A35B32;
   --mfe-iw: 93.43144%; --mfe-ih: 96%;
   --mfe-size: 351.89003% 513.71237%; --mfe-pos: 20.191% 77.93048%;
 }
-.mfe [data-mf-category="education"] {
+[data-mf-category="education"] {
   --mfe-color: #F54552;
   --mfe-iw: 106%; --mfe-ih: 72.68571%;
   --mfe-size: 292.57143% 640%; --mfe-pos: 82.49258% 98.45679%;
 }
-.mfe [data-mf-category="other"] {
+[data-mf-category="other"] {
   --mfe-color: #788599;
   --mfe-iw: 99%; --mfe-ih: 75.93204%;
   --mfe-size: 331.39159% 648.10127%; --mfe-pos: 19.16084% 98.6913%;
@@ -1722,9 +1722,9 @@ button.ccard:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
   box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 4px var(--mfe-halo);
   margin: 4px;
 }
-.mfe [data-mf-category] { --mfe-halo: #e1e8f5; --mfe-tint: #f5f8ff; --mfe-stroke: #e2e9f7; }
+[data-mf-category] { --mfe-halo: #e1e8f5; --mfe-tint: #f5f8ff; --mfe-stroke: #e2e9f7; }
 @supports (color: color-mix(in srgb, red 30%, white)) {
-  .mfe [data-mf-category] {
+  [data-mf-category] {
     --mfe-halo: color-mix(in srgb, var(--mfe-color) 24%, var(--surface));
     --mfe-tint: color-mix(in srgb, var(--mfe-color) 7%, var(--surface));
     --mfe-stroke: color-mix(in srgb, var(--mfe-color) 22%, var(--surface));
@@ -1966,11 +1966,17 @@ button.ccard:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
 .mfe .mfe-description small.mfe-meta{display:block;font-size:.8125rem}
 .mfe .schedule{grid-column:2}
 .mfe .mfe-empty{padding:1.25rem 1rem;text-align:center;color:var(--ink-2);line-height:1.5}
-.mfe .mfe-datelist{margin-top:14px}
+.mfe-datelist{margin-top:14px}
 .mfe .mfe-gwrap{margin-top:1rem}
 .mfe .mfe-toolbar{z-index:1}
 .mfe-keys{list-style:none;margin:0;padding:0}
 .mfe-keys .mfe-sample{flex-direction:column}
+.mdot{display:inline-block;flex:none;border-radius:50%;width:var(--mfe-dot-size,.95rem);aspect-ratio:1;margin:4px;background-color:var(--mfe-color);
+  background-image:radial-gradient(circle at 30% 20%,rgb(255 255 255 / .8),rgb(255 255 255 / .32) 24%,transparent 49%),radial-gradient(circle at 40% 28%,transparent 42%,rgb(10 10 50 / .08) 64%,rgb(5 10 40 / .32));
+  box-shadow:0 0 0 1.5px var(--surface),0 0 0 4px var(--mfe-halo)}
+.cico.cdot{background:none !important;box-shadow:none}
+.chip .mdot{--mfe-dot-size:.7rem;margin:0 2px;vertical-align:-1px}
+h3 .mdot{vertical-align:middle;margin-inline-end:8px}
 .mc-pick{border:0;margin:14px 0 0;padding:0;min-inline-size:0}
 .mc-pick legend{padding:0}
 .mc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
@@ -1980,6 +1986,37 @@ button.ccard:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
 .mc-grid label:has(input:checked){border-color:var(--mfe-color);background:var(--mfe-tint);box-shadow:inset 0 0 0 1px var(--mfe-color)}
 .mc-grid label:has(input:checked) small{color:var(--ink);font-weight:700}
 .mc-grid label:has(input:focus-visible){outline:3px solid var(--seal);outline-offset:2px}
+
+.mfe-tab{margin-top:12px}
+.mfe .mfe-bigrow{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.mfe .mfe-bigrow .mfe-money{margin:.3rem 0}
+.mfe .mfe-goal{margin:.2rem .75rem .4rem}
+.mfe .mfe-goal .ts-barrow{display:flex;align-items:center;gap:8px}
+.mfe .mfe-goal .ts-bar{flex:1}
+.mfe .mfe-goal .ts-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.875rem;margin-top:.35rem}
+.mfe .mfe-target{grid-column:2;display:grid;gap:.25rem;padding:0 .25rem .45rem}
+.mfe .mfe-target .cbar{display:block;height:6px;border-radius:6px;background:var(--mfe-stroke);overflow:hidden}
+.mfe .mfe-target .cbar i{display:block;height:100%;border-radius:6px}
+.mfe .mfe-target .cavg{font-size:.8125rem;color:var(--ink-2);display:flex;align-items:center;gap:4px}
+.mfe .mfe-amt{display:grid;justify-items:end;text-align:end}
+.mfe .mfe-amt small,.mfe .mfe-plan{font-size:.78rem;display:block;text-align:end}
+.mfe .mfe-ib .mfe-money.est{color:var(--ink-2)}
+.mfe .mfe-foot{margin:0 .55rem;padding:.5rem .2rem .2rem;border-block-start:1px solid var(--mfe-rule)}
+.mfe-footrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 4px 0}
+.mfe-footrow .more{margin-inline-start:auto;width:auto}
+.mfe .mfe-foot .mfe-empty{padding:.5rem 0}
+.mfe-under{margin-top:12px}
+.mfe-tab .mfe-gsec + .mfe-gsec{margin-top:1rem}
+.mfe-home{margin-top:0}
+.mfe-home .mfe-hhead{margin-bottom:.4rem}
+.mfe-home .mfe-title{font-size:1.25rem}
+.mfe-home .mfe-hlist{margin-top:.25rem;text-align:start}
+.mfe-home .mfe-go{position:relative;min-block-size:3.9rem}
+.mfe-home .mfe-go + .mfe-go{border-block-start:1px solid var(--mfe-rule)}
+.mfe-home .mfe-go-ic{display:grid;place-items:center;color:var(--ink-2)}
+.mfe-home .mfe-note{margin:.5rem .25rem 0;text-align:start;font-size:.8125rem}
+@media (hover: hover){.mfe-home .mfe-go:hover{background:var(--mfe-tint)}}
+.mfe .hero{background:none;box-shadow:none !important;border-radius:0;margin-top:0;overflow:visible}
 </style>
 </head>
 <body>
@@ -2721,7 +2758,7 @@ const COACH = {
   home: [
     { sel:".hero2", t:"נשאר להוציא", what:"כמה עוד אפשר להוציא החודש, אחרי החיסכון וכל ההוצאות.", why:"זה המספר שעוזר להחליט אם לקנות משהו עכשיו.", act:"מתעדכן לבד עם כל הוצאה. מתחתיו: כמה זה יוצא ליום." },
     { sel:"#sealBtn", t:"היעד לחיסכון", what:"הסכום שנשמר בצד ראשון, לפני כל ההוצאות.", why:"ככה החיסכון לא \"נבלע\" בהוצאות של החודש.", act:"לחיצה עליו עוברת לדף החיסכון." },
-    { sel:".spend, .chart", t:"לאן הלך הכסף", what:"כל ההוצאות של החודש, מהגדולה לקטנה.", why:"רואים מיד על מה יוצא הכי הרבה.", act:"סכום באפור עוד לא שולם בפועל, ונספר לפי התכנון." },
+    { sel:".mfe-home, .spend", t:"לאן הלך הכסף", what:"כל החיובים של החודש לפי 10 קטגוריות, כל אחת בצבע משלה.", why:"רואים מיד על מה יוצא הכי הרבה.", act:"לחיצה על קטגוריה פותחת את הפירוט שלה." },
     { sel:".wf", t:"סיכום החודש", what:"הכנסות, חיסכון והוצאות: מה תכננתם ומה קרה בפועל.", why:"מראה אם התכנון של החודש מחזיק.", act:"בתחתית הכרטיס נמצא ניתוח החודש." },
     { sel:"#openSummary", t:"ניתוח החודש", what:"פירוט מלא: איפה חרגתם, כמה נחסך, והצעות לחודש הבא.", why:"כאן לומדים מהחודש ומשפרים את הבא.", act:"פותחים בסוף כל חודש, ומאשרים הצעות בלחיצה." },
     { sel:"#editIncome", t:"הכנסות", what:"כל ההכנסות של החודש: עבודה קבועה, עסק וכסף נוסף כמו ביט או מענק.", why:"מכאן מתחיל כל החישוב.", act:"כשהמשכורת נכנסת, לוחצים ומסמנים \"התקבל\"." },
@@ -2842,8 +2879,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 111;
+const APP_VERSION = 112;
 const WHATS_NEW = [
+  { v:112, ic:"chart-pie", t:"קטגוריות וצבעים בכל האפליקציה", d:"דף הבית, ההוצאות המשתנות והקבועות מחולקים עכשיו לפי אותן 10 קטגוריות, כל אחת בצבע ובאייקון משלה. כל הוצאה מסומנת בנקודה בצבע הקטגוריה שלה. במשתנות, היעד של כל קטגוריה מופיע בתוך השורה שלה. לחיצה על קטגוריה בדף הבית פותחת אותה בפירוט." },
   { v:111, ic:"chart-pie", t:"לאן הלך הכסף", d:"בהוצאות ← פירוט יש עכשיו תרשים של כל החיובים בחודש לפי 10 קטגוריות, כל אחת עם צבע ואייקון: קבועות, משתנות, עסקאות בתשלומים והלוואות. אפשר לראות לפי קטגוריה, לפי סוג הוצאה, או לפי תאריך כמו קודם. הקטגוריה נבחרת לפי השם, ואפשר לשנות אותה בעריכה." },
   { v:108, ic:"landmark", t:"הכרטיסים שלי", d:"בהגדרות ← הכרטיסים שלי מגדירים את כרטיסי האשראי: שם, 4 ספרות אחרונות, צבע ויום החיוב מהבנק. בכל הוצאה בוחרים באיזה כרטיס שילמת, או מהבנק, מזומן או ביט. בדפי ההוצאות רואים את הכרטיס ליד כל הוצאה, והצפי בעו״ש מוריד כל כרטיס ביום החיוב שלו." },
   { v:107, ic:"lock", t:"קוד כניסה ומסך פתיחה", d:"מעכשיו נכנסים לאפליקציה רק עם קוד בן 4 ספרות. מי שעוד אין לו קוד יבחר אחד בכניסה הבאה. אחרי הקשת הקוד מופיע לחמש שניות מסך פתיחה עם הלוגו, ומתי הייתה הכניסה האחרונה." },
@@ -3013,7 +3051,7 @@ const HELP = {
   smfix:  ["הוצאות קבועות בחודש", "תשלומים שירדו ביותר מהתכנון, ותשלומים שעוד לא סומנו כשולמו."],
   smod:   ["מינוס בבנק", "מעדכנים כאן את יתרת המינוס בבנק עכשיו. כך רואים לאורך זמן אם המינוס יורד."],
   hero:   ["נשאר להוציא", "בפס: ירוק הוא החיסכון, אדום ההוצאות, ולבן מה שנשאר. כמה עוד אפשר להוציא החודש, אחרי החיסכון וכל ההוצאות שנרשמו. מתחתיו: כמה זה יוצא ליום עד המשכורת. מה שנשאר בסוף החודש עובר לחודש הבא, כמו בעו״ש, וחריגה עוברת כמינוס. בתחילת החודש אפשר להעביר את מה שנשאר לחיסכון או לקופה."],
-  spend:  ["לאן הלך הכסף", "כל ההוצאות של החודש, מהגדולה לקטנה. סכום באפור עוד לא שולם, ונספר לפי התכנון. בעיגול, הוצאות קטנות (פחות מ-2% מהסך) מוצגות יחד בפס אפור אחד, ובמרכז מופיע הסך בשקלים שלמים."],
+  spend:  ["לאן הלך הכסף", "כל החיובים של החודש לפי 10 קטגוריות, כל אחת בצבע ובאייקון משלה: הוצאות קבועות, משתנות, עסקאות בתשלומים והלוואות. הוצאה קבועה שעוד לא חויבה נספרת לפי התכנון. לחיצה על קטגוריה פותחת את הפירוט שלה."],
   wf:     ["סיכום החודש", "תכנון מול בפועל: הכנסות, פחות חיסכון, פחות הוצאות, שווה מה שנשאר. המספר הגדול זהה לזה שבראש הדף."],
   tsvar:  ["הוצאות משתנות", "כמה הוצאתם החודש בכל הקטגוריות, מתוך מה שתכננתם. לחיצה על קטגוריה מראה את ההוצאות שלה."],
   emfund: ["קרן חירום בחודשי מחיה", "חודש מחיה הוא ההוצאות המתוכננות שלכם בחודש: קבועות, הלוואות, תשלומים ותקציב ההוצאות המשתנות, בלי הוצאות חד־פעמיות. ההמלצה המקובלת היא קרן חירום של 3 עד 6 חודשי מחיה. בעריכת המטרה אפשר לבחור את היעד בחודשים, והסכום יחושב לבד."],
@@ -4382,7 +4420,7 @@ function debtsHTML(){
     else sub = `${money(d.payment)} בחודש${pendingPrepays(d).length ? `<span class="sep"></span>פירעון מוקדם ב${monthNameOf(pendingPrepays(d)[0].ym)}` : ""}<span class="sep"></span>${eta && eta.never ? `<span class="st-over">ההחזר לא מכסה את הריבית</span>` : eta && eta.ym ? `צפוי להסתיים ב${ymLabel(eta.ym)}` : ""}`;
     return `
       <button class="crow" data-debt="${d.id}">
-        <span class="cico">${debtIcon(d)}</span>
+        <span class="cico cdot">${mdot(mcatDebt(d))}</span>
         <span class="cmain"><b>${esc(d.name)}</b><small>${sub}</small></span>
         <span class="camt"><b>${money(B)}</b><small>${meta.t}</small></span>
         ${d.type !== "overdraft" ? `<span class="cbar"><i style="width:${ratio * 100}%;background:var(--ok)"></i></span>` : ""}
@@ -5224,146 +5262,6 @@ function lineStatus(sec, l){
 const PENCIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>';
 
 function monthNameOf(ym){ return MONTHS[Number(ym.slice(5))-1]; }
-/* donut slice: lighter start of the gradient, and a label color with enough contrast */
-function spGrad(hex){
-  const rgb = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const L = c => { const l = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
-  const c = rgb(hex), lite = c.map(v => Math.round(v + (255 - v) * 0.22));
-  const a = "#" + lite.map(v => v.toString(16).padStart(2, "0")).join("");
-  /* worst case over the gradient: white text vs the light end, dark text vs the dark end */
-  const onWhite = 1.05 / (L(lite) + 0.05), onDark = (L(c) + 0.05) / (0.0105 + 0.05);
-  const best = Math.max(onWhite, onDark);
-  /* mid tones reach 4.5:1 with neither, so white text gets a dark outline in the slice's own shade */
-  const halo = best < 4.5 ? "#" + c.map(v => Math.round(v * 0.45).toString(16).padStart(2, "0")).join("") : "";
-  return { a, text: halo || onWhite >= onDark ? "#FFFFFF" : "#0F1530", halo, min: best };
-}
-const FIXED_COLORS = ["#2F4FD0","#D2531A","#008C7A","#B02BC0","#1E8E46","#7A3BE6","#0A79B8","#CC2350"];
-function donutHTML(r){
-  const m = r.m, fixedItems = [], varItems = [];
-  let byPlan = false;
-  ["fixed","extra"].forEach(k => m.lines[k].forEach(l => {
-    const v = l.actual == null ? (l.plan || 0) : l.actual;
-    if(l.actual == null && (l.plan || 0) > 0) byPlan = true;
-    if(v > 0) fixedItems.push({ name:l.name, amount:v });
-  }));
-  Object.keys(r.byCat).forEach(id => { if(r.byCat[id] > 0){ const c = catById(id); varItems.push({ name:c.name, amount:r.byCat[id], color:c.color }); } });
-  fixedItems.sort((a,b) => b.amount - a.amount);
-  varItems.sort((a,b) => b.amount - a.amount);
-  fixedItems.forEach((x, i) => x.color = FIXED_COLORS[i % FIXED_COLORS.length]);
-  const slices = varItems.concat(fixedItems);
-  const total = slices.reduce((a,x) => a + x.amount, 0);
-  if(total <= 0) return `
-    <section class="card chart" aria-label="לאן הלך הכסף">
-      <h2>לאן הלך הכסף</h2>
-      <div class="empty" style="padding:14px 0 4px">עוד אין הוצאות החודש. אחרי שיירשמו הוצאות, כאן יופיע הפילוח שלהן.</div>
-    </section>`;
-  const R = 46, C = 2 * Math.PI * R, gapLen = slices.length > 1 ? 1.2 : 0;
-  let acc = 0;
-  const arcs = slices.map(s => {
-    const len = s.amount / total * C;
-    const seg = `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${s.color}" stroke-width="16"
-      stroke-dasharray="${Math.max(0.6, len - gapLen)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;
-    acc += len; return seg;
-  }).join("");
-  const group = (title, items) => items.length ? `
-    <li class="lg-head"><span>${title}</span><b>${money(items.reduce((a,x) => a + x.amount, 0))}</b></li>
-    ${items.map(s => `<li><i class="sp-dot" style="--c:${s.color}"></i><span>${esc(s.name)}</span><b>${money(s.amount)}</b></li>`).join("")}` : "";
-  return `
-    <section class="card chart" aria-label="לאן הלך הכסף">
-      <h2>לאן הלך הכסף</h2>
-      <div class="chart-row">
-        <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="פילוח הוצאות החודש">
-          <circle r="${R}" cx="60" cy="60" fill="none" stroke="var(--track)" stroke-width="16"/>
-          ${arcs}
-          <text x="60" y="60" text-anchor="middle" direction="ltr" class="donut-num">${fmt(total)} ₪</text>
-          <text x="60" y="76" text-anchor="middle" class="donut-lbl">סך ההוצאות</text>
-        </svg>
-        <ul class="chart-legend">
-          ${group("הוצאות משתנות", varItems)}
-          ${group("הוצאות קבועות", fixedItems)}
-        </ul>
-      </div>
-      ${byPlan ? `<p class="hint">הוצאות קבועות שעוד לא הוזן להן סכום בפועל נספרות לפי התכנון.</p>` : ""}
-    </section>`;
-}
-
-function spendBarsHTML(r){
-  const m = r.m, fixedItems = [], varItems = [];
-  let byPlan = false;
-  ["fixed","extra"].forEach(k => m.lines[k].forEach(l => {
-    const v = l.actual == null ? (l.plan || 0) : l.actual;
-    if(l.actual == null && (l.plan || 0) > 0) byPlan = true;
-    if(v > 0) fixedItems.push({ name:l.name, amount:v, est:l.actual == null, g:lineGroup(l) });
-  }));
-  Object.keys(r.byCat).forEach(id => { if(r.byCat[id] > 0){ const c = catById(id); varItems.push({ name:c.name, amount:r.byCat[id], color:c.color }); } });
-  fixedItems.sort((a,b) => b.amount - a.amount);
-  varItems.sort((a,b) => b.amount - a.amount);
-  fixedItems.forEach((x, i) => x.color = FIXED_COLORS[i % FIXED_COLORS.length]);
-  const sum = xs => xs.reduce((a,x) => a + x.amount, 0);
-  const fixedTotal = sum(fixedItems), varTotal = sum(varItems), total = fixedTotal + varTotal;
-  if(total <= 0) return `
-    <section class="card spend">
-      <div class="card-head"><h2>לאן הלך הכסף${qh("spend")}</h2></div>
-      <div class="empty" style="padding:6px 0 2px"><div class="em-ill">${ill("noexp")}</div>עוד אין הוצאות החודש. אחרי שיירשמו הוצאות, כאן יופיע הפילוח שלהן.</div>
-    </section>`;
-  /* slices under 2% join one grey slice, so the ring stays readable */
-  const all = varItems.concat(fixedItems), small = all.filter(x => x.amount / total < 0.02);
-  const slices = all.filter(x => x.amount / total >= 0.02).map(x => ({ amount:x.amount, color:x.color }));
-  if(small.length) slices.push({ amount:sum(small), color:"#9AA1B8" });
-  const CX = 150, RO = 140, RI = 94, RM = (RO + RI) / 2, CR = 6, GAP = slices.length > 1 ? 5 : 0;
-  const pt = (rad, ang) => [CX + rad * Math.sin(ang), CX - rad * Math.cos(ang)].map(v => +v.toFixed(2));
-  const pct1 = v => { const p = Math.round(v / total * 1000) / 10; return (p % 1 ? p.toFixed(1) : String(p)) + "%"; };
-  let acc = 0;
-  const arcs = slices.map((x, i) => {
-    const a0 = acc / total * 2 * Math.PI, a1 = (acc + x.amount) / total * 2 * Math.PI; acc += x.amount;
-    const mid = (a0 + a1) / 2, o = RO - CR, n = RI + CR, d = GAP / 2 + CR, g = spGrad(x.color);
-    let shape;
-    if(slices.length === 1) shape = `<circle cx="${CX}" cy="${CX}" r="${RM}" fill="none" stroke="url(#spg${i})" stroke-width="${RO - RI}"/>`;
-    else {
-      const off = rad => Math.asin(Math.min(1, d / rad)), big = v => v > Math.PI ? 1 : 0;
-      const s0o = Math.min(mid, a0 + off(o)), s1o = Math.max(mid, a1 - off(o)), s0i = Math.min(mid, a0 + off(n)), s1i = Math.max(mid, a1 - off(n));
-      shape = `<path d="M${pt(o, s0o)}A${o} ${o} 0 ${big(s1o - s0o)} 1 ${pt(o, s1o)}L${pt(n, s1i)}A${n} ${n} 0 ${big(s1i - s0i)} 0 ${pt(n, s0i)}Z" fill="url(#spg${i})" stroke="url(#spg${i})" stroke-width="${CR * 2}" stroke-linejoin="round"/>`;
-    }
-    const lbl = pct1(x.amount), arcLen = slices.length === 1 ? 999 : (a1 - a0) * RM - GAP - 4;
-    const across = (RO - RI - 8) / Math.max(0.01, Math.abs(Math.sin(mid)));
-    const fs = [15, 13, 11].find(f => lbl.length * f * 0.6 <= Math.min(arcLen, across));
-    const [lx, ly] = pt(RM, slices.length === 1 ? Math.PI / 2 : mid);
-    return shape + (fs ? `<text x="${lx}" y="${ly}" dy="${(fs * 0.35).toFixed(1)}" text-anchor="middle" direction="ltr" class="sp-pct" style="fill:${g.text};font-size:${fs}px${g.halo ? `;stroke:${g.halo};stroke-width:1.6px;paint-order:stroke;stroke-linejoin:round` : ""}">${lbl}</text>` : "");
-  }).join("");
-  const grads = slices.map((x, i) => { const g = spGrad(x.color); return `<linearGradient id="spg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.a}"/><stop offset="1" stop-color="${x.color}"/></linearGradient>`; }).join("");
-  const tot = fmt(total), dot = tot.indexOf(".");
-  const ctrSize = Math.min(34, Math.round(34 * 150 / ((tot.length * 0.6 + 1.2) * 34) * 10) / 10);
-  const pct = v => Math.round(v / total * 100);
-  const legend = varItems.length ? varItems.map(x => `<li><i class="sp-dot" style="--c:${x.color}"></i><span>${esc(x.name)}</span><b>${money(x.amount)}</b></li>`).join("")
-    : `<li class="sp-none">עוד אין הוצאות משתנות החודש</li>`;
-  return `
-    <section class="card spend" aria-label="לאן הלך הכסף">
-      <div class="card-head"><h2>לאן הלך הכסף${qh("spend")}</h2><span>סך הכול ${money(total)}</span></div>
-      <div class="sp-row">
-        <div class="sp-ring">
-          <svg class="sp-donut" viewBox="0 0 300 300" role="img" aria-label="הוצאות משתנות ${pct(varTotal)}%${LINE_GROUPS.map(([g, label]) => { const v = sum(fixedItems.filter(x => x.g === g)); return v > 0 ? `, ${label} ${pct(v)}%` : ""; }).join("")}">
-            <defs>${grads}</defs>
-            ${arcs}
-          </svg>
-          <div class="sp-ctr" aria-hidden="true">
-            ${appLogo("sp", "sp-logo")}
-            <b class="sp-num" style="font-size:${ctrSize}px"><bdi>${tot}</bdi><span class="sp-cur">₪</span></b>
-            <span class="sp-lbl">סך ההוצאות</span>
-          </div>
-        </div>
-        <div class="sp-side">
-          <div class="sp-sub"><span>הוצאות משתנות</span><b>${money(varTotal)}</b></div>
-          <ul class="sp-legend">${legend}</ul>
-        </div>
-      </div>
-      ${LINE_GROUPS.map(([g, label]) => { const xs = fixedItems.filter(x => x.g === g); if(!xs.length) return "";
-        return `
-      <details class="sp-fixed" ${g === "fixed" ? "open" : ""}>
-        <summary><span>${label}</span><b class="${xs.some(x => x.est) ? "est" : ""}">${money(sum(xs))}</b>${ICONS.next}</summary>
-        <ul>${xs.map(x => `<li><i class="sp-dot" style="--c:${x.color}"></i><span>${esc(x.name)}</span><b class="${x.est ? "est" : ""}">${money(x.amount)}</b></li>`).join("")}</ul>
-      </details>`; }).join("")}
-    </section>`;
-}
 function summaryCardHTML(r, ym){
   const m = r.m;
   const incomeEst = m.lines.income.some(l => l.actual == null && (l.plan || 0) > 0);
@@ -5693,7 +5591,7 @@ ${statsHTML}
     ${isCurrent ? bankCtaHTML() : ""}`}
 
 
-    ${spendBarsHTML(r)}
+    ${homeWhereHTML(r, ym)}
 
     ${ym >= curYM() && bankSt() && bankSt().at ? "" : summaryCardHTML(r, ym)}
 
@@ -5725,40 +5623,24 @@ function budgetHTML(){
     const hiddenN = allIds.filter(emptyCat).length;
     const envIds = ui.showEmpty ? allIds : allIds.filter(id => !emptyCat(id));
     let near = 0, over = 0;
-    const rows = envIds.map(id => {
-      const c = catById(id), fin = r.fundCat[id] || 0, budget = (m.env[id] || 0) + fin, used = byCat[id] || 0;
-      const st = envStatus(budget, used);
-      if(st.cls === "warn") near++; if(st.cls === "over") over++;
-      const barColor = st.cls === "over" ? "var(--rose)" : st.cls === "warn" ? "var(--amber)" : c.color;
-      const stText = budget > 0 ? (st.cls === "over" ? `חריגה של ${money(used - budget)}` : `נשארו ${money(budget - used)}`) : "ללא יעד";
-      return `
-        <button class="crow" data-catview="${id}">
-          <span class="cico" style="background:${c.color}1f;color:${c.color}">${iconFor(c.name)}</span>
-          <span class="cmain"><b>${esc(c.name)}</b><small class="st-${st.cls || "ok"}">${stText}${cnt[id] ? `<span class="sep"></span>${cnt[id] === 1 ? "הוצאה אחת" : cnt[id] + " הוצאות"}` : ""}</small></span>
-          <span class="camt"><b>${money(used)}</b>${budget ? `<small>מתוך ${money(budget)}</small>` : ""}</span>
-          ${budget > 0 ? `<span class="cbar"><i style="width:${Math.min(100, st.ratio*100)}%;background:${barColor}"></i></span>` : ""}
-          ${r.fundCat[id] != null ? `<span class="cavg roll">${svgIcon("piggy-bank", 14)}קופה מצטברת${fin > 0 ? `: ${money(fin)} מחודשים קודמים` : ""}</span>` : ""}
-          ${(() => { const a = catAverage(id, ym); return a ? `<span class="cavg">ממוצע ${a.n === 2 ? "חודשיים" : "3 חודשים"}: ${money(a.avg)}${budget > 0 && a.avg > budget * 1.1 ? ", מעל היעד" : ""}</span>` : ""; })()}
-        </button>`;
-    }).join("");
+    envIds.forEach(id => { const fin = r.fundCat[id] || 0, st = envStatus((m.env[id] || 0) + fin, byCat[id] || 0); if(st.cls === "warn") near++; if(st.cls === "over") over++; });
     const envAll = r.envPlan + r.fundIn, left = envAll - r.variable;
     const ratio = envAll > 0 ? Math.min(1, r.variable / envAll) : 0;
     body = `
-      <section class="card tsum">
-        <div class="ts-head">${pic("wallet", 44)}<b>הוצאות משתנות${qh("tsvar")}</b><span class="ts-range"><bdi>${range}</bdi></span></div>
-        <div class="ts-num">${money(r.variable)}<small>מתוך ${money(envAll)}</small></div>
-        <div class="ts-barrow"><div class="ts-bar"><i class="${left < 0 ? "over" : ""}" style="width:${ratio*100}%"></i></div>${envAll > 0 ? `<span class="ts-pct">${Math.round(r.variable / envAll * 100)}%</span>` : ""}</div>
-        <div class="ts-foot">
-          <span class="${left < 0 ? "st-over" : "st-ok"}">${left < 0 ? `חריגה של ${money(-left)}` : `נשארו ${money(left)}`}</span>
-          ${over ? `<span class="st-over">${over === 1 ? "קטגוריה אחת בחריגה" : over + " קטגוריות בחריגה"}</span>` : near ? `<span class="st-warn">${near === 1 ? "קטגוריה אחת קרובה לגבול" : near + " קטגוריות קרובות לגבול"}</span>` : ""}
-        </div>
-        ${cards().length && r.variable > 0 ? (() => { const by = {}; r.exps.forEach(e => { const k = methodOf(e); by[k] = (by[k] || 0) + e.amount; }); const keys = cards().map(c => c.id).concat(["bank","cash"]).filter(k => by[k]); return `<div class="ts-cards" aria-label="לפי אמצעי תשלום">${keys.map(k => `<span>${payTag(k)}<b>${money(by[k])}</b></span>`).join("")}</div>`; })() : ""}
-      </section>
-      <div class="sec-head"><h2>קטגוריות${qh("cats")}</h2><button class="link-btn" id="addEnv">${PLUS_SM}קטגוריה</button></div>
-      <div class="list">
-        ${rows || `<div class="empty">אין קטגוריות עם יעד או הוצאות בחודש הזה.</div>`}
-        ${hiddenN ? `<button class="more" id="toggleEmpty">${ui.showEmpty ? "הסתרת קטגוריות ריקות" : `הצגת עוד ${hiddenN === 1 ? "קטגוריה ריקה אחת" : hiddenN + " קטגוריות ריקות"}`}</button>` : ""}
-      </div>
+      <div class="mfe mfe-tab" style="${mfeVars()}">${varCardHTML(r, ym, envIds, cnt, {
+        title: `הוצאות משתנות${qh("tsvar")}`,
+        big: `<span class="mfe-bigrow">${mfeMoney(agor(r.variable))}<small class="mfe-meta">מתוך ${money(envAll)}</small></span>`,
+        mid: `<div class="mfe-goal">
+          <div class="ts-barrow"><span class="ts-range"><bdi>${range}</bdi></span><div class="ts-bar"><i class="${left < 0 ? "over" : ""}" style="width:${ratio*100}%"></i></div>${envAll > 0 ? `<span class="ts-pct">${Math.round(r.variable / envAll * 100)}%</span>` : ""}</div>
+          <div class="ts-foot">
+            <span class="${left < 0 ? "st-over" : "st-ok"}">${left < 0 ? `חריגה של ${money(-left)}` : `נשארו ${money(left)}`}</span>
+            ${over ? `<span class="st-over">${over === 1 ? "קטגוריה אחת בחריגה" : over + " קטגוריות בחריגה"}</span>` : near ? `<span class="st-warn">${near === 1 ? "קטגוריה אחת קרובה לגבול" : near + " קטגוריות קרובות לגבול"}</span>` : ""}
+          </div>
+          ${cards().length && r.variable > 0 ? (() => { const by = {}; r.exps.forEach(e => { const k = methodOf(e); by[k] = (by[k] || 0) + e.amount; }); const keys = cards().map(c => c.id).concat(["bank","cash"]).filter(k => by[k]); return `<div class="ts-cards" aria-label="לפי אמצעי תשלום">${keys.map(k => `<span>${payTag(k)}<b>${money(by[k])}</b></span>`).join("")}</div>`; })() : ""}
+        </div>`,
+        foot: envIds.length ? "" : `<p class="mfe-empty">אין קטגוריות עם יעד או הוצאות בחודש הזה.</p>` })}</div>
+      <div class="mfe-footrow"><button class="link-btn" id="addEnv">${PLUS_SM}קטגוריה</button>${qh("cats")}
+        ${hiddenN ? `<button class="more" id="toggleEmpty">${ui.showEmpty ? "הסתרת קטגוריות ריקות" : `הצגת עוד ${hiddenN === 1 ? "קטגוריה ריקה אחת" : hiddenN + " קטגוריות ריקות"}`}</button>` : ""}</div>
       <button class="go-list" id="goList">${pic("nav-exp", 36)}<span>לפירוט כל ההוצאות של החודש</span>${ICONS.next}</button>`;
   } else if(t === "list"){
     body = whereTabHTML(r, ym);
@@ -5780,10 +5662,8 @@ function budgetHTML(){
         <div class="ts-foot">${pending.length ? `<span class="st-none">${pending.length === 1 ? "תשלום אחד ממתין" : pending.length + " תשלומים ממתינים"}, ${money(pendSum)}</span>` : `<span class="st-ok">כל התשלומים סומנו</span>`}</div>
         ${(() => { const parts = LINE_GROUPS.map(([g, label]) => { const v = allLines.filter(l => lineGroup(l) === g).reduce((a,l) => a + (l.actual == null ? (l.plan || 0) : l.actual), 0); return v > 0 ? `<span><i class="fu-dot ${g}"></i>${label} ${money(v)}</span>` : ""; }).filter(Boolean); return parts.length > 1 ? `<div class="ts-groups">${parts.join("")}</div>` : ""; })()}
       </section>
-      <div class="list">
-        ${(() => { const gs = LINE_GROUPS.map(([g, label]) => [g, label, lines.filter(l => lineGroup(l) === g)]).filter(x => x[2].length);
-          if(gs.length <= 1) return lines.map(l => lineRowHTML(t, l, "שולם")).join("");
-          return gs.map(([g, label, ls]) => `<h3 class="grp-h">${label}<span>${money(ls.reduce((a,l) => a + (l.actual == null ? (l.plan || 0) : l.actual), 0))}</span></h3>${ls.map(l => lineRowHTML(t, l, "שולם")).join("")}`).join(""); })() || `<div class="empty">אין שורות עם סכום בחודש הזה.</div>`}
+      <div class="mfe mfe-tab" style="${mfeVars()}">${fixedCardsHTML(t, lines, ym) || `<div class="mfe-group mfe-surface mfe-empty">אין שורות עם סכום בחודש הזה.</div>`}</div>
+      <div class="list mfe-under">
         ${hiddenN ? `<button class="more" id="toggleEmpty">${ui.showEmpty ? "הסתרת שורות ריקות" : `הצגת עוד ${hiddenN === 1 ? "שורה ריקה אחת" : hiddenN + " שורות ריקות"}`}</button>` : ""}
         <button class="addline" data-addline="${t}">${PLUS_SM}${S.add}</button>
       </div>
@@ -5840,7 +5720,7 @@ function lineRowHTML(k, l, paidLabel){
         : paid ? `<button class="chk on" data-unpaid="${k}:${l.id}" aria-label="ביטול הסימון של ${esc(l.name)}">${CHECK}</button>`
         : `<span class="chk off"></span>`}
       <button class="fmain" data-line="${k}:${l.id}">
-        <span class="cico">${(() => { const d = l.debtId && (state.debts || []).find(x => x.id === l.debtId); return d ? debtIcon(d) : l.once ? svgIcon(incSrc(l.src).ic) : k === "income" && ICON_MAP.every(([re]) => !re.test(l.name || "")) ? pic(l.biz ? "business" : "salary") : iconFor(l.name); })()}</span>
+        <span class="cico${k === "income" ? "" : " cdot"}">${(() => { const d = l.debtId && (state.debts || []).find(x => x.id === l.debtId); return k !== "income" ? mdot(mcatLine(l)) : d ? debtIcon(d) : l.once ? svgIcon(incSrc(l.src).ic) : k === "income" && ICON_MAP.every(([re]) => !re.test(l.name || "")) ? pic(l.biz ? "business" : "salary") : iconFor(l.name); })()}</span>
         <span class="cmain"><b>${esc(l.name)}</b><small class="st-${meta.cls}">${k === "income" ? "" : payTag(methodOf(l))}${meta.text}</small></span>
         <span class="camt"><b class="${paid ? "" : "est"}">${amt ? money(amt) : "–"}</b>${l.biz && k === "income" ? `<small>${money(bizHoldOf(l, true))} בצד למס</small>` : paid && l.actual !== (l.plan || 0) && l.plan ? `<small>תכנון ${money(l.plan)}</small>` : ""}</span>
       </button>
@@ -5977,7 +5857,7 @@ function expRowHTML(e, showCat){
   const c = catById(e.catId);
   return `
     <button class="erow" data-exp="${e.id}">
-      <span class="cico" style="background:${c.color}1f;color:${c.color}">${iconFor(c.name)}</span>
+      <span class="cico cdot">${mdot(mcatCat(c))}</span>
       <span class="cmain"><b>${esc(e.name || c.name)}</b><small>${cards().length ? payTag(methodOf(e)) : ""}${showCat ? esc(c.name) : relDay(e.date)}</small></span>
       <span class="camt"><b>${money(e.amount)}</b></span>
     </button>`;
@@ -5991,11 +5871,11 @@ function dayListHTML(exps){
     <div class="list">${days[d].map(e => expRowHTML(e, true)).join("")}</div>`).join("");
 }
 function listItems(r, ym){
-  const items = r.exps.map(e => { const c = catById(e.catId); return { kind:"var", id:e.id, name:e.name || c.name, cat:e.catId, catName:c.name, color:c.color, icon:iconFor(c.name), date:e.date, amount:e.amount, created:e.created || 0, pay:methodOf(e) }; });
+  const items = r.exps.map(e => { const c = catById(e.catId); return { kind:"var", id:e.id, name:e.name || c.name, cat:e.catId, catName:c.name, color:c.color, icon:mdot(mcatCat(c)), date:e.date, amount:e.amount, created:e.created || 0, pay:methodOf(e) }; });
   ["fixed","extra"].forEach(k => r.m.lines[k].forEach(l => {
     if(l.actual == null || !(l.actual > 0)) return;
     const cd = chargeDate(ym, l.day);
-    items.push({ kind:"fixed", sec:k, id:l.id, name:l.name, cat:"__fixed", catName:"הוצאה קבועה", icon:iconFor(l.name), date: cd ? isoOf(cd) : null, amount:l.actual, created:0, pay:methodOf(l) });
+    items.push({ kind:"fixed", sec:k, id:l.id, name:l.name, cat:"__fixed", catName:"הוצאה קבועה", icon:mdot(mcatLine(l)), date: cd ? isoOf(cd) : null, amount:l.actual, created:0, pay:methodOf(l) });
   }));
   return items;
 }
@@ -6004,7 +5884,7 @@ function listRowHTML(x, showDate){
   const attr = x.kind === "fixed" ? `data-line="${x.sec}:${x.id}"` : `data-exp="${x.id}"`;
   return `
     <button class="erow" ${attr}>
-      <span class="cico" style="background:${x.kind === "fixed" ? "var(--track)" : x.color + "1f"}">${x.icon}</span>
+      <span class="cico cdot">${x.icon}</span>
       <span class="cmain"><b>${esc(x.name)}</b><small>${payTag(x.pay)}${meta}</small></span>
       <span class="camt"><b>${money(x.amount)}</b></span>
     </button>`;
@@ -6066,6 +5946,10 @@ function mcatOf(key, name){ const v = (state.mcat || {})[key]; return MCAT_KEYS.
 function setMcat(key, v){ state.mcat = state.mcat || {}; if(MCAT_KEYS.has(v)) state.mcat[key] = v; }
 function moveMcat(from, to){ if(!state.mcat || from === to || state.mcat[from] == null) return; state.mcat[to] = state.mcat[from]; delete state.mcat[from]; }
 function lineMcatKey(l){ return l.debtId ? "d:" + l.debtId : "l:" + (l.name || "").trim(); }
+function mcatLine(l){ const d = l.debtId && debts().find(x => x.id === l.debtId); return mcatOf(lineMcatKey(l), d ? d.name : l.name); }
+function mcatCat(c){ return mcatOf("c:" + c.id, c.name); }
+function mcatDebt(d){ return mcatOf("d:" + d.id, d.name); }
+function mdot(k){ return `<span class="mdot" data-mf-category="${k}" aria-hidden="true"></span>`; }
 function icSrc(k){ return (window.__IC && window.__IC[k]) || "ic/" + k + ".webp"; }
 function mfeVars(){ return `--mfe-sheet:url('${icSrc("mfe-icons")}');--mfe-art-fixed:url('${icSrc("mfe-fixed")}');--mfe-art-inst:url('${icSrc("mfe-inst")}');--mfe-art-loans:url('${icSrc("mfe-loans")}');--mfe-art-wallet:url('${icSrc("mfe-wallet")}')`; }
 /* the picker in the edit sheets: ten icon buttons (radio) */
@@ -6144,16 +6028,18 @@ function mfeSchedule(x){
   return `<div class="schedule">${pair("יתרה להחזר היום", mfeMoney(x.bal))}${x.end ? pair("סיום צפוי", esc(x.end)) : ""}
     ${x.of ? pair(`תשלום ${x.n} מתוך ${x.of}`, x.of - x.n ? `נותרו ${x.of - x.n} החזרים` : "<strong>החזר אחרון</strong>") + `<div class="track" aria-hidden="true"><i style="width:${100 * x.n / x.of}%"></i></div>` : ""}</div>`;
 }
+/* Closed by default, as in the design. The variable tab opens by default so the targets stay in view. */
+function mfeIsOpen(id){ const v = (ui.mfeOpen || {})[id]; return v != null ? v : id.startsWith("mf-vr-"); }
 function mfeCatHTML(c, scope, base){
-  const id = "mf-" + scope + "-" + c.k, open = !!(ui.mfeOpen || {})[id], v = mfeSum(c.rows);
-  const n = c.rows.reduce((s, x) => s + (x.cnt || 1), 0);
+  const id = "mf-" + scope + "-" + c.k, open = mfeIsOpen(id), v = mfeSum(c.rows);
+  const n = c.rows.reduce((s, x) => s + (x.cnt != null ? x.cnt : 1), 0);
   const items = c.rows.map(x => `<li class="mfe-item">
       <span aria-hidden="true" class="mfe-dot"></span>
-      <button type="button" class="mfe-ib" data-mfo="${x.open}">
-        <span class="mfe-description"><bdi dir="auto">${esc(x.title)}</bdi><small class="mfe-meta">${x.pay ? payTag(x.pay) : ""}${scope === "all" ? x.group : x.src || (x.cnt ? (x.cnt === 1 ? "הוצאה אחת" : x.cnt + " הוצאות") : "")}${scope === "all" && x.cnt ? " · " + (x.cnt === 1 ? "הוצאה אחת" : x.cnt + " הוצאות") : ""}</small></span>
-        ${mfeMoney(x.a)}
+      <button type="button" class="mfe-ib" ${x.attr || `data-mfo="${x.open}"`}>
+        <span class="mfe-description"><bdi dir="auto">${esc(x.title)}</bdi><small class="mfe-meta">${x.meta != null ? x.meta : (x.pay ? payTag(x.pay) : "") + (scope === "all" ? x.group : x.src || (x.cnt ? (x.cnt === 1 ? "הוצאה אחת" : x.cnt + " הוצאות") : "")) + (scope === "all" && x.cnt ? " · " + (x.cnt === 1 ? "הוצאה אחת" : x.cnt + " הוצאות") : "")}</small></span>
+        ${x.amt || mfeMoney(x.a, x.est ? "est" : "")}
       </button>
-      ${mfeSchedule(x)}
+      ${x.after || ""}${mfeSchedule(x)}
     </li>`).join("");
   return `<div class="mfe-category${open ? " is-open" : ""}" data-mf-category="${c.k}">
     <button type="button" class="mfe-trigger" id="${id}-t" data-mft="${id}" aria-expanded="${open}" aria-controls="${id}">
@@ -6167,31 +6053,95 @@ function mfeCatHTML(c, scope, base){
     </div>
   </div>`;
 }
-function mfeGroupHTML(g){
+/* One card per expense type (the design's "by expense type" cards). pre keeps the open state of each screen apart;
+   g.title, g.meta, g.mid and g.foot let the fixed and variable tabs add their own lines. */
+function mfeGroupHTML(g, pre){
+  pre = pre || "";
   const cats = mfeByCat(g.rows), v = mfeSum(g.rows), loans = g.k === "loans";
-  const ids = cats.map(c => "mf-" + g.k + "-" + c.k), opened = ids.filter(id => (ui.mfeOpen || {})[id]).length;
-  const n = g.rows.reduce((s, x) => s + (x.cnt || 1), 0);
-  return `<section class="mfe-group mfe-surface mfe-gsec" aria-labelledby="mfg-${g.k}">
-    <header class="spread hero"><div><h3 id="mfg-${g.k}">${g.t}</h3>${mfeMoney(v)}<span class="mfe-meta">${loans ? "החזר חודשי" : mfeCount(n)} · ${cats.length === 1 ? "קטגוריה אחת" : cats.length + " קטגוריות"}</span></div>
+  const ids = cats.map(c => "mf-" + pre + g.k + "-" + c.k), opened = ids.filter(mfeIsOpen).length;
+  const n = g.rows.reduce((s, x) => s + (x.cnt != null ? x.cnt : 1), 0), cn = cats.length === 1 ? "קטגוריה אחת" : cats.length + " קטגוריות";
+  return `<section class="mfe-group mfe-surface mfe-gsec" aria-labelledby="mfg-${pre}${g.k}">
+    <header class="spread hero"><div><h3 id="mfg-${pre}${g.k}">${g.title || g.t}</h3>${g.big || mfeMoney(v)}<span class="mfe-meta">${g.meta || (loans ? "החזר חודשי" : mfeCount(n)) + " · " + cn}</span></div>
       <i aria-hidden="true" class="art ${g.k}"></i></header>
     <div class="distribution" aria-hidden="true">${cats.map(c => `<i data-mf-category="${c.k}" style="width:${100 * mfeSum(c.rows) / (v || 1)}%"></i>`).join("")}</div>
-    <div class="spread actions"><b>${loans ? "פירוט ההחזרים" : "פירוט החיובים"}</b>
-      <div><button type="button" data-mfall="${ids.join(",")}" data-v="1" ${opened === ids.length ? "disabled" : ""}>הצג הכול</button><button type="button" data-mfall="${ids.join(",")}" data-v="0" ${opened ? "" : "disabled"}>סגור הכול</button></div></div>
-    ${cats.map(c => mfeCatHTML(c, g.k, v)).join("")}
-    ${loans ? `<footer class="spread"><b>סך יתרות ההלוואות</b>${mfeMoney(g.rows.reduce((s, x) => s + (x.bal || 0), 0))}</footer>` : ""}
+    ${g.mid || ""}
+    ${cats.length ? `<div class="spread actions"><b>${loans ? "פירוט ההחזרים" : "פירוט החיובים"}</b>
+      <div><button type="button" data-mfall="${ids.join(",")}" data-v="1" ${opened === ids.length ? "disabled" : ""}>הצג הכול</button><button type="button" data-mfall="${ids.join(",")}" data-v="0" ${opened ? "" : "disabled"}>סגור הכול</button></div></div>` : ""}
+    ${cats.map(c => mfeCatHTML(c, pre + g.k, v)).join("")}
+    ${loans && g.rows.some(x => x.bal != null) ? `<footer class="spread"><b>סך יתרות ההלוואות</b>${mfeMoney(g.rows.reduce((s, x) => s + (x.bal || 0), 0))}</footer>` : ""}
+    ${g.foot || ""}
+  </section>`;
+}
+/* The fixed tab: three cards (fixed, installments, loans), each by category. Every line keeps its status and card. */
+function fixedCardsHTML(k, lines, ym){
+  const G = { fixed:[], installments:[], loans:[] };
+  lines.forEach(l => {
+    const g = lineGroup(l), d = l.debtId && debts().find(x => x.id === l.debtId), paid = l.actual != null;
+    const a = agor(paid ? l.actual : l.plan), meta = lineMeta(k, l, ym);
+    const row = { cat: mcatLine(l), title: l.name, a, est: !paid, attr: `data-line="${k}:${l.id}"`,
+      meta: `${payTag(methodOf(l))}<span class="st-${meta.cls}">${meta.text}</span>`,
+      amt: a ? mfeMoney(a, paid ? "" : "est") + (paid && l.plan && l.actual !== l.plan ? `<small class="mfe-meta mfe-plan">תכנון ${money(l.plan)}</small>` : "") : `<span class="mfe-money">–</span>` };
+    if(d && (g === "inst" || g === "loan")) Object.assign(row, mfePlan(d, ym, a));
+    (g === "inst" ? G.installments : g === "loan" ? G.loans : G.fixed).push(row);
+  });
+  return [["fixed","הוצאות קבועות"],["installments","עסקאות בתשלומים"],["loans","הלוואות"]].filter(([g]) => G[g].length)
+    .map(([g, t]) => mfeGroupHTML({ k:g, t, rows:G[g] }, "fx-")).join("");
+}
+/* The variable tab: one card by category, with each of the person's categories and its target inside. */
+function varCardHTML(r, ym, envIds, cnt, extra){
+  const rows = envIds.map(id => {
+    const c = catById(id), fin = r.fundCat[id] || 0, budget = (r.m.env[id] || 0) + fin, used = r.byCat[id] || 0;
+    const st = envStatus(budget, used);
+    const barColor = st.cls === "over" ? "var(--rose)" : st.cls === "warn" ? "var(--amber)" : "var(--mfe-color)";
+    const stText = budget > 0 ? (st.cls === "over" ? `חריגה של ${money(used - budget)}` : `נשארו ${money(budget - used)}`) : "ללא יעד";
+    const av = catAverage(id, ym);
+    return { cat: mcatCat(c), title: c.name, a: agor(used), cnt: cnt[id] || 0, attr: `data-catview="${id}"`,
+      meta: `<span class="st-${st.cls || "ok"}">${stText}</span>${cnt[id] ? " · " + (cnt[id] === 1 ? "הוצאה אחת" : cnt[id] + " הוצאות") : ""}`,
+      amt: `<span class="mfe-amt">${mfeMoney(agor(used))}${budget ? `<small class="mfe-meta">מתוך ${money(budget)}</small>` : ""}</span>`,
+      after: `<div class="mfe-target">${budget > 0 ? `<span class="cbar"><i style="width:${Math.min(100, st.ratio * 100)}%;background:${barColor}"></i></span>` : ""}
+        ${r.fundCat[id] != null ? `<span class="cavg roll">${svgIcon("piggy-bank", 14)}קופה מצטברת${fin > 0 ? `: ${money(fin)} מחודשים קודמים` : ""}</span>` : ""}
+        ${av ? `<span class="cavg">ממוצע ${av.n === 2 ? "חודשיים" : "3 חודשים"}: ${money(av.avg)}${budget > 0 && av.avg > budget * 1.1 ? ", מעל היעד" : ""}</span>` : ""}</div>` };
+  });
+  const n = r.exps.length, cats = mfeByCat(rows).length;
+  return mfeGroupHTML(Object.assign({ k:"variable", t:"הוצאות משתנות", rows,
+    meta: `${n === 1 ? "הוצאה אחת" : n + " הוצאות"} · ${cats === 1 ? "קטגוריה אחת" : cats + " קטגוריות"}` }, extra), "vr-");
+}
+/* Home: the month by the ten categories, the same colors as everywhere else. A category opens it in the details tab. */
+function homeWhereHTML(r, ym){
+  const D = mfeData(ym), cats = mfeByCat(D.rows), total = mfeSum(D.rows);
+  const n = D.rows.reduce((s, x) => s + (x.cnt != null ? x.cnt : 1), 0);
+  const byPlan = ["fixed","extra"].some(k => (r.m.lines[k] || []).some(l => l.actual == null && (l.plan || 0) > 0));
+  if(!total) return `
+    <section class="card spend">
+      <div class="card-head"><h2>לאן הלך הכסף${qh("spend")}</h2></div>
+      <div class="empty" style="padding:6px 0 2px"><div class="em-ill">${ill("noexp")}</div>עוד אין הוצאות החודש. אחרי שיירשמו הוצאות, כאן יופיע הפילוח שלהן.</div>
+    </section>`;
+  return `<section class="mfe mfe-home" style="${mfeVars()}" aria-labelledby="mfeHomeT">
+    <div class="mfe-overview mfe-surface">
+      <div class="mfe-row mfe-hhead"><h2 id="mfeHomeT" class="mfe-title">לאן הלך הכסף${qh("spend")}</h2><button type="button" class="mfe-link" id="mfeKey" aria-haspopup="dialog"><span class="mfe-swatches" aria-hidden="true"><i data-mf-category="housing"></i><i data-mf-category="health"></i><i data-mf-category="leisure"></i><i data-mf-category="homeware"></i></span>מפתח צבעים</button></div>
+      <figure class="mfe-ring" id="mfeHome" aria-label="התפלגות ההוצאות לפי קטגוריה"><svg viewBox="0 0 300 300" aria-hidden="true">${mfeDonut(cats, total)}</svg><figcaption class="mfe-center">${mfeCenter(cats, total, n, null)}</figcaption></figure>
+      <div class="mfe-hlist">${cats.map(c => { const v = mfeSum(c.rows), k = c.rows.reduce((s, x) => s + (x.cnt != null ? x.cnt : 1), 0); return `
+        <button type="button" class="mfe-trigger mfe-go" data-mfgo="${c.k}" data-mf-category="${c.k}">
+          <span aria-hidden="true" class="mfe-icon"></span>
+          <span class="mfe-name"><span class="mfe-label">${c.t}</span><span class="mfe-meta">${mfeCount(k)}</span></span>
+          <span class="num">${mfeMoney(v)}<bdi class="mfe-meta" dir="ltr">${(100 * v / total).toFixed(1)}%</bdi></span>
+          <span aria-hidden="true" class="mfe-go-ic">${ICONS.next}</span>
+        </button>`; }).join("")}</div>
+      ${byPlan ? `<p class="mfe-meta mfe-note">הוצאות קבועות שעוד לא חויבו נספרות לפי התכנון.</p>` : ""}
+    </div>
   </section>`;
 }
 function whereTabHTML(r, ym){
   const mode = ["categories","groups","date"].includes(ui.mfeMode) ? ui.mfeMode : "categories";
   const D = mfeData(ym), cats = mfeByCat(D.rows), total = mfeSum(D.rows);
-  const n = D.rows.reduce((s, x) => s + (x.cnt || 1), 0);
+  const n = D.rows.reduce((s, x) => s + (x.cnt != null ? x.cnt : 1), 0);
   const sel = mode === "categories" && ui.mfeSel && cats.some(c => c.k === ui.mfeSel) ? ui.mfeSel : null;
-  const allIds = cats.map(c => "mf-all-" + c.k), opened = allIds.filter(id => (ui.mfeOpen || {})[id]).length;
+  const allIds = cats.map(c => "mf-all-" + c.k), opened = allIds.filter(mfeIsOpen).length;
   const modeBtn = (k, l) => `<button type="button" class="mfe-mode" data-mfmode="${k}" aria-pressed="${mode === k}">${l}</button>`;
   let detail;
   if(mode === "date") detail = listTabHTML(r, ym);
   else if(!total) detail = `<div class="mfe-group mfe-surface mfe-empty">עוד אין חיובים ב${monthNameOf(ym)}. הוצאות קבועות, הוצאות שנרשמות בכפתור + ותשלומים יופיעו כאן לפי קטגוריה.</div>`;
-  else if(mode === "groups") detail = `<div class="mfe-list">${D.groups.filter(g => g.rows.length).map(mfeGroupHTML).join("")}</div>`;
+  else if(mode === "groups") detail = `<div class="mfe-list">${D.groups.filter(g => g.rows.length).map(g => mfeGroupHTML(g)).join("")}</div>`;
   else detail = `<div class="mfe-group mfe-surface">${cats.map(c => mfeCatHTML(c, "all", total)).join("")}</div>`;
   return `<div class="mfe" style="${mfeVars()}">
     <header class="mfe-header mfe-row">
@@ -6207,7 +6157,7 @@ function whereTabHTML(r, ym){
         : `<div class="mfe-ring mfe-ring-empty"><svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="125"></circle></svg><div class="mfe-center"><span class="wallet" aria-hidden="true"></span><b class="center-label">סך ההוצאות</b>${mfeMoney(0, "grand")}</div></div>`}
       <div class="mfe-modes" role="group" aria-label="אופן הצגת החיובים">${modeBtn("categories","לפי קטגוריה")}${modeBtn("groups","לפי סוג הוצאה")}${modeBtn("date","לפי תאריך")}</div>
     </section>
-    ${mode === "date" ? `<div class="mfe-datelist">${detail}</div>` : mode === "groups" ? `<section id="mfeDetail" class="mfe-gwrap" aria-label="פירוט החיובים לפי סוג הוצאה">${detail}</section>` : `
+    ${mode === "date" ? `</div><div class="mfe-datelist">${detail}` : mode === "groups" ? `<section id="mfeDetail" class="mfe-gwrap" aria-label="פירוט החיובים לפי סוג הוצאה">${detail}</section>` : `
     <div class="mfe-row mfe-toolbar">
       <h3 class="mfe-section" id="mfeDetH">פירוט החיובים</h3>
       ${mode === "categories" && total ? `<div class="mfe-actions">
@@ -6228,8 +6178,11 @@ function openMcatGuide(){
     <div class="actions" style="margin-top:8px"><button class="btn btn-primary" id="sCancel">סגירה</button></div>`);
 }
 function bindWhere(){
-  const root = app.querySelector(".mfe"); if(!root) return;
-  const setOpen = (id, v) => { ui.mfeOpen = ui.mfeOpen || {}; if(v) ui.mfeOpen[id] = true; else delete ui.mfeOpen[id]; };
+  const root = app;
+  const goCat = k => { ui.tab = "budget"; ui.expTab = "list"; ui.mfeMode = "categories"; ui.mfeSel = k; setOpen("mf-all-" + k, true); renderApp();
+    const t = document.getElementById("mf-all-" + k + "-t"); if(t){ t.focus({ preventScroll:true }); t.scrollIntoView({ block:"start" }); } };
+  root.querySelectorAll("[data-mfgo]").forEach(b => b.onclick = () => goCat(b.dataset.mfgo));
+  const setOpen = (id, v) => { ui.mfeOpen = ui.mfeOpen || {}; ui.mfeOpen[id] = !!v; };
   const keep = fn => { const mn = document.getElementById("main"), y = mn ? mn.scrollTop : 0; fn(); renderApp(); const m2 = document.getElementById("main"); if(m2) m2.scrollTop = y; };
   const kb = document.getElementById("mfeKey"); if(kb) kb.onclick = openMcatGuide;
   root.querySelectorAll("[data-mfmode]").forEach(b => b.onclick = () => keep(() => { ui.mfeMode = b.dataset.mfmode; ui.mfeSel = null; }));
@@ -6239,6 +6192,7 @@ function bindWhere(){
     const t = document.getElementById(id + "-t"); if(t) t.focus({ preventScroll:true });
   });
   root.querySelectorAll("[data-mfall]").forEach(b => b.onclick = () => keep(() => { b.dataset.mfall.split(",").forEach(id => setOpen(id, b.dataset.v === "1")); ui.mfeSel = null; }));
+  root.querySelectorAll("#mfeHome path").forEach(p => p.onclick = () => goCat(p.dataset.mfCategory));
   root.querySelectorAll("#mfeChart path").forEach(p => p.onclick = () => {
     const k = p.dataset.mfCategory, id = "mf-all-" + k;
     ui.mfeMode = "categories"; ui.mfeSel = k; setOpen(id, true); renderApp();
@@ -6263,7 +6217,7 @@ function listTabHTML(r, ym){
     <div class="fchips" role="group" aria-label="סינון">
       ${chip("all","הכול")}${hasFixed ? chip("__var","משתנות") + chip("__fixed","קבועות") : ""}
       ${cards().length ? (() => { const used = new Set(listItems(r, ym).map(x => x.pay)); return cards().filter(c => used.has(c.id)).map(c => chip("pay:" + c.id, `<i class="cc-dot" style="--cc:${c.color}" aria-hidden="true"></i>${esc(c.name)} <bdi>${esc(c.last4)}</bdi>`)).join("") + ["bank","cash"].filter(k => used.has(k)).map(k => chip("pay:" + k, k === "bank" ? "בנק" : "מזומן / ביט")).join(""); })() : ""}
-      ${usedCats.map(id => { const c = catById(id); return chip(id, `${iconFor(c.name)} ${esc(c.name)}`); }).join("")}
+      ${usedCats.map(id => { const c = catById(id); return chip(id, `${mdot(mcatCat(c))} ${esc(c.name)}`); }).join("")}
     </div>
     <div class="lsort" role="group" aria-label="מיון">
       <span>${rangeLabel(ym)}</span>
@@ -6352,14 +6306,14 @@ function monthSummaryHTML(ym){
   const over = d.cats.filter(x => x.budget > 0 && x.diff > 0), under = d.cats.filter(x => x.budget > 0 && x.diff <= 0);
   const catRow = x => `
     <div class="erow">
-      <span class="cico" style="background:${x.c.color}1f;color:${x.c.color}">${iconFor(x.c.name)}</span>
+      <span class="cico cdot">${mdot(mcatCat(x.c))}</span>
       <span class="cmain"><b>${esc(x.c.name)}</b><small>הוצאו ${money(x.used)} מתוך ${money(x.budget)}</small></span>
       <span class="camt"><b class="${x.diff > 0 ? "st-over" : "st-ok"}">${fmt(Math.abs(x.diff))} ₪</b><small>${x.diff > 0 ? "חריגה" : "נשאר"}</small></span>
     </div>`;
   const ovAlert = x => `
     <div class="ov-alert">
       <div class="ov-t"><b>חריגה מתקציב ה${esc(x.c.name)}</b><span class="ov-amt">${money(x.diff)}</span><small>התקציב היה ${money(x.budget)}. בפועל הוצאתם ${money(x.used)}.</small></div>
-      <span class="ov-ic">${iconFor(x.c.name)}</span>
+      <span class="ov-ic">${mdot(mcatCat(x.c))}</span>
     </div>`;
   const nextName = monthNameOf(shiftYM(ym, 1));
   return `
@@ -6409,7 +6363,7 @@ function monthSummaryHTML(ym){
     ${d.fixedOver.length || (!cur && d.unpaid.length) ? `
     <section class="card sm-card">
       <div class="card-head sm-h">${pic("payments", 40)}<h2>הוצאות קבועות${qh("smfix")}</h2></div>
-      ${d.fixedOver.map(l => `<p class="sm-line"><span>${iconFor(l.name)} ${esc(l.name)}</span><b class="st-over">${money(l.actual - l.plan)} יותר מהתכנון</b></p>`).join("")}
+      ${d.fixedOver.map(l => `<p class="sm-line"><span>${mdot(mcatLine(l))} ${esc(l.name)}</span><b class="st-over">${money(l.actual - l.plan)} יותר מהתכנון</b></p>`).join("")}
       ${!cur && d.unpaid.length ? `<p class="hint">${d.unpaid.length === 1 ? "תשלום אחד לא סומן כשולם" : d.unpaid.length + " תשלומים לא סומנו כשולמו"}: ${d.unpaid.map(l => esc(l.name)).join(", ")}. אם ירדו, כדאי לסמן אותם בדף ההוצאות.</p>` : ""}
     </section>` : ""}
 
@@ -6443,7 +6397,7 @@ function openCatSheet(id){
   const barCls = st.cls === "over" ? "over" : st.cls === "warn" ? "warn" : "";
   const active = state.cats.some(x => x.id === id && !x.archived);
   showSheet(`
-    <h3 id="sheetTitle"><span style="margin-left:8px">${iconFor(c.name)}</span>${esc(c.name)}</h3>
+    <h3 id="sheetTitle">${mdot(mcatCat(c))}${esc(c.name)}</h3>
     <div class="cat-sum">
       <div><span>הוצאו</span><b>${money(used)}</b></div>
       <div><span>יעד</span><b>${budget ? money(budget) : "–"}</b></div>
@@ -7238,7 +7192,7 @@ function openSheet(expId, presetCat){
     <datalist id="nameList">${hist.names.map(n => `<option value="${esc(n)}"></option>`).join("")}</datalist>
     <span class="lbl" id="catLbl">קטגוריה</span>
     <div class="chips" role="radiogroup" aria-labelledby="catLbl">
-      ${chipCats.map(c => `<button type="button" class="chip" role="radio" data-c="${c.id}" aria-checked="${c.id===sel.cat}"><span aria-hidden="true">${iconFor(c.name)}</span> ${esc(c.name)}</button>`).join("")}
+      ${chipCats.map(c => `<button type="button" class="chip" role="radio" data-c="${c.id}" aria-checked="${c.id===sel.cat}">${mdot(mcatCat(c))} ${esc(c.name)}</button>`).join("")}
     </div>
     ${!exp && funds().length ? `<span class="lbl" id="fundLbl">או מקופת חיסכון</span>
     <div class="chips" role="radiogroup" aria-labelledby="fundLbl">
