@@ -2285,7 +2285,7 @@ function bindObRestore(){
       if(o.exportedAt) o.lastBackup = Date.parse(o.exportedAt) || o.lastBackup;
       delete o.exportedAt; delete o.app; delete o.lock;
       if(!Array.isArray(o.expenses)) o.expenses = [];
-      state = o; ob = null; migrate(); save(); ui.tab = "home"; ui.month = curYM(); ui.locked = false; render(); toast("הנתונים שוחזרו");
+      state = o; ob = null; migrate(); save(); ui.tab = "home"; ui.month = curYM(); ui.locked = false; useMark = Date.now(); markUse(lockOn() ? useMark : 0); render(); toast("הנתונים שוחזרו");
     };
     reader.readAsText(file);
   };
@@ -2417,8 +2417,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 105;
+const APP_VERSION = 106;
 const WHATS_NEW = [
+  { v:106, ic:"lock", t:"הקוד נשאר פתוח בזמן שימוש", d:"אחרי שמקישים את קוד הנעילה, האפליקציה נשארת פתוחה גם כשיוצאים וחוזרים. הקוד יתבקש שוב רק אחרי 10 דקות בלי שימוש. אפשר לבחור נעילה מיידית בהגדרות ← נעילה בקוד." },
   { v:105, ic:"user-round", t:"תמונת הפרופיל בדף הבית", d:"התמונה עברה לצד ימין, ליד הברכה. לחיצה עליה פותחת את עריכת הפרופיל." },
   { v:103, ic:"landmark", t:"כל חודש עם אותו כרטיס עו״ש", d:"החודשים הבאים מציגים בדיוק את אותו כרטיס עו״ש כמו החודש הנוכחי: מה שצפוי להישאר מהחודש הקודם ביום חיוב האשראי, הצפי לחודש, הצפי בעו״ש, הפירוט והניתוח." },
   { v:102, ic:"landmark", t:"תחזית עו״ש לחודשים הבאים", d:"בחודש שעוד לא התחיל, הכרטיס מראה כמה צפוי בעו״ש ביום חיוב האשראי: מה שנשאר מהחודש הקודם, ועוד ההכנסות פחות ההוצאות הקבועות של החודש." },
@@ -2640,6 +2641,14 @@ function render(){
 
 /* ================= PIN LOCK ================= */
 function lockOn(){ return !!(state && state.lock && state.lock.enabled); }
+/* auto lock: "now" locks when leaving the app; otherwise after 10 minutes without use (also across app restarts) */
+const LOCK_IDLE = 10 * 60000, USE_KEY = "maatafot-lastuse-v1";
+function lockNow(){ return !!(state && state.lock && state.lock.mode === "now"); }
+function lastUse(){ try{ return Number(localStorage.getItem(USE_KEY)) || 0; }catch(e){ return 0; } }
+function markUse(t){ try{ if(t) localStorage.setItem(USE_KEY, String(t)); else localStorage.removeItem(USE_KEY); }catch(e){} }
+let useMark = 0;
+function idleExpired(){ return Date.now() - Math.max(lastUse(), useMark) >= LOCK_IDLE; }
+function lockForIdle(){ ui.locked = true; useMark = 0; markUse(0); renderLock(); }
 async function hashPin(pin, salt){
   const txt = salt + ":" + pin;
   try{
@@ -2706,7 +2715,7 @@ async function checkPin(pin){
 }
 function renderLock(){
   pinScreen({ mode:"verify", title:"הזינו קוד", sub:"ניהול פיננסי נעול", forgot:true, onComplete: async pin => {
-    if(await checkPin(pin)){ ui.locked = false; pinCtx = null; renderApp(); return true; }
+    if(await checkPin(pin)){ ui.locked = false; pinCtx = null; useMark = Date.now(); markUse(useMark); renderApp(); return true; }
     const L = state.lock;
     return (L.until || 0) > Date.now() ? "" : (L.failed >= 3 ? `קוד שגוי. נשארו ${5 - L.failed} ניסיונות לפני המתנה.` : "קוד שגוי");
   }});
@@ -2726,7 +2735,7 @@ function drawForgot(){
   w.onclick = () => {
     if(!w.dataset.armed){ w.dataset.armed = "1"; w.textContent = "בטוח? הקישו שוב למחיקה"; return; }
     try{ localStorage.removeItem(KEY); }catch(e){}
-    state = null; ob = null; ui.locked = false; document.documentElement.removeAttribute("data-theme"); render();
+    state = null; ob = null; ui.locked = false; markUse(0); document.documentElement.removeAttribute("data-theme"); render();
   };
 }
 function startPinSetup(isChange){
@@ -2734,7 +2743,8 @@ function startPinSetup(isChange){
     pinScreen({ mode:"setup", cancel:true, title:"הקלידו שוב את הקוד", sub:"לאישור", onComplete: async second => {
       if(second !== first){ startPinSetup(isChange); setTimeout(() => toast("הקודים לא תואמים. בוחרים מחדש"), 50); return true; }
       const salt = uid(), prev = state.lock || {};
-      state.lock = { enabled:true, salt, hash: await hashPin(first, salt), after: prev.after != null ? prev.after : 1, failed:0, until:0 };
+      state.lock = { enabled:true, salt, hash: await hashPin(first, salt), mode: prev.mode || "idle", failed:0, until:0 };
+      useMark = Date.now(); markUse(useMark);
       save(); pinCtx = null; ui.tab = "settings"; renderApp(); toast(isChange ? "הקוד הוחלף" : "הנעילה הופעלה");
       return true;
     }});
@@ -2760,17 +2770,26 @@ function enableLockFlow(){
   document.getElementById("lkSkip").onclick = () => { closeSheet(); startPinSetup(false); };
   document.getElementById("lkBackup").onclick = async () => { closeSheet(); await doBackup(); if(state.lastBackup && daysSince(state.lastBackup) === 0) startPinSetup(false); };
 }
-let hiddenAt = 0;
+/* every touch, key or scroll counts as use (written at most every 15 seconds) */
+function noteUse(){
+  if(ui.locked) return;
+  const now = Date.now(); if(now - useMark < 15000) return;
+  useMark = now; if(lockOn()) markUse(now);
+}
+["pointerdown", "keydown", "scroll", "touchstart"].forEach(ev => addEventListener(ev, noteUse, { passive:true, capture:true }));
 document.addEventListener("visibilitychange", () => {
-  if(!lockOn() || ui.locked) { if(document.hidden) hiddenAt = Date.now(); return; }
+  if(!lockOn() || ui.locked) return;
   const now = Date.now(), allowed = now > (ui.noLockUntil || 0);
   if(document.hidden){
-    hiddenAt = now;
-    if((state.lock.after || 0) === 0 && allowed && !pinCtx){ ui.locked = true; renderLock(); }
-  } else if(hiddenAt && allowed && !pinCtx && now - hiddenAt >= (state.lock.after || 0) * 60000){
-    ui.locked = true; renderLock();
-  }
+    if(lockNow() && allowed && !pinCtx){ ui.locked = true; useMark = 0; markUse(0); renderLock(); return; }
+    useMark = now; markUse(now);
+  } else if(allowed && !pinCtx && !lockNow() && idleExpired()) lockForIdle();
+  else { useMark = now; markUse(now); }
 });
+/* the app left open on the screen without use also locks after 10 minutes */
+setInterval(() => {
+  if(lockOn() && !ui.locked && !lockNow() && !pinCtx && Date.now() > (ui.noLockUntil || 0) && idleExpired()) lockForIdle();
+}, 30000);
 
 /* ================= ONBOARDING ================= */
 /* ---------- profile: who the user is, so the app can fit their life ---------- */
@@ -6204,8 +6223,9 @@ function openSettingsSheet(key){
       <p>האפליקציה נפתחת רק עם קוד בן 4 ספרות.</p>
       <label class="lbl" for="lockAfter">נעילה אוטומטית</label>
       <select class="field" id="lockAfter">
-        ${[[0,"מיד כשיוצאים מהאפליקציה"],[1,"אחרי דקה מחוץ לאפליקציה"],[5,"אחרי 5 דקות מחוץ לאפליקציה"]].map(([v,l]) => `<option value="${v}" ${(state.lock.after || 0) === v ? "selected" : ""}>${l}</option>`).join("")}
+        ${[["idle","אחרי 10 דקות בלי שימוש"],["now","מיד כשיוצאים מהאפליקציה"]].map(([v,l]) => `<option value="${v}" ${(lockNow() ? "now" : "idle") === v ? "selected" : ""}>${l}</option>`).join("")}
       </select>
+      <p class="hint">כל עוד משתמשים באפליקציה, או יוצאים וחוזרים תוך פחות מ־10 דקות, היא נשארת פתוחה.</p>
       <button class="btn btn-outline" id="lockChange">שינוי קוד</button>
       <button class="btn btn-ghost" id="lockOff">ביטול הנעילה</button>` : `
       <p>מסך קוד בכל פתיחה, כדי שמי שמחזיק את הטלפון לא יראה את הנתונים. אם שוכחים את הקוד, אפשר לחזור לנתונים רק מקובץ גיבוי.</p>
@@ -6287,14 +6307,14 @@ function bindSettingsControls(){
     remPreview();
   }
   const lo = document.getElementById("lockOn"); if(lo) lo.onclick = () => { closeSheet(); setTimeout(enableLockFlow, 0); };
-  const la = document.getElementById("lockAfter"); if(la) la.onchange = () => { state.lock.after = Number(la.value); save(); toast("נשמר"); };
+  const la = document.getElementById("lockAfter"); if(la) la.onchange = () => { state.lock.mode = la.value; delete state.lock.after; save(); markUse(Date.now()); toast("נשמר"); };
   const lc = document.getElementById("lockChange"); if(lc) lc.onclick = () => { closeSheet(); verifyThen("שינוי קוד", () => startPinSetup(true)); };
-  const lf = document.getElementById("lockOff"); if(lf) lf.onclick = () => { closeSheet(); verifyThen("ביטול הנעילה", () => { state.lock = { enabled:false }; save(); ui.tab = "settings"; renderApp(); toast("הנעילה בוטלה"); }); };
+  const lf = document.getElementById("lockOff"); if(lf) lf.onclick = () => { closeSheet(); verifyThen("ביטול הנעילה", () => { state.lock = { enabled:false }; markUse(0); save(); ui.tab = "settings"; renderApp(); toast("הנעילה בוטלה"); }); };
   const cs = document.getElementById("cycleSel");
   if(cs) cs.onchange = () => { state.cycleDay = Number(cs.value); save(); ui.month = curYM(); renderApp(); toast(`החודש התקציבי מתחיל עכשיו ב-${state.cycleDay} לחודש`); };
   const reset = document.getElementById("reset");
   if(reset) reset.onclick = () => {
-    if(reset.dataset.armed){ try{ localStorage.removeItem(KEY); }catch(e){} state = null; ob = null; document.documentElement.removeAttribute("data-theme"); render(); return; }
+    if(reset.dataset.armed){ try{ localStorage.removeItem(KEY); }catch(e){} markUse(0); state = null; ob = null; document.documentElement.removeAttribute("data-theme"); render(); return; }
     reset.dataset.armed = "1"; reset.textContent = "בטוח? הקישו שוב למחיקה";
   };
   const bk = document.getElementById("doBackup"); if(bk) bk.onclick = doBackup;
@@ -6756,7 +6776,10 @@ document.addEventListener("keydown", e => {
 });
 
 migrate();
-if(lockOn()) ui.locked = true;
+if(lockOn()){
+  if(lockNow() || idleExpired()){ ui.locked = true; markUse(0); }
+  else { useMark = Date.now(); markUse(useMark); }
+}
 { const _os = openSheet; openSheet = function(a, b){ _os(a, b); if(!a) maybeCoach("sheet_add"); }; }
 { const _od = openDebtSheet; openDebtSheet = function(a, t){ _od(a, t); if(!a) maybeCoach("debt_sheet"); }; }
 render();
