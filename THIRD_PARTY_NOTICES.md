@@ -59,3 +59,7 @@ SOFTWARE.
 The PDF guides embed the fonts Assistant (Copyright 2020 The Assistant Project Authors) and Rubik (Copyright 2015 The Rubik Project Authors), licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
 
 The app itself uses the fonts already installed on the device.
+
+## Logo
+
+The logo (a wallet with a plus card, a minus card and the shekel sign) was designed by the owner, Binyamin Ambaw, with the help of ChatGPT (OpenAI). Under OpenAI's terms of use, the rights in that output belong to the user. The version in the app and on the landing page is a vector drawing made from that design. It is part of this project and is covered by `LICENSE` (all rights reserved).
