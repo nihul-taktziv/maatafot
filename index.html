@@ -581,7 +581,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion: reduce){ main.anim .bar i,main.anim .cbar i,main.anim .ts-bar i,main.anim .sc-bar,main.anim .sp-donut{animation:none} }
 
 .sp-row{display:flex;align-items:center;gap:16px;margin-top:8px}
-.sp-donut{width:132px;height:132px;flex:none}
+.sp-donut{width:144px;height:144px;flex:none}
 .sp-num{font:700 15px var(--font);fill:var(--ink)}
 .sp-lbl{font:400 10px var(--font);fill:var(--ink-2)}
 .sp-side{flex:1;min-width:0}
@@ -2029,7 +2029,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 81;
+const APP_VERSION = 82;
 const WHATS_NEW = [
   { v:81, ic:"landmark", t:"חובות בשני כפתורים", d:"בדף חובות יש עכשיו כפתור לתשלומים וכפתור להלוואות, כל אחד עם הסכום וההחזר החודשי שלו. מחשבון הפירעון המוקדם נמצא בהלוואות." },
   { v:80, ic:"piggy-bank", t:"הכנסות מסודרות", d:"בדף הבית, ב״הכנסות״, ההכנסות מחולקות לעבודה קבועה, עסק וכסף נוסף לעו״ש. כסף מביט, העברה בנקאית, מענק או מילואים מוסיפים בכמה לחיצות, והוא נכנס מיד ל״נשאר להוציא״. את יעד החיסכון קובעים עכשיו בדף חיסכון." },
@@ -2181,7 +2181,7 @@ const HELP = {
   smfix:  ["הוצאות קבועות בחודש", "תשלומים שירדו ביותר מהתכנון, ותשלומים שעוד לא סומנו כשולמו."],
   smod:   ["מינוס בבנק", "מעדכנים כאן את יתרת המינוס בבנק עכשיו. כך רואים לאורך זמן אם המינוס יורד."],
   hero:   ["נשאר להוציא", "בפס: ירוק הוא החיסכון, אדום ההוצאות, ולבן מה שנשאר. כמה עוד אפשר להוציא החודש, אחרי החיסכון וכל ההוצאות שנרשמו. מתחתיו: כמה זה יוצא ליום עד המשכורת. מה שנשאר בסוף החודש עובר לחודש הבא, כמו בעו״ש, וחריגה עוברת כמינוס. בתחילת החודש אפשר להעביר את מה שנשאר לחיסכון או לקופה."],
-  spend:  ["לאן הלך הכסף", "כל ההוצאות של החודש, מהגדולה לקטנה. סכום באפור עוד לא שולם, ונספר לפי התכנון."],
+  spend:  ["לאן הלך הכסף", "כל ההוצאות של החודש, מהגדולה לקטנה. סכום באפור עוד לא שולם, ונספר לפי התכנון. בעיגול, הוצאות קטנות (פחות מ-2% מהסך) מוצגות יחד בפס אפור אחד, ובמרכז מופיע הסך בשקלים שלמים."],
   wf:     ["סיכום החודש", "תכנון מול בפועל: הכנסות, פחות חיסכון, פחות הוצאות, שווה מה שנשאר. המספר הגדול זהה לזה שבראש הדף."],
   tsvar:  ["הוצאות משתנות", "כמה הוצאתם החודש בכל הקטגוריות, מתוך מה שתכננתם. לחיצה על קטגוריה מראה את ההוצאות שלה."],
   emfund: ["קרן חירום בחודשי מחיה", "חודש מחיה הוא ההוצאות המתוכננות שלכם בחודש: קבועות, הלוואות, תשלומים ותקציב ההוצאות המשתנות, בלי הוצאות חד־פעמיות. ההמלצה המקובלת היא קרן חירום של 3 עד 6 חודשי מחיה. בעריכת המטרה אפשר לבחור את היעד בחודשים, והסכום יחושב לבד."],
@@ -4363,7 +4363,11 @@ function spendBarsHTML(r){
       <div class="card-head"><h2>לאן הלך הכסף${qh("spend")}</h2></div>
       <div class="empty" style="padding:6px 0 2px"><div class="em-ill">${ill("noexp")}</div>עוד אין הוצאות החודש. אחרי שיירשמו הוצאות, כאן יופיע הפילוח שלהן.</div>
     </section>`;
-  const slices = varItems.concat(fixedItems).map(x => ({ amount:x.amount, color:x.color }));
+  /* slices under 2% join one grey slice, so the ring stays readable */
+  const all = varItems.concat(fixedItems), small = all.filter(x => x.amount / total < 0.02);
+  const slices = all.filter(x => x.amount / total >= 0.02).map(x => ({ amount:x.amount, color:x.color }));
+  if(small.length) slices.push({ amount:sum(small), color:"#9AA1B8" });
+  const ctr = fmt(Math.round(total)) + " ₪", ctrSize = Math.min(16, Math.round(66 / (ctr.length * 0.6) * 10) / 10);
   const R = 44, C = 2 * Math.PI * R, gap = slices.length > 1 ? 1.6 : 0;
   let acc = 0;
   const arcs = slices.map(x => {
@@ -4381,7 +4385,7 @@ function spendBarsHTML(r){
         <svg class="sp-donut" viewBox="0 0 120 120" role="img" aria-label="הוצאות משתנות ${pct(varTotal)}%${LINE_GROUPS.map(([g, label]) => { const v = sum(fixedItems.filter(x => x.g === g)); return v > 0 ? `, ${label} ${pct(v)}%` : ""; }).join("")}">
           <circle r="${R}" cx="60" cy="60" fill="none" stroke-width="15" style="stroke:var(--track)"/>
           ${arcs}
-          <text x="60" y="58" text-anchor="middle" direction="ltr" class="sp-num">${fmt(total)} ₪</text>
+          <text x="60" y="58" text-anchor="middle" direction="ltr" class="sp-num" style="font-size:${ctrSize}px">${ctr}</text>
           <text x="60" y="74" text-anchor="middle" class="sp-lbl">סך ההוצאות</text>
         </svg>
         <div class="sp-side">
