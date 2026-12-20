@@ -1474,6 +1474,28 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .sc2 .sc-legend i.proj{background:var(--seal-soft);border:1.5px dashed var(--seal)}
 .sc2 .sc-legend i.goal{width:22px;height:3px;border-radius:2px;background:#D99A1E}
 @media (max-width:360px){ .sm-art,.db-hero .db-art{width:104px;height:104px} .yl-coins,.sc-coins{width:76px;height:76px} .sc-months{font-size:11px} }
+/* v97: profile photo */
+.pf-photo{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 4px}
+.pf-circle{width:112px;height:112px;border-radius:50%;background:var(--surface);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 4px var(--seal-soft),0 6px 18px rgba(18,59,236,.14)}
+.pf-circle img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-ph-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pf-ph-b{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;color:var(--seal);font-weight:700}
+.pf-ph-del{color:var(--rose-ink)}
+.gr-av.has-ph,.set-av.has-ph{position:relative;padding:0;background:var(--surface)}
+.gr-av .av-img,.set-av .av-img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:3px solid var(--surface)}
+.set-av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}
+.av-ok{position:absolute;bottom:-1px;left:-1px;width:22px;height:22px;border-radius:50%;background:#12A26B;color:#fff;display:grid;place-items:center;border:2px solid var(--surface)}
+.av-ok .lin{stroke-width:3}
+.crop-back{position:fixed;inset:0;z-index:200;background:rgba(10,20,50,.62);display:grid;place-items:center;padding:16px}
+.crop{background:var(--surface);color:var(--ink);border-radius:24px;padding:20px 16px 16px;width:min(100%,360px);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.crop h3{margin:0 0 4px;font-size:19px}
+.crop-hint{margin:0 0 14px;color:var(--ink-2);font-size:14px}
+.crop-vp{position:relative;width:260px;height:260px;max-width:100%;margin:0 auto;overflow:hidden;border-radius:16px;background:#0b1430;touch-action:none;cursor:grab;direction:ltr;user-select:none}
+.crop-vp:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
+.crop-vp img{position:absolute;max-width:none;pointer-events:none}
+.crop-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px rgba(10,20,50,.55);border:2px solid #fff;pointer-events:none}
+.crop-zoom{display:flex;align-items:center;gap:10px;margin:16px 4px 4px;font-size:14px;color:var(--ink-2)}
+.crop-zoom input{flex:1;accent-color:var(--seal)}
 @media (max-width:360px){ .tsum .ts-num{font-size:27px} }
 </style>
 </head>
@@ -1664,6 +1686,9 @@ function pic(k, size, cls){ const z = size || 24; return `<img class="pic${cls ?
 const PIC_KEYS = new Set("car home grocery fuel fastfood clothes health cinema salary business bonus giftmoney phone tv aichat rent electric water study appliance furniture internet restaurant fun club hotel vacation mortgage carloan bankloan privateloan installments standing creditcard overdraft debtpay owedme late debtdone safety target kitchen fridge insurance eyedrops insoles perfume freetv youtube smart".split(" "));
 /* lucide names that have a matching picture in the design */
 const LUCIDE_X = {
+  "camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>",
+  "trash-2":"<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>",
+  "check":"<path d=\"M20 6 9 17l-5-5\"/>",
   "receipt-text":'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/>',
   "wallet":'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
   "info":'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
@@ -2334,8 +2359,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 96;
+const APP_VERSION = 97;
 const WHATS_NEW = [
+  { v:97, ic:"user-round", t:"תמונת פרופיל", d:"אפשר להוסיף תמונה בהגדרות ← הפרופיל שלי. היא מופיעה בדף הבית ונשמרת רק בטלפון שלך." },
   { v:96, ic:"chart-column", t:"כרטיסים חדשים לחיסכון ולחובות", d:"החיסכון לטווח ארוך, גרף החיסכון לפי חודש, סך התשלומים וההלוואות וראש ניתוח החודש קיבלו עיצוב חדש עם איורים." },
   { v:95, ic:"palette", t:"עיצוב חדש לכל האפליקציה", d:"גופן חדש, צבעים מעודכנים ואייקונים צבעוניים בכל המסכים. כרטיסי ההוצאות, החובות וניתוח החודש עוצבו מחדש, וחריגה מתקציב מוצגת בהודעה בולטת." },
   { v:94, ic:"house", t:"דף בית בעיצוב חדש", d:"הכרטיס של כמה נשאר להוציא וסיכום החודש עוצבו מחדש: תקציב יומי, ימים עד המשכורת וחיסכון במבט אחד, והסכום שצפוי לעבור לחודש הבא בולט יותר." },
@@ -2746,7 +2772,7 @@ function applyProfile(){
 function greetingWord(){ const h = new Date().getHours(); return h < 5 ? "לילה טוב" : h < 12 ? "בוקר טוב" : h < 17 ? "צהריים טובים" : h < 22 ? "ערב טוב" : "לילה טוב"; }
 function greetHTML(){
   const p = state.profile;
-  if(p && p.first) return `<div class="greet"><div class="gr-t"><b>${greetingWord()}, ${esc(p.first)} 👋</b>${p.focus ? `<span>${pic("target", 18)} המטרה שלך <i aria-hidden="true">•</i> <em>${FOCUS_TXT[p.focus]}</em></span>` : ""}</div><span class="gr-av">${pic("profile", 44)}</span></div>`;
+  if(p && p.first) return `<div class="greet"><div class="gr-t"><b>${greetingWord()}, ${esc(p.first)} 👋</b>${p.focus ? `<span>${pic("target", 18)} המטרה שלך <i aria-hidden="true">•</i> <em>${FOCUS_TXT[p.focus]}</em></span>` : ""}</div>${avatarHTML(58, "gr-av")}</div>`;
   if(!state.profileDismissed) return `<button class="greet-card" id="profileCta"><span class="gc-ic">${svgIcon("sparkles")}</span><span class="gc-t"><b>ספרו לנו קצת עליכם</b><small>כמה שאלות קצרות, כדי שנתאים לכם את האפליקציה</small></span><i class="gc-x" id="profileX" role="button" aria-label="לא עכשיו">×</i></button>`;
   return "";
 }
@@ -2754,6 +2780,8 @@ function openProfileSheet(){
   const p = Object.assign({}, state.profile || {});
   const sheet = showSheet(`
     <h3 id="sheetTitle">הפרופיל שלי</h3>
+    <div class="pf-photo" id="pfPhoto">${photoBlockHTML()}</div>
+    <input type="file" id="pfFile" accept="image/*" hidden>
     <div class="pname">
       <label class="rem-f"><span>שם פרטי</span><input id="pfFirst" value="${esc(p.first || "")}" autocomplete="given-name" placeholder="למשל דנה"></label>
       <label class="rem-f"><span>שם משפחה (לא חובה)</span><input id="pfLast" value="${esc(p.last || "")}" autocomplete="family-name"></label>
@@ -2764,6 +2792,7 @@ function openProfileSheet(){
     <div class="actions"><button class="btn btn-ghost" id="sCancel">ביטול</button><button class="btn btn-primary" id="pfSave">שמירה</button></div>`);
   sheet.classList.add("set-sheet");
   bindProfileQ(p, sheet);
+  bindPhotoBlock(p);
   document.getElementById("pfSave").onclick = () => {
     p.first = document.getElementById("pfFirst").value.trim(); p.last = document.getElementById("pfLast").value.trim();
     if(!p.first){ document.getElementById("sErr").textContent = "הזינו שם פרטי"; return; }
@@ -2771,6 +2800,110 @@ function openProfileSheet(){
     if(p.incomeType === "hourly" || p.incomeType === "self") state.incomeVariable = true;
     save(); closeSheet(); renderApp(); toast("הפרופיל נשמר");
   };
+}
+/* ---------- profile photo: picked on the phone, cropped to a circle, kept only in this device's data ---------- */
+const PHOTO_RE = /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/;
+function profilePhoto(){ const p = state && state.profile, u = p && p.photo; return typeof u === "string" && u.length < 400000 && PHOTO_RE.test(u) ? u : ""; }
+function avatarHTML(size, cls, plain){
+  const u = profilePhoto();
+  if(!u) return `<span class="${cls}">${pic("profile", Math.round(size * .76))}</span>`;
+  return `<span class="${cls} has-ph"><img class="av-img" src="${u}" alt="" width="${size}" height="${size}" decoding="async">${plain ? "" : `<span class="av-ok" aria-hidden="true">${lineIcon("check", 12)}</span>`}</span>`;
+}
+function photoBlockHTML(){
+  const u = profilePhoto();
+  return `<span class="pf-circle">${u ? `<img src="${u}" alt="תמונת הפרופיל שלך" width="104" height="104">` : pic("profile", 84)}</span>
+    <div class="pf-ph-btns">
+      <button type="button" class="btn btn-ghost pf-ph-b" id="pfPick">${lineIcon("camera", 18)}${u ? "החלפת תמונה" : "העלאת תמונה"}</button>
+      ${u ? `<button type="button" class="btn btn-ghost pf-ph-b pf-ph-del" id="pfDel">${lineIcon("trash-2", 18)}הסרת תמונה</button>` : ""}
+    </div>`;
+}
+function setProfilePhoto(p, url){
+  if(url) p.photo = url; else delete p.photo;
+  state.profile = Object.assign({}, state.profile || {}, url ? { photo:url } : {});
+  if(!url) delete state.profile.photo;
+  save(); ui.photoDirty = true;   /* the page behind the sheet is redrawn when the sheet closes */
+}
+function bindPhotoBlock(p){
+  const box = document.getElementById("pfPhoto"), file = document.getElementById("pfFile");
+  if(!box || !file) return;
+  const pick = document.getElementById("pfPick"), del = document.getElementById("pfDel");
+  pick.onclick = () => { ui.noLockUntil = Date.now() + 120000; file.value = ""; file.click(); };
+  file.onchange = () => { const f = file.files && file.files[0]; if(f) openPhotoCrop(f, url => { setProfilePhoto(p, url); box.innerHTML = photoBlockHTML(); bindPhotoBlock(p); toast("התמונה נשמרה"); }); };
+  if(del) armDelete(del, "להסיר? לחצו שוב", () => { setProfilePhoto(p, ""); box.innerHTML = photoBlockHTML(); bindPhotoBlock(p); toast("התמונה הוסרה"); });
+}
+function openPhotoCrop(f, done){
+  if(!/^image\//.test(f.type || "image/")){ toast("זה לא קובץ תמונה"); return; }
+  const src = URL.createObjectURL(f), img = new Image();
+  img.onerror = () => { URL.revokeObjectURL(src); toast("לא הצלחנו לפתוח את התמונה. נסו תמונה אחרת (JPG או PNG)"); };
+  img.onload = () => {
+    const W = img.naturalWidth, H = img.naturalHeight;
+    if(!W || !H){ img.onerror(); return; }
+    const back = document.createElement("div");
+    back.className = "crop-back";
+    back.innerHTML = `<div class="crop" role="dialog" aria-modal="true" aria-labelledby="cropT">
+      <h3 id="cropT">התאמת התמונה</h3>
+      <p class="crop-hint">גררו כדי למקם את הפנים בתוך העיגול, והגדילו עם הפס.</p>
+      <div class="crop-vp" id="cropVp" tabindex="0" role="group" aria-label="אזור התמונה. אפשר להזיז עם החיצים"><img id="cropImg" alt="" draggable="false"><span class="crop-ring" aria-hidden="true"></span></div>
+      <label class="crop-zoom"><span>הגדלה</span><input type="range" id="cropZ" min="1" max="4" step="0.01" value="1"></label>
+      <div class="actions"><button type="button" class="btn btn-ghost" id="cropNo">ביטול</button><button type="button" class="btn btn-primary" id="cropOk">שמירה</button></div>
+    </div>`;
+    document.body.appendChild(back);
+    const vp = back.querySelector("#cropVp"), im = back.querySelector("#cropImg"), zr = back.querySelector("#cropZ");
+    im.src = src;
+    const V = () => vp.clientWidth || 260;
+    let z = 1, x = 0, y = 0;
+    const base = () => V() / Math.min(W, H);
+    const clamp = () => { const s = base() * z, mx = Math.max(0, (W * s - V()) / 2), my = Math.max(0, (H * s - V()) / 2); x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y)); };
+    const geo = () => { const s = base() * z, v = V(); return { w: W * s, h: H * s, l: v / 2 + x - W * s / 2, t: v / 2 + y - H * s / 2 }; };
+    const draw = () => { clamp(); const g = geo(); im.style.width = g.w + "px"; im.style.height = g.h + "px"; im.style.left = g.l + "px"; im.style.top = g.t + "px"; };
+    const setZ = nz => { const old = z; z = Math.min(4, Math.max(1, nz)); x *= z / old; y *= z / old; zr.value = z; draw(); };
+    draw();
+    const pts = new Map(); let pinch = 0, pinchZ = 1;
+    const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+    vp.addEventListener("pointerdown", e => { vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x:e.clientX, y:e.clientY }); if(pts.size === 2){ pinch = dist(); pinchZ = z; } e.preventDefault(); });
+    vp.addEventListener("pointermove", e => {
+      const o = pts.get(e.pointerId); if(!o) return;
+      const n = { x:e.clientX, y:e.clientY };
+      if(pts.size === 1){ x += n.x - o.x; y += n.y - o.y; pts.set(e.pointerId, n); draw(); }
+      else { pts.set(e.pointerId, n); if(pinch) setZ(pinchZ * dist() / pinch); }
+    });
+    const up = e => { pts.delete(e.pointerId); if(pts.size < 2) pinch = 0; };
+    vp.addEventListener("pointerup", up); vp.addEventListener("pointercancel", up);
+    vp.addEventListener("wheel", e => { e.preventDefault(); setZ(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive:false });
+    vp.addEventListener("keydown", e => {
+      const d = { ArrowLeft:[10,0], ArrowRight:[-10,0], ArrowUp:[0,10], ArrowDown:[0,-10] }[e.key];
+      if(d){ x += d[0]; y += d[1]; draw(); e.preventDefault(); }
+      else if(e.key === "+" || e.key === "="){ setZ(z * 1.1); e.preventDefault(); }
+      else if(e.key === "-"){ setZ(z / 1.1); e.preventDefault(); }
+    });
+    zr.oninput = () => setZ(+zr.value);
+    const close = () => { if(!back.isConnected) return; window.removeEventListener("popstate", close); document.removeEventListener("keydown", esc2, true); back.remove(); URL.revokeObjectURL(src); const b = document.getElementById("pfPick"); if(b) b.focus(); };
+    const esc2 = e => {
+      if(e.key === "Escape"){ e.stopPropagation(); e.preventDefault(); close(); }
+      else if(e.key === "Tab"){   /* keep the keyboard inside this window */
+        e.stopPropagation();
+        const f = [...back.querySelectorAll("button, input, [tabindex='0']")], i = f.indexOf(document.activeElement);
+        e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    };
+    document.addEventListener("keydown", esc2, true);
+    window.addEventListener("popstate", close, { once:true });
+    back.querySelector("#cropNo").onclick = close;
+    back.querySelector("#cropOk").onclick = () => {
+      const N = 256, k = N / V(), g = geo(), c = document.createElement("canvas");
+      c.width = N; c.height = N;
+      const cx = c.getContext("2d");
+      cx.fillStyle = "#fff"; cx.fillRect(0, 0, N, N);
+      cx.imageSmoothingQuality = "high";
+      cx.drawImage(img, g.l * k, g.t * k, g.w * k, g.h * k);
+      let url = c.toDataURL("image/webp", .82);
+      if(!/^data:image\/webp/.test(url)) url = c.toDataURL("image/jpeg", .85);
+      close();
+      if(PHOTO_RE.test(url)) done(url); else toast("לא הצלחנו לשמור את התמונה");
+    };
+    vp.focus();
+  };
+  img.src = src;
 }
 function renderProfileStep(){
   const p = ob.profile, ps = ob.pstep, TOTAL = 8;
@@ -5768,7 +5901,7 @@ function settingsHTML(){
   const remVal = wd ? `יום ${wd[1]} ${state.reminderWeekTime || "20:00"}` : state.reminderDay ? `${state.reminderDay} בחודש` : "לא הוגדרו";
   const standalone = isStandalone();
   /* tiles as in the design: icon, name, and the current value in small text */
-  const tile = (attrs, ic, t, v, tag) => `<${tag || "button"} class="set-tile${/class-w/.test(attrs) ? " w" : ""}${/class-c/.test(attrs) ? " c" : ""}" ${attrs.replace(/ ?class-[wc]/g, "")}>${pic(ic, 52)}<span class="set-t">${t}</span>${v ? `<span class="set-v${v.warn ? " warn" : ""}">${v.t}</span>` : ""}</${tag || "button"}>`;
+  const tile = (attrs, ic, t, v, tag) => `<${tag || "button"} class="set-tile${/class-w/.test(attrs) ? " w" : ""}${/class-c/.test(attrs) ? " c" : ""}" ${attrs.replace(/ ?class-[wc]/g, "")}>${ic.charAt(0) === "<" ? ic : pic(ic, 52)}<span class="set-t">${t}</span>${v ? `<span class="set-v${v.warn ? " warn" : ""}">${v.t}</span>` : ""}</${tag || "button"}>`;
   const ext = href => `href="${href}" target="_blank" rel="noopener"`;
   const TH = { auto:"אוטומטי", light:"בהיר", dark:"כהה" };
   return `
@@ -5776,7 +5909,7 @@ function settingsHTML(){
     ${due || never ? `<div class="set-alert"><span aria-hidden="true">${svgIcon("triangle-alert", 22)}</span><span class="set-alert-t">${never ? "עוד לא נשמר גיבוי." : `הגיבוי האחרון לפני ${bkDays} ימים.`}<small>הנתונים שמורים רק בטלפון הזה.</small></span><button class="btn btn-primary" id="bkNow">שמירה</button></div>` : ""}
     <div class="set-grid">
       <h3 class="sg-h sg-blue sg-12">הנתונים שלי</h3>
-      ${tile('data-set="profile"', "profile", "הפרופיל שלי", { t: state.profile && state.profile.first ? esc(state.profile.first + (state.profile.last ? " " + state.profile.last : "")) : "להשלמה", warn: !(state.profile && state.profile.first) })}
+      ${tile('data-set="profile"', profilePhoto() ? avatarHTML(52, "set-av", true) : "profile", "הפרופיל שלי", { t: state.profile && state.profile.first ? esc(state.profile.first + (state.profile.last ? " " + state.profile.last : "")) : "להשלמה", warn: !(state.profile && state.profile.first) })}
       ${tile('data-set="backup"', "backup", "גיבוי ושחזור", { t: bkVal, warn: due || never })}
       ${tile('data-set="lock" data-c="lock"', "lock", "נעילה בקוד", { t: lockOn() ? "פעילה" : "כבויה" })}
       ${tile('data-set="privacy"', "privacy", "פרטיות", { t: "רק במכשיר" })}
@@ -6350,6 +6483,7 @@ function closeSheet(fromPop){
   if(s && s.classList.contains("open") && fromPop !== true) navDrop("sheet");
   if(s) s.classList.remove("open"); if(b) b.classList.remove("open");
   if(document.activeElement) document.activeElement.blur();
+  if(ui.photoDirty){ ui.photoDirty = false; renderApp(); }
 }
 document.addEventListener("keydown", e => {
   if(e.key === "Escape") closeSheet();
