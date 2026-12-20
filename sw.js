@@ -1,7 +1,7 @@
 // ניהול פיננסי · © 2026 בנימין אמבאו · כל הזכויות שמורות
 // ניהול פיננסי – Service Worker
 // בכל עדכון של index.html מעלים את מספר הגרסה כאן, כדי שהטלפונים יקבלו את העדכון.
-const CACHE = "maatafot-v92";
+const CACHE = "maatafot-v93";
 const ICONS = ["a11y.webp", "aichat.webp", "appearance.webp", "appliance.webp", "backup.webp", "bankloan.webp", "bonus.webp", "business.webp", "car.webp", "carloan.webp", "chart.webp", "cinema.webp", "clothes.webp", "club.webp", "coins.webp", "contact.webp", "creditcard.webp", "cycle.webp", "debtdone.webp", "debtpay.webp", "editbudget.webp", "electric.webp", "eyedrops.webp", "fastfood.webp", "freetv.webp", "fridge.webp", "fuel.webp", "fun.webp", "furniture.webp", "giftmoney.webp", "grocery.webp", "health.webp", "help.webp", "home.webp", "hotel.webp", "insoles.webp", "install.webp", "installments.webp", "insurance.webp", "internet.webp", "jar.webp", "kitchen.webp", "late.webp", "lock.webp", "logo3d.webp", "mortgage.webp", "nav-add.webp", "nav-exp.webp", "nav-home.webp", "nav-save.webp", "nav-set.webp", "overdraft.webp", "owedme.webp", "perfume.webp", "phone.webp", "policy.webp", "privacy.webp", "privateloan.webp", "profile.webp", "reminders.webp", "rent.webp", "restaurant.webp", "safety.webp", "salary.webp", "smart.webp", "standing.webp", "study.webp", "target.webp", "terms.webp", "tour.webp", "tv.webp", "vacation.webp", "water.webp", "whatsnew.webp", "youtube.webp"].map(f => "ic/" + f);
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"].concat(ICONS);
 

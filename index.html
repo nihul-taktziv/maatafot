@@ -1444,7 +1444,11 @@ function appLogo(id, cls){ return pic("logo3d", 96, cls || "app-logo"); }
 /* full-color icons from the design (ic/*.webp); the desktop file embeds them in window.__IC */
 function pic(k, size, cls){ const z = size || 24; return `<img class="pic${cls ? " " + cls : ""}" src="${(window.__IC && window.__IC[k]) || "ic/" + k + ".webp"}" width="${z}" height="${z}" alt="" aria-hidden="true" decoding="async">`; }
 const PIC_KEYS = new Set("car home grocery fuel fastfood clothes health cinema salary business bonus giftmoney phone tv aichat rent electric water study appliance furniture internet restaurant fun club hotel vacation mortgage carloan bankloan privateloan installments standing creditcard overdraft debtpay owedme late debtdone safety target kitchen fridge insurance eyedrops insoles perfume freetv youtube smart".split(" "));
-function svgIcon(n, size){ if(PIC_KEYS.has(n)) return pic(n, size); return `<svg class="lic" viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n] || LUCIDE.tag}</svg>`; }
+/* lucide names that have a matching picture in the design */
+const PIC_ALIAS = { "calendar-check":"cycle", "calendar-days":"cycle", "compass":"tour", "sparkles":"whatsnew", "shield":"privacy", "shield-check":"insurance", "landmark":"bankloan",
+  "lock":"lock", "chart-column":"chart", "circle-help":"help", "life-buoy":"backup", "smartphone":"install", "message-circle":"contact", "alarm-clock":"reminders",
+  "user-round":"profile", "palette":"appearance", "book-open":"terms", "book-marked":"terms" };
+function svgIcon(n, size){ if(PIC_KEYS.has(n)) return pic(n, size); if(PIC_ALIAS[n]) return pic(PIC_ALIAS[n], size); return `<svg class="lic" viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n] || LUCIDE.tag}</svg>`; }
 const ICON_MAP = [
   [/מסעד|אוכל|הזמנ|קפה|פיצ/,"utensils"],[/בגד|קניות$|אופנ|נעל/,"shopping-bag"],[/בילוי|יציא|קולנוע|הופע/,"clapperboard"],[/טיפוח|מספר|קוסמט/,"sparkles"],
   [/קניות לבית|סופר|מכולת/,"shopping-cart"],[/דלק|רכב|חני/,"car"],[/שכירות|משכנתא|דירה/,"house"],[/חשבונ|חשמל|(^|\s)מים|גז|ארנונה/,"lightbulb"],
@@ -2104,7 +2108,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 92;
+const APP_VERSION = 93;
 const WHATS_NEW = [
   { v:92, ic:"piggy-bank", t:"סיכום חיסכון חדש", d:"בדף חיסכון, הכרטיס של סך הכול בחיסכון מעוצב מחדש: הסכום הכולל למעלה, ומתחתיו קופות וטווח ארוך, כל אחד עם הסכום שנכנס אליו בחודש." },
   { v:90, ic:"palette", t:"עוד אייקונים", d:"אייקונים חדשים לכרית ביטחון, יעד חיסכון, ביטוח בריאות, טיפוח, מטבח, מקרר, טיפות עיניים, מדרסים ומנויים כמו YouTube Premium, Free TV ו-SMART." },
@@ -3047,6 +3051,7 @@ function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navig
 function isStandalone(){ return window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
 
 /* ================= DEBTS & GOALS ================= */
+function debtIcon(d){ const k = picFor(d.name); return k ? pic(k) : DEBT_TYPES[d.type].ic; }
 const DEBT_TYPES = { loan:{ t:"הלוואה", ic:pic("bankloan") }, overdraft:{ t:"מינוס בבנק", ic:pic("overdraft") }, installments:{ t:"עסקה בתשלומים", ic:pic("installments") } };
 function debts(){ return state.debts || (state.debts = []); }
 function goals(){ return state.goals || (state.goals = []); }
@@ -3430,7 +3435,7 @@ function debtsHTML(){
     else sub = `${money(d.payment)} בחודש${pendingPrepays(d).length ? `<span class="sep"></span>פירעון מוקדם ב${monthNameOf(pendingPrepays(d)[0].ym)}` : ""}<span class="sep"></span>${eta && eta.never ? `<span class="st-over">ההחזר לא מכסה את הריבית</span>` : eta && eta.ym ? `צפוי להסתיים ב${ymLabel(eta.ym)}` : ""}`;
     return `
       <button class="crow" data-debt="${d.id}">
-        <span class="cico">${meta.ic}</span>
+        <span class="cico">${debtIcon(d)}</span>
         <span class="cmain"><b>${esc(d.name)}</b><small>${sub}</small></span>
         <span class="camt"><b>${money(B)}</b><small>${meta.t}</small></span>
         ${d.type !== "overdraft" ? `<span class="cbar"><i style="width:${ratio * 100}%;background:var(--ok)"></i></span>` : ""}
@@ -4761,7 +4766,7 @@ function lineRowHTML(k, l, paidLabel){
         : paid ? `<button class="chk on" data-unpaid="${k}:${l.id}" aria-label="ביטול הסימון של ${esc(l.name)}">${CHECK}</button>`
         : `<span class="chk off"></span>`}
       <button class="fmain" data-line="${k}:${l.id}">
-        <span class="cico">${(() => { const d = l.debtId && (state.debts || []).find(x => x.id === l.debtId); return d ? DEBT_TYPES[d.type].ic : l.once ? svgIcon(incSrc(l.src).ic) : k === "income" && ICON_MAP.every(([re]) => !re.test(l.name || "")) ? pic(l.biz ? "business" : "salary") : iconFor(l.name); })()}</span>
+        <span class="cico">${(() => { const d = l.debtId && (state.debts || []).find(x => x.id === l.debtId); return d ? debtIcon(d) : l.once ? svgIcon(incSrc(l.src).ic) : k === "income" && ICON_MAP.every(([re]) => !re.test(l.name || "")) ? pic(l.biz ? "business" : "salary") : iconFor(l.name); })()}</span>
         <span class="cmain"><b>${esc(l.name)}</b><small class="st-${meta.cls}">${meta.text}</small></span>
         <span class="camt"><b class="${paid ? "" : "est"}">${amt ? money(amt) : "–"}</b>${l.biz && k === "income" ? `<small>${money(bizHoldOf(l, true))} בצד למס</small>` : paid && l.actual !== (l.plan || 0) && l.plan ? `<small>תכנון ${money(l.plan)}</small>` : ""}</span>
       </button>
@@ -5191,7 +5196,7 @@ function incomeDiffPrompt(l, ym){
 }
 /* ---------- income: regular work, a business, and extra money that comes in once ---------- */
 const INC_SRC = [
-  { k:"bit", l:"ביט", ic:"smartphone" }, { k:"paybox", l:"פייבוקס", ic:"smartphone" }, { k:"transfer", l:"העברה בנקאית", ic:"landmark" },
+  { k:"bit", l:"ביט", ic:"phone" }, { k:"paybox", l:"פייבוקס", ic:"phone" }, { k:"transfer", l:"העברה בנקאית", ic:"landmark" },
   { k:"grant", l:"מענק", ic:"giftmoney" }, { k:"reserve", l:"מילואים", ic:"shield" }, { k:"taxback", l:"החזר מס", ic:"receipt" }, { k:"other", l:"אחר", ic:"piggy-bank" }];
 function incSrc(k){ return INC_SRC.find(x => x.k === k) || INC_SRC[INC_SRC.length - 1]; }
 function incKind(l){ return l.once || l.eventId ? "once" : l.biz ? "biz" : "work"; }
