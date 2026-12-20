@@ -964,9 +964,16 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .spl.out{animation:splOut .45s ease-in forwards}
 .spl-in{display:flex;flex-direction:column;align-items:center;gap:10px}
 .spl-logo{position:relative;width:132px;height:132px;margin-bottom:18px;animation:splPop 1s cubic-bezier(.2,1.4,.4,1) both}
-.spl-logo img{position:relative;width:132px;height:132px;display:block;filter:drop-shadow(0 14px 28px rgba(0,0,0,.35));animation:splFloat 3s ease-in-out 1s infinite}
+.spl-fl{position:absolute;inset:0;animation:splFloat 3s ease-in-out 1s infinite}
+.spl-base{position:relative;width:132px;height:132px;display:block;filter:drop-shadow(0 14px 28px rgba(0,0,0,.35))}
+/* the logo's own coin (cut from the logo) flips and hops; copies of it drop into the wallet, behind its front */
+.spl-coin{position:absolute;left:74.22%;top:5.86%;width:21.48%;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));animation:splFlip 1.7s ease-in-out .9s infinite}
+.spl-drop{position:absolute;top:8%;width:17%;height:auto;opacity:0;animation:splDrop 1.65s cubic-bezier(.45,0,.8,.6) infinite}
+.spl-drop.d1{left:33%;animation-delay:1s}
+.spl-drop.d2{left:47%;animation-delay:1.55s}
+.spl-drop.d3{left:40%;animation-delay:2.1s}
 .spl-shine{position:absolute;inset:0;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;
-  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;animation:splShine 1.4s ease-in-out 1s 2 both,splFloat 3s ease-in-out 1s infinite}
+  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;animation:splShine 1.4s ease-in-out 1s 2 both}
 .spl-ring{position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,255,255,.55);opacity:0;animation:splRing 2.2s ease-out .5s infinite}
 .spl-ring.r2{animation-delay:1.6s}
 .spl-sp{position:absolute;color:#ffd23f;opacity:0;animation:splSp 1.8s ease-in-out infinite}
@@ -991,8 +998,10 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes splRing{0%{opacity:.7;transform:scale(.85)}100%{opacity:0;transform:scale(1.45)}}
 @keyframes splSp{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
 @keyframes splUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes splFlip{0%{transform:perspective(240px) translateY(0) rotateY(0)}30%{transform:perspective(240px) translateY(-10px) rotateY(180deg)}60%,100%{transform:perspective(240px) translateY(0) rotateY(360deg)}}
+@keyframes splDrop{0%{opacity:0;transform:translateY(-80px) rotate(-35deg)}12%{opacity:1}72%{opacity:1;transform:translateY(34px) rotate(150deg)}73%,100%{opacity:0;transform:translateY(34px) rotate(150deg)}}
 @keyframes splBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (prefers-reduced-motion: reduce){ .spl,.spl-logo,.spl-logo img,.spl-shine,.spl-t,.spl-hi,.spl-last{animation:none} .spl-ring,.spl-sp{display:none} .spl.out{animation:none;opacity:0} }
+@media (prefers-reduced-motion: reduce){ .spl,.spl-logo,.spl-fl,.spl-coin,.spl-shine,.spl-t,.spl-hi,.spl-last{animation:none} .spl-ring,.spl-sp,.spl-drop{display:none} .spl.out{animation:none;opacity:0} }
 .pin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px max(24px, env(safe-area-inset-bottom, 0px));position:relative;text-align:center}
 .pin-cancel{position:absolute;top:10px;left:16px;border:0;background:none;color:var(--seal);font-size:16px;font-weight:600;padding:8px}
 .pin-ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg, var(--hero-a), var(--hero-b));box-shadow:0 8px 22px rgba(68,80,194,.3);margin-bottom:18px}
@@ -2880,8 +2889,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 113;
+const APP_VERSION = 114;
 const WHATS_NEW = [
+  { v:114, ic:"sparkles", t:"מטבעות בכניסה", d:"במסך הפתיחה, אחרי הקשת הקוד, המטבע של הלוגו מתהפך ומטבעות נופלים לתוך הארנק." },
   { v:112, ic:"chart-pie", t:"קטגוריות וצבעים בכל האפליקציה", d:"דף הבית, ההוצאות המשתנות והקבועות מחולקים עכשיו לפי אותן 10 קטגוריות, כל אחת בצבע ובאייקון משלה. כל הוצאה מסומנת בנקודה בצבע הקטגוריה שלה. במשתנות, היעד של כל קטגוריה מופיע בתוך השורה שלה. לחיצה על קטגוריה בדף הבית פותחת אותה בפירוט." },
   { v:111, ic:"chart-pie", t:"לאן הלך הכסף", d:"בהוצאות ← פירוט יש עכשיו תרשים של כל החיובים בחודש לפי 10 קטגוריות, כל אחת עם צבע ואייקון: קבועות, משתנות, עסקאות בתשלומים והלוואות. אפשר לראות לפי קטגוריה, לפי סוג הוצאה, או לפי תאריך כמו קודם. הקטגוריה נבחרת לפי השם, ואפשר לשנות אותה בעריכה." },
   { v:108, ic:"landmark", t:"הכרטיסים שלי", d:"בהגדרות ← הכרטיסים שלי מגדירים את כרטיסי האשראי: שם, 4 ספרות אחרונות, צבע ויום החיוב מהבנק. בכל הוצאה בוחרים באיזה כרטיס שילמת, או מהבנק, מזומן או ביט. בדפי ההוצאות רואים את הכרטיס ליד כל הוצאה, והצפי בעו״ש מוריד כל כרטיס ביום החיוב שלו." },
@@ -3202,15 +3212,19 @@ function enterWithSplash(){
 function showSplash(prev){
   const old = document.getElementById("splash"); if(old) old.remove();
   const first = state && state.profile && state.profile.first ? esc(state.profile.first) : "";
-  const src = (window.__IC && window.__IC.logo3d) || "ic/logo3d.webp";
+  const src = (window.__IC && window.__IC["spl-logo"]) || "ic/spl-logo.webp", coin = (window.__IC && window.__IC["spl-coin"]) || "ic/spl-coin.webp";
   const el = document.createElement("div");
   el.id = "splash"; el.className = "spl"; el.setAttribute("role", "status"); el.tabIndex = -1;
   el.innerHTML = `
     <div class="spl-in">
       <div class="spl-logo" style="--m:url('${src}')">
         <i class="spl-ring" aria-hidden="true"></i><i class="spl-ring r2" aria-hidden="true"></i>
-        <img src="${src}" alt="" width="132" height="132" decoding="async">
-        <i class="spl-shine" aria-hidden="true"></i>
+        <div class="spl-fl" aria-hidden="true">
+          ${[1,2,3].map(i => `<img class="spl-drop d${i}" src="${coin}" alt="" decoding="async">`).join("")}
+          <img class="spl-base" src="${src}" alt="" width="132" height="132" decoding="async">
+          <img class="spl-coin" src="${coin}" alt="" decoding="async">
+          <i class="spl-shine"></i>
+        </div>
         ${[1,2,3,4,5].map(i => `<i class="spl-sp s${i}" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z"/></svg></i>`).join("")}
       </div>
       <h1 class="spl-t">ניהול פיננסי</h1>
