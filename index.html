@@ -1425,7 +1425,7 @@ const LUCIDE = {"message-circle": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>"
 function appLogo(id, cls){ return pic("logo3d", 96, cls || "app-logo"); }
 /* full-color icons from the design (ic/*.webp); the desktop file embeds them in window.__IC */
 function pic(k, size, cls){ const z = size || 24; return `<img class="pic${cls ? " " + cls : ""}" src="${(window.__IC && window.__IC[k]) || "ic/" + k + ".webp"}" width="${z}" height="${z}" alt="" aria-hidden="true" decoding="async">`; }
-const PIC_KEYS = new Set("car home grocery fuel fastfood clothes health cinema salary business bonus giftmoney phone tv aichat rent electric water study appliance furniture internet restaurant fun club hotel vacation mortgage carloan bankloan privateloan installments standing creditcard overdraft debtpay owedme late debtdone".split(" "));
+const PIC_KEYS = new Set("car home grocery fuel fastfood clothes health cinema salary business bonus giftmoney phone tv aichat rent electric water study appliance furniture internet restaurant fun club hotel vacation mortgage carloan bankloan privateloan installments standing creditcard overdraft debtpay owedme late debtdone safety target kitchen fridge insurance eyedrops insoles perfume freetv youtube smart".split(" "));
 function svgIcon(n, size){ if(PIC_KEYS.has(n)) return pic(n, size); return `<svg class="lic" viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n] || LUCIDE.tag}</svg>`; }
 const ICON_MAP = [
   [/מסעד|אוכל|הזמנ|קפה|פיצ/,"utensils"],[/בגד|קניות$|אופנ|נעל/,"shopping-bag"],[/בילוי|יציא|קולנוע|הופע/,"clapperboard"],[/טיפוח|מספר|קוסמט/,"sparkles"],
@@ -1436,6 +1436,10 @@ const ICON_MAP = [
 ];
 /* names that have an icon in the design; the order matters (the first match wins) */
 const PIC_MAP = [
+  [/youtube|יוטיוב/i,"youtube"],[/free ?tv|פרי ?טיוי/i,"freetv"],[/smart|סמארט/i,"smart"],
+  [/ביטוח רכב/,"car"],[/ביטוח|כללית|מכבי|מאוחדת|לאומית|קופת חולים|קופ״ח|קופ"ח|סיעוד/,"insurance"],
+  [/טיפות|עיניים|אופטיק|משקפ/,"eyedrops"],[/מדרס/,"insoles"],[/טיפוח|בושם|בשמים|קוסמט|מספרה/,"perfume"],
+  [/מיקרוגל|טוסטר|מטבח/,"kitchen"],[/מקרר/,"fridge"],[/חירום|ביטחון|כרית/,"safety"],
   [/קניות לבית|סופר|מכולת/,"grocery"],[/מוצרי חשמל/,"appliance"],[/הלוואת רכב/,"carloan"],[/משכנתא/,"mortgage"],[/הלוואה פרטית/,"privateloan"],[/הלוואה/,"bankloan"],
   [/מזון מהיר|המבורגר|פיצ|משלוח|הזמנ/,"fastfood"],[/מסעד|אוכל|קפה/,"restaurant"],[/בגד|ביגוד|קניות$|אופנ|נעל/,"clothes"],
   [/קולנוע/,"cinema"],[/מועדון|מסיב/,"club"],[/בילוי|יציא|הופע/,"fun"],[/דלק/,"fuel"],[/רכב|חני/,"car"],
@@ -2082,8 +2086,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 89;
+const APP_VERSION = 90;
 const WHATS_NEW = [
+  { v:90, ic:"palette", t:"עוד אייקונים", d:"אייקונים חדשים לכרית ביטחון, יעד חיסכון, ביטוח בריאות, טיפוח, מטבח, מקרר, טיפות עיניים, מדרסים ומנויים כמו YouTube Premium, Free TV ו-SMART." },
   { v:88, ic:"sparkles", t:"לוגו חדש", d:"הלוגו החדש מופיע עכשיו בראש כל דף ובמסך הפתיחה." },
   { v:87, ic:"smartphone", t:"אייקון חדש למסך הבית", d:"לאפליקציה יש אייקון חדש. אם במסך הבית עדיין מופיע האייקון הישן, מוחקים את קיצור הדרך ומוסיפים אותו שוב." },
   { v:86, ic:"palette", t:"אייקונים חדשים", d:"אייקונים צבעוניים חדשים בסרגל הניווט, בקטגוריות ובחובות. דף ההגדרות מסודר עכשיו בכרטיסים לפי נושאים, ו״מראה״ נפתח בלחיצה." },
@@ -3555,7 +3560,7 @@ function openOverdraftSheet(d){
 
 /* ---------- goals ---------- */
 const GOAL_ICONS = [[/חירום|ביטחון/,"life-buoy"],[/רכב|אוטו/,"car"],[/חופש|טיול/,"plane"],[/דירה|בית|משכנתא/,"house"],[/חתונה/,"gem"],[/לימוד/,"graduation-cap"],[/ילד|לידה/,"baby"]];
-function goalIcon(n){ const k = /רכב|אוטו/.test(n || "") ? "car" : /חופש|טיול/.test(n || "") ? "vacation" : /דירה|בית|משכנתא/.test(n || "") ? "home" : /לימוד/.test(n || "") ? "study" : null;
+function goalIcon(n){ const k = /חירום|ביטחון|כרית/.test(n || "") ? "safety" : /רכב|אוטו/.test(n || "") ? "car" : /חופש|טיול/.test(n || "") ? "vacation" : /דירה|בית|משכנתא/.test(n || "") ? "home" : /לימוד/.test(n || "") ? "study" : null;
   if(k) return pic(k); for(const [re, ic] of GOAL_ICONS) if(re.test(n || "")) return svgIcon(ic); return svgIcon("target"); }
 function goalProgress(){
   const gs = goals().slice().sort((a,b) => (a.order || 0) - (b.order || 0));
@@ -5351,7 +5356,7 @@ function savingHTML(merged){
   const yearAlloc = yms.reduce((a, ym) => a + (GP.alloc[ym] || []).reduce((b,x) => b + x.amt, 0), 0);
 
   const html = `${merged ? `
-    <div class="pot-pills" role="group" aria-label="סוג החיסכון">${[["funds","קופות","piggy-bank"],["long","כרית ביטחון","life-buoy"]].map(([k,l,ic]) => `<button type="button" data-pt="${k}" aria-pressed="${(ui.potTab === "long" ? "long" : "funds") === k}">${svgIcon(ic, 18)}<span>${l}</span></button>`).join("")}</div>` : ""}
+    <div class="pot-pills" role="group" aria-label="סוג החיסכון">${[["funds","קופות","piggy-bank"],["long","כרית ביטחון","safety"]].map(([k,l,ic]) => `<button type="button" data-pt="${k}" aria-pressed="${(ui.potTab === "long" ? "long" : "funds") === k}">${svgIcon(ic, 18)}<span>${l}</span></button>`).join("")}</div>` : ""}
     <section class="yr" aria-label="סיכום שנתי">
       ${merged ? (() => { const ft = fundsBalance(), lt = before + allSaved, kn = kupotDep(cur); return `
       <div class="yr-label">סך הכול בחיסכון${qh("yrsave", true)}</div>
