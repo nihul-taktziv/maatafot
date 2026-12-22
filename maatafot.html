@@ -3000,7 +3000,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 120;
+const APP_VERSION = 121;
 const WHATS_NEW = [
   { v:118, ic:"chart-pie", t:"ניתוח החודש מסודר יותר", d:"הניתוח מחולק עכשיו ל-3 לשוניות: סיכום, תכנון וחיסכון. בתכנון, מה שצריך לבדוק פתוח, והשאר מקופל." },
   { v:117, ic:"calculator", t:"תכנון מקצועי לחודש הבא", d:"בניתוח החודש יש עכשיו בדיקה של התכנון: חלוקת ההכנסה לצרכים, רצונות וחיסכון, דיור וחובות מתוך ההכנסה, שיעור החיסכון, כסף שמתפנה בקרוב, מנויים וקטגוריות שעולות. כל המלצה מגיעה עם סכום, ולחלק יש כפתור שמעדכן את החודש הבא. ויש גם כרטיס \"איך לחסוך\": מאיפה אפשר לחסוך, ומה סכום נוסף בחודש עושה לכרית הביטחון, להלוואות וליעדים." },
@@ -6462,8 +6462,8 @@ function summaryData(ym){
     const key = ym + ":" + x.id;
     if((state.applied || {})[key]) return;
     const prevUsed = hasPrev ? catSpent(prevKey, x.id) : null, prevBudget = hasPrev ? ((state.months[prevKey].env || {})[x.id] || 0) : 0;
-    const ks = Object.keys(state.months).filter(k => k <= ym).sort().slice(-3);
-    const avg = ks.reduce((a,k) => a + catSpent(k, x.id), 0) / ks.length;
+    const ks = Object.keys(state.months).filter(k => k <= ym && isTracked(k) && (k < curYM() || state.months[k].closed)).sort().slice(-3);
+    const avg = ks.length ? ks.reduce((a,k) => a + catSpent(k, x.id), 0) / ks.length : x.used;
     if(x.used > x.budget && hasPrev && prevBudget > 0 && prevUsed > prevBudget){
       sugg.push({ key, id:x.id, kind:"up", to: roundUp50(avg), text:`${x.c.name} חרגה חודשיים ברצף. הממוצע הוא ${money(avg)}. אפשר להעלות את היעד או להחליט לצמצם.` });
     } else if(x.used > x.budget){
@@ -6475,8 +6475,18 @@ function summaryData(ym){
   });
   let prevCmp = null;
   if(hasPrev){
-    const pv = monthExpenses(prevKey).reduce((a,e) => a + e.amount, 0);
-    prevCmp = { name: monthNameOf(prevKey), diff: r.variable - pv };
+    const live = ym === curYM() && !m.closed;
+    if(live){
+      const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), days = Math.round((t0 - cycleStart(ym)) / 864e5), ps = cycleStart(prevKey);
+      const lim = new Date(ps.getFullYear(), ps.getMonth(), ps.getDate() + days + 1);
+      const pad = n => String(n).padStart(2, "0"), limS = `${lim.getFullYear()}-${pad(lim.getMonth() + 1)}-${pad(lim.getDate())}`;
+      const pv = monthExpenses(prevKey).filter(e => e.date < limS).reduce((a,e) => a + e.amount, 0), cv = monthExpenses(ym).reduce((a,e) => a + e.amount, 0);
+      const dd = new Date(lim.getFullYear(), lim.getMonth(), lim.getDate() - 1), dl = d => `${d.getDate()} ב${MONTHS[d.getMonth()]}`;
+      prevCmp = { name: monthNameOf(prevKey), diff: cv - pv, live:true, now: dl(now), then: dl(dd) };
+    } else {
+      const pv = monthExpenses(prevKey).reduce((a,e) => a + e.amount, 0);
+      prevCmp = { name: monthNameOf(prevKey), diff: r.variable - pv };
+    }
   }
   return { r, m, planned, spent, diff: spent - planned, cats, fixedOver, unpaid, sugg, prevCmp };
 }
@@ -6775,7 +6785,7 @@ function monthSummaryHTML(ym){
       <div class="hm-top sm-top">
         <div class="sm-tt">
           <div class="h2-label">${cur ? "ניתוח ביניים, " + mName : "ניתוח " + mName}${qh("smhero", true)}<small>${cur ? "החודש עוד לא נגמר" : rangeLabel(ym)}</small></div>
-          <div class="sm-title">${ok ? "עמדת בתקציב" : "חרגת מהתקציב ב-" + money(d.diff)}</div>
+          <div class="sm-title">${cur && !m.closed ? (ok ? "בינתיים בתוך התקציב" : "בינתיים חרגת ב-" + money(d.diff)) : ok ? "עמדת בתקציב" : "חרגת מהתקציב ב-" + money(d.diff)}</div>
         </div>
         ${ok ? pic("calcheck", 132, "sm-art") : ""}
       </div>
@@ -6796,11 +6806,11 @@ function monthSummaryHTML(ym){
         const r = d.r, manual = m.savedActual != null;
         const val = manual ? m.savedActual : r.autoSaved;
         if(val == null) return `<p class="hint" style="margin:0">עוד לא נרשמו הוצאות או הכנסות בחודש הזה, ולכן אין מה לחשב.</p>`;
-        const label = manual ? "עודכן ידנית" : (cur && !m.closed ? "חיסכון צפוי, אם ההוצאות ייעצרו כאן" : "חושב אוטומטית: יעד החיסכון של החודש");
+        const label = manual ? "עודכן ידנית" : !(m.saving > 0) ? "לא הוגדר יעד חיסכון לחודש הזה" : (cur && !m.closed ? "חיסכון צפוי, אם ההוצאות ייעצרו כאן" : "חושב אוטומטית: יעד החיסכון של החודש");
         const st2 = (!cur || m.closed || manual) ? saveStatus(ym) : null;
         return `
           <div class="sm-saved"><b class="${val < (m.saving || 0) ? "st-over" : "st-ok"}">${money(val)}</b><span>${label}</span><button class="link-btn" id="smSaveEdit">${manual ? "עריכה" : "עדכון"}</button></div>
-          <p class="sm-bd">${saveBreakdown(m.saving || 0, val)}${st2 ? ". " + st2.text : ""}</p>
+          ${!manual && !(m.saving > 0) ? `${r.avail > 0.5 ? `<p class="sm-bd">${cur && !m.closed ? "אם ההוצאות ייעצרו כאן, יישארו" : "נשארו"} ${money(r.avail)} שאפשר להעביר לחיסכון.</p>` : ""}` : `<p class="sm-bd">${saveBreakdown(m.saving || 0, val)}${st2 ? ". " + st2.text : ""}</p>`}
           ${(() => { if(!goals().length) return ""; const GP = goalProgress(); const al = GP.alloc[ym];
             if(al && al.length) return `<p class="alloc-line" style="margin:6px 0 0">${allocText(al, val)}.</p>`;
             if(cur && !m.closed){ let a = val, list = []; GP.gs.forEach(g => { if(ym < g.startYM || a <= 0) return; const give = Math.min(g.monthly || 0, a, Math.max(0, g.target - GP.cur[g.id])); if(give > 0){ list.push({ g, amt: give }); a -= give; } }); return list.length ? `<p class="alloc-line" style="margin:6px 0 0">בסוף החודש: ${allocText(list, val).replace("מתוכם ", "")}.</p>` : ""; }
@@ -6815,7 +6825,7 @@ function monthSummaryHTML(ym){
     <section class="card sm-card" data-c="sm-cats">
       <div class="card-head sm-h">${pic("wallet", 40)}<h2>קטגוריות${qh("smcats")}</h2><span>${over.length ? (over.length === 1 ? "אחת בחריגה" : over.length + " בחריגה") : "אין חריגות"}</span></div>
       ${d.cats.filter(x => x.budget > 0).length ? `${over.map(ovAlert).join("")}${under.length ? (over.length ? `<details class="pl-more sm-more"><summary>עוד ${under.length === 1 ? "קטגוריה אחת" : under.length + " קטגוריות"} בתקציב</summary><div class="list flat">${under.map(catRow).join("")}</div></details>` : `<div class="list flat">${under.map(catRow).join("")}</div>`) : ""}` : `<p class="hint">לא הוגדרו יעדים לקטגוריות.</p>`}
-      ${d.prevCmp ? `<p class="sm-cmp">${d.prevCmp.diff === 0 ? `בהוצאות המשתנות הוצאת בדיוק כמו ב${d.prevCmp.name}.` : d.prevCmp.diff < 0 ? `בהוצאות המשתנות הוצאת <b class="st-ok">${money(-d.prevCmp.diff)} פחות</b> מאשר ב${d.prevCmp.name}.` : `בהוצאות המשתנות הוצאת <b class="st-over">${money(d.prevCmp.diff)} יותר</b> מאשר ב${d.prevCmp.name}.`}</p>` : ""}
+      ${d.prevCmp && d.prevCmp.live ? `<p class="sm-cmp">${Math.abs(d.prevCmp.diff) < 0.5 ? `עד ${d.prevCmp.now} הוצאת בהוצאות המשתנות בדיוק כמו עד ${d.prevCmp.then}.` : `עד ${d.prevCmp.now} הוצאת בהוצאות המשתנות <b class="${d.prevCmp.diff < 0 ? "st-ok" : "st-over"}">${money(Math.abs(d.prevCmp.diff))} ${d.prevCmp.diff < 0 ? "פחות" : "יותר"}</b> מאשר עד ${d.prevCmp.then}.`}</p>` : d.prevCmp ? `<p class="sm-cmp">${d.prevCmp.diff === 0 ? `בהוצאות המשתנות הוצאת בדיוק כמו ב${d.prevCmp.name}.` : d.prevCmp.diff < 0 ? `בהוצאות המשתנות הוצאת <b class="st-ok">${money(-d.prevCmp.diff)} פחות</b> מאשר ב${d.prevCmp.name}.` : `בהוצאות המשתנות הוצאת <b class="st-over">${money(d.prevCmp.diff)} יותר</b> מאשר ב${d.prevCmp.name}.`}</p>` : ""}
     </section>
 
     ${d.fixedOver.length || (!cur && d.unpaid.length) ? `
