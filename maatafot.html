@@ -860,6 +860,10 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .link-btn svg{width:16px;height:16px}
 .cico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:var(--seal-soft);color:var(--seal)}
 .cico .lic{width:21px;height:21px}
+.cico.ctile{background:color-mix(in srgb,var(--mfe-color) 13%,var(--surface))}
+.ctile .mfe-icon,.cchip .mfe-icon{display:inline-grid;place-items:center;vertical-align:middle;flex:none;inline-size:30px;aspect-ratio:1}
+.cchip .mfe-icon{inline-size:20px;margin-inline-end:2px}
+.ctile .mfe-icon::before,.cchip .mfe-icon::before{content:"";background-image:var(--mfe-sheet);inline-size:var(--mfe-iw);block-size:var(--mfe-ih);background-repeat:no-repeat;background-size:var(--mfe-size);background-position:var(--mfe-pos)}
 .chip .lic{width:16px;height:16px;vertical-align:-3px}
 .set-ic{color:var(--seal)}
 .tr-ri{color:var(--seal)}
@@ -2584,7 +2588,7 @@ function maybeCarryNote(){
       <div class="err" id="sErr"></div>
       <button class="btn btn-primary" id="cyKeep" style="width:100%">להשאיר ל${monthNameOf(cur)}</button>
       <button class="btn btn-outline" id="cySave" style="width:100%;margin-top:10px">להעביר לחיסכון</button>
-      ${funds().length ? `<span class="lbl" id="cyFl">או לקופה</span><div class="chips" role="group" aria-labelledby="cyFl">${fundsSorted().map(f => `<button type="button" class="chip" data-cyf="${f.id}"><span aria-hidden="true">${iconFor(f.name)}</span> ${esc(f.name)}</button>`).join("")}</div>` : ""}`).classList.add("set-sheet");
+      ${funds().length ? `<span class="lbl" id="cyFl">או לקופה</span><div class="chips" role="group" aria-labelledby="cyFl" style="${mfeVars()}">${fundsSorted().map(f => `<button type="button" class="chip" data-cyf="${f.id}">${mdot(fundMcat(f.name))} ${esc(f.name)}</button>`).join("")}</div>` : ""}`).classList.add("set-sheet");
     const amt = () => { const v = Math.round(num(document.getElementById("cyAmt").value) * 100) / 100; if(!(v > 0) || v > c + 0.005){ document.getElementById("sErr").innerHTML = `הזינו סכום בין 1 ל-${money(c)}`; return 0; } return v; };
     document.getElementById("cyKeep").onclick = () => { closeSheet(); toast(`${money(c)} נוספו ל${monthNameOf(cur)}`); };
     document.getElementById("cySave").onclick = () => { const v = amt(); if(!v) return; pm.carrySave = Math.round(((pm.carrySave || 0) + v) * 100) / 100; save(); closeSheet(); renderApp(); toast(`${money(v)} הועברו לחיסכון`); };
@@ -2963,7 +2967,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 123;
+const APP_VERSION = 124;
 const WHATS_NEW = [
   { v:118, ic:"chart-pie", t:"ניתוח החודש מסודר יותר", d:"הניתוח מחולק עכשיו ל-3 לשוניות: סיכום, תכנון וחיסכון. בתכנון, מה שצריך לבדוק פתוח, והשאר מקופל." },
   { v:117, ic:"calculator", t:"תכנון מקצועי לחודש הבא", d:"בניתוח החודש יש עכשיו בדיקה של התכנון: חלוקת ההכנסה לצרכים, רצונות וחיסכון, דיור וחובות מתוך ההכנסה, שיעור החיסכון, כסף שמתפנה בקרוב, מנויים וקטגוריות שעולות. כל המלצה מגיעה עם סכום, ולחלק יש כפתור שמעדכן את החודש הבא. ויש גם כרטיס \"איך לחסוך\": מאיפה אפשר לחסוך, ומה סכום נוסף בחודש עושה לכרית הביטחון, להלוואות וליעדים." },
@@ -3781,7 +3785,7 @@ function renderOnboarding(){
           <div class="ob-goal-top">
             ${ob.renaming === g.id
               ? `<input class="field" data-g="name" value="${esc(g.name)}" aria-label="שם המטרה">`
-              : `<label class="ob-goal-name"><input type="checkbox" ${g.on ? "checked" : ""} data-g="on"><span>${goalIcon(g.name)} ${esc(g.name)}</span></label>
+              : `<label class="ob-goal-name" style="${mfeVars()}"><input type="checkbox" ${g.on ? "checked" : ""} data-g="on"><span>${catChipIc(goalMcat(g))} ${esc(g.name)}</span></label>
             <button type="button" class="ob-ic" data-g="rename" aria-label="שינוי השם ${esc(g.name)}">${svgIcon("pen-line", 17)}</button>`}
             <button type="button" class="ob-ic" data-g="del" aria-label="מחיקת ${esc(g.name)}">×</button>
           </div>
@@ -4669,9 +4673,6 @@ function openOverdraftSheet(d){
 }
 
 /* ---------- goals ---------- */
-const GOAL_ICONS = [[/חירום|ביטחון/,"life-buoy"],[/רכב|אוטו/,"car"],[/חופש|טיול/,"plane"],[/דירה|בית|משכנתא/,"house"],[/חתונה/,"gem"],[/לימוד/,"graduation-cap"],[/ילד|לידה/,"baby"]];
-function goalIcon(n){ const k = /חירום|ביטחון|כרית/.test(n || "") ? "safety" : /רכב|אוטו/.test(n || "") ? "car" : /חופש|טיול/.test(n || "") ? "vacation" : /דירה|בית|משכנתא/.test(n || "") ? "home" : /לימוד/.test(n || "") ? "study" : null;
-  if(k) return pic(k); for(const [re, ic] of GOAL_ICONS) if(re.test(n || "")) return svgIcon(ic); return svgIcon("target"); }
 function goalProgress(){
   const gs = goals().slice().sort((a,b) => (a.order || 0) - (b.order || 0));
   const cur = {}; gs.forEach(g => cur[g.id] = g.initial || 0);
@@ -4757,7 +4758,7 @@ function goalsHTML(bare){
     if(isEmergencyGoal(g) && livingCost() > 0) sub = `${monthsTxt(c / livingCost())}<span class="sep"></span>` + sub;
     return `
       <button class="crow" data-goal="${g.id}">
-        <span class="cico">${goalIcon(g.name)}</span>
+        ${catTile(goalMcat(g))}
         <span class="cmain"><b>${i + 1}. ${esc(g.name)}</b><small>${sub}</small></span>
         <span class="camt"><b>${money(c)}</b><small>מתוך ${money(g.target)}</small></span>
         <span class="cbar"><i style="width:${Math.min(100, c / g.target * 100)}%;background:${done ? "var(--ok)" : "var(--seal)"}"></i></span>
@@ -4774,7 +4775,7 @@ function goalsHTML(bare){
     ${(() => { const eg = gs.find(isEmergencyGoal); return eg ? emergencyCardHTML(eg, Math.min(cur[eg.id], eg.target)) : ""; })()}
     <div class="sec-head"><h2>${bare ? "חיסכון לטווח ארוך" : "המטרות שלי"}${qh("goals")}</h2><button class="link-btn" id="addGoal">${PLUS_SM}מטרה</button></div>
     ${bare && monthlySum > goalSaving ? `<p class="hint" style="margin:-4px 0 8px">ההפרשות למטרות (${money(monthlySum)}) גבוהות מהחיסכון החודשי לטווח ארוך (${money(goalSaving)}). המטרות הראשונות יתמלאו קודם.</p>` : ""}
-    <div class="list">${gs.map(row).join("")}
+    <div class="list" style="${mfeVars()}">${gs.map(row).join("")}
       ${savedSince > 0 ? `
       <div class="free-row">
         <span class="cico">${svgIcon("piggy-bank")}</span>
@@ -4796,7 +4797,7 @@ function fundsSectionHTML(){
     const depTxt = ready && !dep ? "" : skip ? "לא מפקידים החודש" : cur < f.startYM ? `מתחילה ב${ymLabel(f.startYM)}` : eta ? `ליעד ב${ymLabel(eta)}` : dep > 0 ? `${money(dep)} ב${monthNameOf(cur)}` : (f.monthly || 0) > 0 ? `ההפקדה הבאה ב${monthNameOf(shiftYM(cur, 1))}` : "";
     return `
       <button class="crow fund${ready ? " ready" : ""}" data-fund="${f.id}">
-        <span class="cico">${iconFor(f.name)}</span>
+        ${catTile(fundMcat(f.name))}
         <span class="cmain"><b>${esc(f.name)}</b><small>${st}${st && depTxt ? `<span class="sep"></span>` : ""}${depTxt}</small></span>
         <span class="camt"><b>${money(bal)}</b><small>${f.target > 0 ? "מתוך " + money(f.target) : "בקופה"}</small></span>
         <span class="cbar"><i style="width:${f.target > 0 ? Math.min(100, Math.max(0, bal) / f.target * 100) : 0}%;background:${ready ? "var(--ok)" : "var(--rose-ink)"}"></i></span>
@@ -4804,7 +4805,7 @@ function fundsSectionHTML(){
   };
   return `
     <div class="sec-head"><h2>קופות לשימוש${qh("funds")}</h2><button class="link-btn" id="addFund">${PLUS_SM}קופה</button></div>
-    ${fs.length ? `<div class="list">${fs.map(row).join("")}</div>
+    ${fs.length ? `<div class="list" style="${mfeVars()}">${fs.map(row).join("")}</div>
     <p class="hint fund-sum">ב${monthNameOf(cur)} נכנסים לקופות ${money(kupotDep(cur))}. זה חיסכון, ולא נספר בהוצאות.</p>` : `
     <section class="card fund-empty">
       <p class="hint" style="margin:0 0 10px">קופה היא כסף שנשמר בצד כל חודש להוצאה שלא מגיעה כל חודש, כמו בגדים או תחזוקת רכב. כשמגיעים ליעד, הקופה נהיית ירוקה ואפשר להשתמש בכסף.</p>
@@ -6036,6 +6037,10 @@ const MCAT_RE = [
 const MCAT_KEYS = new Set(MCATS.map(c => c.k));
 function mcatInfo(k){ return MCATS.find(c => c.k === k) || MCATS[MCATS.length - 1]; }
 function guessMcat(name){ for(const [k, re] of MCAT_RE) if(re.test(name || "")) return k; return "other"; }
+function goalMcat(g){ const n = g.name || ""; return isEmergencyGoal(g) || /חירום|ביטחון|כרית/.test(n) ? "insurance" : /דירה|בית|משכנתא/.test(n) ? "housing" : guessMcat(n); }
+function fundMcat(n){ return guessMcat(String(n || "").replace(/קופ[הת](?!\s*חולים)\s*(כללית)?/g, "")); }
+function catTile(k){ return `<span class="cico ctile" data-mf-category="${k}"><span class="mfe-icon" aria-hidden="true"></span></span>`; }
+function catChipIc(k){ return `<span class="cchip" data-mf-category="${k}" aria-hidden="true"><span class="mfe-icon"></span></span>`; }
 function mcatOf(key, name){ const v = (state.mcat || {})[key]; return MCAT_KEYS.has(v) ? v : guessMcat(name); }
 function setMcat(key, v){ state.mcat = state.mcat || {}; if(MCAT_KEYS.has(v)) state.mcat[key] = v; }
 function moveMcat(from, to){ if(!state.mcat || from === to || state.mcat[from] == null) return; state.mcat[to] = state.mcat[from]; delete state.mcat[from]; }
@@ -7585,8 +7590,8 @@ function openSheet(expId, presetCat){
       ${chipCats.map(c => `<button type="button" class="chip" role="radio" data-c="${c.id}" aria-checked="${c.id===sel.cat}">${mdot(mcatCat(c))} ${esc(c.name)}</button>`).join("")}
     </div>
     ${!exp && funds().length ? `<span class="lbl" id="fundLbl">או מקופת חיסכון</span>
-    <div class="chips" role="radiogroup" aria-labelledby="fundLbl">
-      ${fundsSorted().map(f => `<button type="button" class="chip fchip" role="radio" data-f="${f.id}" aria-checked="false"><span aria-hidden="true">${iconFor(f.name)}</span> ${esc(f.name)} · ${money(fundBal(f))}</button>`).join("")}
+    <div class="chips" role="radiogroup" aria-labelledby="fundLbl" style="${mfeVars()}">
+      ${fundsSorted().map(f => `<button type="button" class="chip fchip" role="radio" data-f="${f.id}" aria-checked="false">${mdot(fundMcat(f.name))} ${esc(f.name)} · ${money(fundBal(f))}</button>`).join("")}
     </div>
     <p class="hint" id="fundNote" hidden>הסכום יורד מהקופה, ולא נספר בהוצאות של החודש.</p>` : ""}
     <div id="sPayW">${payPickHTML(exp ? methodOf(exp) : defaultPay(), { cash:true })}</div>
