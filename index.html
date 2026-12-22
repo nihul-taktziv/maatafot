@@ -2029,6 +2029,39 @@ h3 .mdot{vertical-align:middle;margin-inline-end:8px}
 .mfe-home .mfe-note{margin:.5rem .25rem 0;text-align:start;font-size:.8125rem}
 @media (hover: hover){.mfe-home .mfe-go:hover{background:var(--mfe-tint)}}
 .mfe .hero{background:none;box-shadow:none !important;border-radius:0;margin-top:0;overflow:visible}
+/* v115: phone-sized type and pictures (about 20-25% smaller). Text size and tap areas stay as they are. */
+.h2-num{font-size:36px}
+.hm .h2-num{font-size:40px}
+.yr-num{font-size:34px}
+.yr-total .yr-num{font-size:36px}
+.yt-col b{font-size:20px}
+.sm-bot .yt-col b{font-size:19px}
+.yt-coins{width:88px;height:88px;margin:-4px -2px -8px 0}
+.db-hero .db-art,.sm-art{width:96px;height:96px;margin:-8px -4px -10px 0}
+.set-title{font-size:22px}
+.set-tile .pic{width:40px;height:40px}
+.wf .wf-tile .pic{width:40px;height:40px}
+.wf-an .pic{width:38px;height:38px}
+.wc-pic{width:72px;height:72px}
+.wc-t b{font-size:28px}
+.hm-st .pic,.sm-hero.hm2 .hm-st .pic{width:30px;height:30px}
+.ts-head .pic{width:36px;height:36px}
+.fu-head .pic{width:38px;height:38px}
+.go-list .pic{width:30px;height:30px}
+.ts-num{font-size:26px}
+.tsum .ts-num{font-size:26px}
+.greet .gr-t b{font-size:21px}
+.mfe{--mfe-icon-size:2.25rem}
+.mfe .mfe-trigger{--mfe-icon-size:2.25rem}
+.mfe .hero .art{width:22%}
+.mfe .hero .mfe-money{font-size:clamp(1.4rem,7.5cqi,2rem)}
+@media (max-width:360px){
+  .hm .h2-num{font-size:34px} .h2-num{font-size:32px} .yr-total .yr-num{font-size:30px}
+  .hm-st .pic,.sm-hero.hm2 .hm-st .pic{width:26px;height:26px}
+  .db-hero .db-art,.sm-art{width:76px;height:76px}
+  .wc-t b{font-size:24px} .tsum .ts-num{font-size:24px}
+  .mfe .mfe-trigger{--mfe-icon-size:2rem}
+}
 </style>
 </head>
 <body>
@@ -2891,8 +2924,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 114;
+const APP_VERSION = 115;
 const WHATS_NEW = [
+  { v:115, ic:"smartphone", t:"מסך נקי ומסודר יותר", d:"הסכומים הגדולים, התמונות והאייקונים קטנו מעט, כך שנכנס יותר למסך הטלפון ופחות צריך לגלול." },
   { v:114, ic:"sparkles", t:"מטבעות בכניסה", d:"במסך הפתיחה, אחרי הקשת הקוד, המטבעות של הלוגו זזים: המטבע למעלה מתהפך, ערימת המטבעות למטה קופצת, ומטבעות נופלים לתוך הארנק." },
   { v:112, ic:"chart-pie", t:"קטגוריות וצבעים בכל האפליקציה", d:"דף הבית, ההוצאות המשתנות והקבועות מחולקים עכשיו לפי אותן 10 קטגוריות, כל אחת בצבע ובאייקון משלה. כל הוצאה מסומנת בנקודה בצבע הקטגוריה שלה. במשתנות, היעד של כל קטגוריה מופיע בתוך השורה שלה. לחיצה על קטגוריה בדף הבית פותחת אותה בפירוט." },
   { v:111, ic:"chart-pie", t:"לאן הלך הכסף", d:"בהוצאות ← פירוט יש עכשיו תרשים של כל החיובים בחודש לפי 10 קטגוריות, כל אחת עם צבע ואייקון: קבועות, משתנות, עסקאות בתשלומים והלוואות. אפשר לראות לפי קטגוריה, לפי סוג הוצאה, או לפי תאריך כמו קודם. הקטגוריה נבחרת לפי השם, ואפשר לשנות אותה בעריכה." },
