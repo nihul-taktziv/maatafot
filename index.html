@@ -428,20 +428,21 @@ select.field{appearance:none;-webkit-appearance:none}
 .ob .amount input{font-size:44px;max-width:260px}
 .ob-note{margin-top:14px;text-align:center;font-size:15px;color:var(--ink-2);min-height:24px}
 .ob-note b{color:var(--ink)}
-.ob-env{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.ob-env label{flex:1;display:flex;align-items:center;gap:10px;min-height:44px}
-.ob-env input[type=checkbox]{width:22px;height:22px;accent-color:var(--seal);flex:none}
-.ob-env .field{width:110px;text-align:center;flex:none}
-.ob-env .field:disabled{opacity:.4}
-.ob-fx{gap:6px}
-.ob-fx label{min-width:0}
-.ob-fx label span{overflow:hidden;text-overflow:ellipsis}
-.ob-fx .field[data-act=budget]{width:96px}
-.ob-fx{flex-wrap:wrap}
-.ob-env .fx-day{flex:0 0 100%;min-height:0;display:flex;align-items:center;gap:10px;padding-inline-start:32px;font-size:13px;color:var(--ink-2);margin-top:-2px}
-.ob-env .fx-day .field{flex:1;width:auto;min-height:40px;padding:7px 10px;font-size:15px}
-.ob-env .fx-day[hidden]{display:none}
-.ob-fx .field[data-act=name]{flex:1;min-width:0;width:auto;text-align:start}
+.ob-card{display:block;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:8px 10px 10px;margin:0 0 8px;transition:background .15s,border-color .15s}
+.ob-card.on{border-color:var(--mfe-color);background:color-mix(in srgb,var(--mfe-color) 7%,var(--surface))}
+.ob-top{display:flex;align-items:center;gap:6px}
+.ob-lab{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;min-width:0;cursor:pointer}
+.ob-lab input[type=checkbox]{width:22px;height:22px;accent-color:var(--seal);flex:none;margin:0}
+.ob-tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--mfe-color) 13%,var(--surface))}
+.ob-tile .mfe-icon{--mfe-icon-size:2rem}
+.ob-nm{font-weight:600;font-size:16px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.ob-top .field[data-act=name]{flex:1;min-width:0;text-align:start}
+.ob-bot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-inline-start:32px;margin-top:4px}
+.ob-bot .field[data-act=budget]{width:110px;flex:none;text-align:center}
+.ob-bot .fx-day{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);flex:1;min-width:170px}
+.ob-bot .fx-day span{white-space:nowrap}
+.ob-bot .fx-day .field{flex:1;min-width:0;min-height:44px;padding:7px 8px;font-size:15px;width:auto}
+.ob-bot .fx-day[hidden]{display:none}
 .ob-ic{border:0;background:none;color:var(--ink-3, var(--ink-2));width:34px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:20px;line-height:1}
 .ob-ic:active{background:var(--track)}
 .ob-sug{margin-top:14px}
@@ -1245,6 +1246,8 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .tm-chk.on{background:var(--ok);border-color:var(--ok)}
 .tm-seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--track);border-radius:8px;padding:2px;font-size:10.5px;text-align:center}
 .tm-seg span{padding:4px 0;border-radius:6px;color:var(--ink-2)}
+.tm-ic{width:20px;height:20px;border-radius:6px;display:inline-grid;place-items:center;flex:none;background:color-mix(in srgb,var(--mfe-color) 14%,var(--surface))}
+.tm-ic .mfe-icon{--mfe-icon-size:16px}
 .tm-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .tm-seg span.on{background:var(--surface);color:var(--ink);font-weight:600}
 .tm-seals{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px}
@@ -2745,7 +2748,7 @@ const TOUR = [
 ];
 function tourIll(k){
   const bars = (rows) => `<div class="tm-card">${rows.map(r => `<div class="tm-row"><span>${r[0]}</span><b>${r[1]}</b></div><div class="tm-trk"><i style="width:${r[2]}%;background:${r[3] || "var(--seal)"}"></i></div>`).join("")}</div>`;
-  if(k === "exp") return `<div class="tm"><div class="tm-seg"><span class="on">משתנות</span><span>קבועות</span><span>פירוט</span></div>${bars([["מסעדות","230 ₪",55],["קניות לבית","410 ₪",40]])}<div class="tm-card"><div class="tm-row"><span><i class="tm-chk on"></i>שכירות</span><b>1,500 ₪</b></div><div class="tm-row"><span><i class="tm-chk"></i>ביטוחים</span><b>300 ₪</b></div></div></div>`;
+  if(k === "exp") return `<div class="tm mfe" style="${mfeVars()}"><div class="tm-seg"><span class="on">משתנות</span><span>קבועות</span><span>פירוט</span></div><div class="tm-card"><div class="tm-row"><span><i class="tm-ic" data-mf-category="food"><span class="mfe-icon"></span></i>מסעדות</span><b>230 ₪</b></div><div class="tm-trk" data-mf-category="food"><i style="width:55%;background:var(--mfe-color)"></i></div><div class="tm-row"><span><i class="tm-ic" data-mf-category="leisure"><span class="mfe-icon"></span></i>בילויים</span><b>120 ₪</b></div><div class="tm-trk" data-mf-category="leisure"><i style="width:30%;background:var(--mfe-color)"></i></div><div class="tm-row"><span><i class="tm-ic" data-mf-category="transport"><span class="mfe-icon"></span></i>דלק</span><b>410 ₪</b></div><div class="tm-trk" data-mf-category="transport"><i style="width:70%;background:var(--mfe-color)"></i></div></div><div class="tm-card"><div class="tm-row"><span><i class="tm-ic" data-mf-category="housing"><span class="mfe-icon"></span></i>שכירות</span><b>1,500 ₪</b></div></div></div>`;
   if(k === "home") return `<div class="tm tm-add">
       <div class="tm-sheet">
         <div class="tm-title">הוצאה חדשה</div>
@@ -3730,15 +3733,19 @@ function renderOnboarding(){
     const have = new Set(items.map(f => f.name));
     const sug = (key === "fixed" ? FIXED_SUGGEST : CAT_SUGGEST).filter(n => !have.has(n) && !(ob.noCar && /רכב|דלק|חניה/.test(n)));
     return `
-      <div id="obList">${items.map(c => `
-        <div class="ob-env ob-fx" data-id="${c.id}">
-          ${ob.renaming === c.id
-            ? `<input class="field" data-act="name" value="${esc(c.name)}" aria-label="שם ההוצאה">`
-            : `<label><input type="checkbox" ${c.on?"checked":""} data-act="toggle"><span>${esc(c.name)}</span></label>
-          <button type="button" class="ob-ic" data-act="rename" aria-label="שינוי השם ${esc(c.name)}">${svgIcon("pen-line", 17)}</button>`}
-          <input class="field" inputmode="decimal" placeholder="₪" value="${esc(c.budget)}" data-act="budget" aria-label="${key === "fixed" ? "סכום" : "תקציב"} ${esc(c.name)}">
-          <button type="button" class="ob-ic" data-act="del" aria-label="מחיקת ${esc(c.name)}">×</button>
-          ${key === "fixed" ? `<label class="fx-day" ${c.on ? "" : "hidden"}><span>יום חיוב</span><select class="field" data-act="day"><option value="">בחרו יום</option>${Array.from({length:31}, (_, i) => `<option value="${i + 1}" ${String(c.day) === String(i + 1) ? "selected" : ""}>${i + 1} בחודש</option>`).join("")}</select></label>` : ""}
+      <div id="obList" class="mfe ob-cards" style="${mfeVars()}">${items.map(c => `
+        <div class="ob-env ob-card${c.on ? " on" : ""}" data-id="${c.id}" data-mf-category="${guessMcat(c.name)}">
+          <div class="ob-top">
+            ${ob.renaming === c.id
+              ? `<span class="ob-tile" aria-hidden="true"><span class="mfe-icon"></span></span><input class="field" data-act="name" value="${esc(c.name)}" aria-label="שם ההוצאה">`
+              : `<label class="ob-lab"><input type="checkbox" ${c.on?"checked":""} data-act="toggle"><span class="ob-tile" aria-hidden="true"><span class="mfe-icon"></span></span><span class="ob-nm">${esc(c.name)}</span></label>
+            <button type="button" class="ob-ic" data-act="rename" aria-label="שינוי השם ${esc(c.name)}">${svgIcon("pen-line", 17)}</button>`}
+            <button type="button" class="ob-ic" data-act="del" aria-label="מחיקת ${esc(c.name)}">×</button>
+          </div>
+          <div class="ob-bot">
+            <input class="field" inputmode="decimal" placeholder="₪" value="${esc(c.budget)}" data-act="budget" aria-label="${key === "fixed" ? "סכום" : "תקציב"} ${esc(c.name)}">
+            ${key === "fixed" ? `<label class="fx-day" ${c.on ? "" : "hidden"}><span>יום חיוב</span><select class="field" data-act="day"><option value="">בחרו יום</option>${Array.from({length:31}, (_, i) => `<option value="${i + 1}" ${String(c.day) === String(i + 1) ? "selected" : ""}>${i + 1} בחודש</option>`).join("")}</select></label>` : ""}
+          </div>
         </div>`).join("")}
       </div>
       ${sug.length ? `<div class="ob-sug"><span>${key === "fixed" ? "עוד הוצאות נפוצות" : "עוד קטגוריות נפוצות"}, לחיצה מוסיפה:</span><div class="ob-chips">${sug.map(n => `<button type="button" data-sug="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div></div>` : ""}
@@ -3971,9 +3978,9 @@ function renderOnboarding(){
       const c = arr.find(x => x.id === row.dataset.id);
       if(e.target.dataset.act === "budget"){
         c.budget = e.target.value;
-        { c.on = num(c.budget) > 0; const cb = row.querySelector("[data-act=toggle]"); if(cb) cb.checked = c.on; const dy = row.querySelector(".fx-day"); if(dy) dy.hidden = !c.on; }
+        { c.on = num(c.budget) > 0; row.classList.toggle("on", c.on); const cb = row.querySelector("[data-act=toggle]"); if(cb) cb.checked = c.on; const dy = row.querySelector(".fx-day"); if(dy) dy.hidden = !c.on; }
       }
-      if(e.target.dataset.act === "toggle"){ c.on = e.target.checked; const dy = row.querySelector(".fx-day"); if(dy) dy.hidden = !c.on; }
+      if(e.target.dataset.act === "toggle"){ c.on = e.target.checked; row.classList.toggle("on", c.on); const dy = row.querySelector(".fx-day"); if(dy) dy.hidden = !c.on; }
       if(e.target.dataset.act === "day") c.day = e.target.value ? Number(e.target.value) : null;
       if(e.target.dataset.act === "name" && e.type === "change"){ const v = e.target.value.trim(); if(v) c.name = v; ob.renaming = null; renderOnboarding(); return; }
       updateObSum();
