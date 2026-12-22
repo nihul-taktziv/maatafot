@@ -2511,22 +2511,6 @@ function changeValueNow(kind, ref, ym){
 }
 /* Open months from this month on (not closed) follow the change right away; months that already ended stay as they were. */
 function liveMonths(){ const cur = curYM(); return Object.keys(state.months).filter(k => k >= cur && !state.months[k].closed); }
-function removeChange(id){
-  const c = (state.changes || []).find(x => x.id === id); if(!c) return;
-  liveMonths().forEach(k => {
-    if(!inPeriod(c, k)) return;
-    const m = state.months[k];
-    if(c.kind === "cat"){ m.env[c.ref] = c.before || 0; return; }
-    const l = chgLine(m, c); if(!l || l.actual != null) return;
-    if(l.chgId === c.id) m.lines[chgSec(c)] = m.lines[chgSec(c)].filter(x => x !== l); else l.plan = c.before || 0;
-  });
-  state.changes = state.changes.filter(x => x.id !== id);
-}
-function addChange(c){
-  c.before = changeValueNow(c.kind, c.ref, c.from);
-  (state.changes = state.changes || []).push(c);
-  liveMonths().forEach(k => { if(inPeriod(c, k)) applyChange(state.months[k], k, c, null); });
-}
 function syncEventLines(m, ym){
   const evs = (state.events || []).filter(e => e.ym === ym), sec = e => e.type === "income" ? "income" : "fixed";
   ["income","fixed"].forEach(k => { m.lines[k] = m.lines[k].filter(l => !l.eventId || l.actual != null || evs.some(e => e.id === l.eventId && sec(e) === k)); });
@@ -2980,7 +2964,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 122;
+const APP_VERSION = 123;
 const WHATS_NEW = [
   { v:118, ic:"chart-pie", t:"ניתוח החודש מסודר יותר", d:"הניתוח מחולק עכשיו ל-3 לשוניות: סיכום, תכנון וחיסכון. בתכנון, מה שצריך לבדוק פתוח, והשאר מקופל." },
   { v:117, ic:"calculator", t:"תכנון מקצועי לחודש הבא", d:"בניתוח החודש יש עכשיו בדיקה של התכנון: חלוקת ההכנסה לצרכים, רצונות וחיסכון, דיור וחובות מתוך ההכנסה, שיעור החיסכון, כסף שמתפנה בקרוב, מנויים וקטגוריות שעולות. כל המלצה מגיעה עם סכום, ולחלק יש כפתור שמעדכן את החודש הבא. ויש גם כרטיס \"איך לחסוך\": מאיפה אפשר לחסוך, ומה סכום נוסף בחודש עושה לכרית הביטחון, להלוואות וליעדים." },
@@ -5056,13 +5040,6 @@ function forecastMonth(ym){
   return o;
 }
 /* ---------- what is planned: one-time expenses and budgets for a period ---------- */
-const CHG_KIND = { cat:"הוצאה משתנה", line:"הוצאה קבועה", inc:"הכנסה" };
-function changeName(c){ if(c.kind === "cat"){ const k = state.cats.find(x => x.id === c.ref); return k ? k.name : "קטגוריה"; } return c.ref; }
-function periodText(c){
-  if(!c.to) return `החל מ${ymLabel(c.from)}`;
-  if(c.to === c.from) return `ב${ymLabel(c.from)}`;
-  return c.to.slice(0, 4) === c.from.slice(0, 4) ? `${monthNameOf(c.from)} עד ${ymLabel(c.to)}` : `${ymLabel(c.from)} עד ${ymLabel(c.to)}`;
-}
 function monthOptions(from, sel, n){
   let out = "";
   for(let i = 0, k = from; i < n; i++, k = shiftYM(k, 1)) out += `<option value="${k}" ${k === sel ? "selected" : ""}>${ymLabel(k)}</option>`;
@@ -5351,21 +5328,6 @@ function tabBtn(id, label){
 }
 
 const PLUS_SM = pic("add", 20, "pl-ic");
-function lineStatus(sec, l){
-  if(SECTIONS[sec].isIncome){
-    if(l.actual == null) return { cls:"none", text:"טרם הוזן" };
-    const d = l.actual - (l.plan || 0);
-    if(d > 0) return { cls:"", text:`מעל התכנון ב-${money(d)}` };
-    if(d < 0) return { cls:"over", text:`חסרו ${money(-d)}` };
-    return { cls:"", text:"כמתוכנן" };
-  }
-  if(l.actual == null) return (l.plan || 0) > 0 ? { cls:"none", text:"טרם הוזן" } : null;
-  const d = l.actual - (l.plan || 0);
-  if(d > 0) return { cls:"over", text:`חריגה של ${money(d)}` };
-  if(d < 0) return { cls:"", text:`נחסכו ${money(-d)}` };
-  return { cls:"", text:"כמתוכנן" };
-}
-const PENCIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>';
 
 function monthNameOf(ym){ return MONTHS[Number(ym.slice(5))-1]; }
 function summaryCardHTML(r, ym){
@@ -5485,7 +5447,6 @@ function bankSnap(ym){
   return { v:3, ym, incDone: m.lines.income.filter(l => incIn(l, ym)).map(l => l.id),
     fixDone: ["fixed","extra"].flatMap(k => m.lines[k].filter(l => l.actual != null).map(l => l.id)), saveDone: m.savedActual != null };
 }
-function cardTotal(ym){ return cardBills(ym).reduce((a, b) => a + b.amt, 0); }
 function savingOut(ym){ const m = monthData(ym); return m.savedActual != null || ym < curYM() ? calc(ym).savingEff : 0; }
 /* the balance now: what was typed in, plus what changed since then */
 function bankLive(bk){
@@ -5868,12 +5829,6 @@ function nextMonthlyISO(day){
   if(d < t) d.setMonth(d.getMonth() + 1, Math.min(day, new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate()));
   return isoOf(d);
 }
-function nextMonthly(day, hm, fromISO){
-  const [h, m] = parseHM(hm), now = new Date(), f = fromDate(fromISO);
-  const d = new Date(f.getFullYear(), f.getMonth(), day, h, m, 0, 0);
-  while(d < f || d <= now) d.setMonth(d.getMonth() + 1, day);
-  return d;
-}
 function whenLabel(d){ return `יום ${WEEKDAYS[d.getDay()][1]}, ${d.getDate()} ב${MONTHS[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""}, בשעה ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function icsEvent(o){
   const dt = d => d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
@@ -5967,14 +5922,6 @@ function expRowHTML(e, showCat){
       <span class="cmain"><b>${esc(e.name || c.name)}</b><small>${cards().length ? payTag(methodOf(e)) : ""}${showCat ? esc(c.name) : relDay(e.date)}</small></span>
       <span class="camt"><b>${money(e.amount)}</b></span>
     </button>`;
-}
-function dayListHTML(exps){
-  if(!exps.length) return `<div class="list"><div class="empty"><div class="em-ill">${ill("noexp")}</div>עוד לא נרשמו הוצאות משתנות בחודש הזה. הכפתור + למטה מוסיף הוצאה.</div></div>`;
-  const days = {};
-  exps.forEach(e => (days[e.date] = days[e.date] || []).push(e));
-  return Object.keys(days).sort().reverse().map(d => `
-    <div class="dgroup"><span>${relDay(d)}</span><b>${money(days[d].reduce((a,e) => a + e.amount, 0))}</b></div>
-    <div class="list">${days[d].map(e => expRowHTML(e, true)).join("")}</div>`).join("");
 }
 function listItems(r, ym){
   const items = r.exps.map(e => { const c = catById(e.catId); return { kind:"var", id:e.id, name:e.name || c.name, cat:e.catId, catName:c.name, color:c.color, icon:mdot(mcatCat(c)), date:e.date, amount:e.amount, created:e.created || 0, pay:methodOf(e) }; });
@@ -6419,6 +6366,10 @@ function catHistoryChart(id, endYm){
 }
 
 /* ---------- month summary ---------- */
+/* Spending that comes once in a few months (clothes, gifts, repairs, trips, car service): a low average is not a reason to cut the target. */
+const IRREG_MCATS = new Set(["clothing","gifts","repairs","travel","homeware","giving"]);
+const IRREG_RE = /תחזוק|תיקונ|טיפולי? רכב|מוסך|בלת["״']?מ|אירוע|מתנ|חופש|טיול|ריהוט|ביגוד|בגד|ביטוח שנתי|אגר/;
+function isIrregular(c){ return !!c && (IRREG_MCATS.has(mcatCat(c)) || IRREG_RE.test(c.name || "")); }
 function summaryData(ym){
   const r = calc(ym), m = r.m, prevKey = shiftYM(ym, -1), hasPrev = !!state.months[prevKey];
   const fixedPlan = r.fixedPlan + r.extraPlan, fixedEff = r.fixedEff + r.extraEff;
@@ -6441,7 +6392,7 @@ function summaryData(ym){
       sugg.push({ key, id:x.id, kind:"up", to: roundUp50(avg), text:`${x.c.name} חרגה חודשיים ברצף. הממוצע הוא ${money(avg)}. אפשר להעלות את היעד או להחליט לצמצם.` });
     } else if(x.used > x.budget){
       sugg.push({ key, id:x.id, kind:"info", text:`${x.c.name} חרגה החודש ב-${money(x.diff)}. אם זו חריגה חד-פעמית, אין צורך לשנות את היעד. כדאי לבדוק מה גרם לה.` });
-    } else if(ks.length >= 2 && avg <= x.budget * 0.8 && x.budget - roundUp50(avg) >= 50){
+    } else if(ks.length >= 2 && avg <= x.budget * 0.8 && x.budget - roundUp50(avg) >= 50 && !isIrregular(x.c)){
       const to = roundUp50(avg);
       sugg.push({ key, id:x.id, kind:"down", to, move: x.budget - to, text:`ב${x.c.name} הוצאתם בממוצע ${money(avg)}, פחות מהיעד של ${money(x.budget)}.` });
     }
@@ -6996,7 +6947,6 @@ function saveStatus(ym){
   if(saved >= goal) return { key:"met", text: saved > goal ? `עמידה ביעד, ועוד ${money(saved - goal)} מעבר` : "עמידה ביעד" };
   return { key:"miss", text:`חסרו ${money(goal - saved)}` };
 }
-const SAVE_DEF = "חיסכון בפועל = כל הכסף שהעברתם לחיסכון בחודש הזה, כולל היעד.";
 function saveBreakdown(goal, saved){
   if(saved == null) return "";
   if(saved > goal && goal > 0) return `יעד ${money(goal)} + עודף ${money(saved - goal)} = ${money(saved)}`;
