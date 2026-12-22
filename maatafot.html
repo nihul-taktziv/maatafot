@@ -1244,6 +1244,7 @@ main.anim .sp-donut{animation:donutIn .7s cubic-bezier(.2,.8,.2,1) both}
 .tm-chk.on{background:var(--ok);border-color:var(--ok)}
 .tm-seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--track);border-radius:8px;padding:2px;font-size:10.5px;text-align:center}
 .tm-seg span{padding:4px 0;border-radius:6px;color:var(--ink-2)}
+.tm-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .tm-seg span.on{background:var(--surface);color:var(--ink);font-weight:600}
 .tm-seals{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px}
 .tm-seals i{aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.45)}
@@ -2104,6 +2105,7 @@ h3 .mdot{vertical-align:middle;margin-inline-end:8px}
 .sv-tbl tbody th small{color:var(--ink-2);font-size:12px}
 .sv-tbl td{font-weight:700;white-space:nowrap}
 .sv-tbl td.sv-new{color:var(--ok)}
+.ob-h2{font-size:19px;font-weight:800;margin:26px 0 4px}
 .pl-legal{margin:10px 0 0;font-size:12px;color:var(--ink-2);line-height:1.5}
 /* v115: phone-sized type and pictures (about 20-25% smaller). Text size and tap areas stay as they are. */
 .h2-num{font-size:36px}
@@ -2735,19 +2737,15 @@ function toast(msg, undo){
 /* ================= WELCOME + TOUR ================= */
 let intro = { stage:"welcome", i:0 };
 const TOUR = [
-  { k:"home",  t:"דף הבית: איך החודש שלי?", see:"כמה נשאר להוציא החודש, לאן הלך הכסף, וסיכום של תכנון מול בפועל.", doo:"מציצים כאן כל יום, לפני שמוציאים כסף." },
-  { k:"exp",   t:"הוצאות: כל מה שיוצא", see:"שלוש לשוניות: משתנות לפי קטגוריה, קבועות כמו שכירות וחשבונות, ופירוט של כל ההוצאות.", doo:"מסמנים תשלום קבוע כשהוא יורד, ובודקים כמה נשאר בכל קטגוריה." },
-  { k:"add",   t:"הוספת הוצאה: כמה שניות", see:"לוחצים על ה-+ בתחתית המסך, ונפתח חלון קצר.", doo:"1 סכום, 2 על מה, 3 קטגוריה, 4 שמירה. שם שכבר הזנתם יוצע לבד." },
-  { k:"save",  t:"חיסכון: הכסף שנשאר אצלכם", see:"כמה נחסך בכל חודש, וכמה יש בקופת החיסכון.", doo:"לא צריך להזין. החיסכון מחושב לבד בסוף כל חודש." },
-  { k:"goals", t:"מטרות: חוסכים בשביל משהו", see:"קרן חירום, רכב, חופשה. לכל מטרה רואים כמה נצבר ומתי תגיעו אליה.", doo:"מגדירים מטרה והפרשה חודשית פעם אחת. הכסף נכנס לבד." },
-  { k:"debts", t:"הלוואות וחובות: רואים אותם יורדים", see:"כל הלוואה, עסקה בתשלומים ומינוס, עם יתרה ומועד סיום.", doo:"מוסיפים פעם אחת. ההחזר נכנס לבד לקבועות, וכל \"שולם\" מוריד את היתרה." },
-  { k:"an",    t:"ניתוח החודש", see:"בתחילת כל חודש: האם עמדתם בתקציב, איפה חרגתם וכמה נחסך.", doo:"מאשרים בלחיצה הצעות לחודש הבא." }
+  { k:"home",  t:"דף הבית והוספת הוצאה", see:"כמה נשאר להוציא החודש, ולאן הלך הכסף.", doo:"מוסיפים הוצאה ב-+ בתחתית המסך: סכום, על מה, קטגוריה, שמירה. שם שכבר הזנתם יוצע לבד." },
+  { k:"exp",   t:"הוצאות וקטגוריות", see:"שלוש לשוניות: משתנות לפי קטגוריה, קבועות כמו שכירות וחשבונות, ופירוט של כל ההוצאות. לכל קטגוריה יש אייקון וצבע משלה.", doo:"מסמנים תשלום קבוע כשהוא יורד, ובודקים כמה נשאר בכל קטגוריה." },
+  { k:"save",  t:"חיסכון, מטרות והלוואות", see:"כמה נחסך, כמה נצבר לכל מטרה ומתי תגיעו אליה, וכל הלוואה עם יתרה ומועד סיום.", doo:"מגדירים פעם אחת. החיסכון מחושב לבד, וההחזרים נכנסים לבד להוצאות הקבועות." },
+  { k:"an",    t:"ניתוח החודש", see:"שלוש לשוניות: סיכום של החודש, תכנון לחודש הבא, ואיך לחסוך יותר.", doo:"מאשרים בלחיצה הצעות לחודש הבא." }
 ];
 function tourIll(k){
   const bars = (rows) => `<div class="tm-card">${rows.map(r => `<div class="tm-row"><span>${r[0]}</span><b>${r[1]}</b></div><div class="tm-trk"><i style="width:${r[2]}%;background:${r[3] || "var(--seal)"}"></i></div>`).join("")}</div>`;
-  if(k === "home") return `<div class="tm"><div class="tm-hero"><small>נשאר להוציא</small><b>3,300 ₪</b><div class="tm-hbar"><i></i></div></div>${bars([["לימודים","1,200 ₪",90,"#9AA1C9"],["רכב ודלק","800 ₪",60,"#9AA1C9"]])}</div>`;
   if(k === "exp") return `<div class="tm"><div class="tm-seg"><span class="on">משתנות</span><span>קבועות</span><span>פירוט</span></div>${bars([["מסעדות","230 ₪",55],["קניות לבית","410 ₪",40]])}<div class="tm-card"><div class="tm-row"><span><i class="tm-chk on"></i>שכירות</span><b>1,500 ₪</b></div><div class="tm-row"><span><i class="tm-chk"></i>ביטוחים</span><b>300 ₪</b></div></div></div>`;
-  if(k === "add") return `<div class="tm tm-add">
+  if(k === "home") return `<div class="tm tm-add">
       <div class="tm-sheet">
         <div class="tm-title">הוצאה חדשה</div>
         <div class="tm-amt"><span class="tm-n">1</span>45 ₪</div>
@@ -2758,10 +2756,9 @@ function tourIll(k){
       <div class="tm-tabbar"><i></i><i></i><span class="tm-fab">+</span><i></i><i></i></div>
       <div class="tm-point">לוחצים כאן</div>
     </div>`;
-  if(k === "save") return `<div class="tm"><div class="tm-hero"><small>בקופת החיסכון</small><b>4,200 ₪</b><div class="tm-seals"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div><div class="tm-card"><div class="tm-row"><span>נחסכו</span><b>4,700 ₪</b></div><div class="tm-row"><span>עברו למטרות</span><b>500 ₪</b></div></div></div>`;
-  if(k === "goals") return `<div class="tm">${bars([["קרן חירום","1,500 / 3,000",50],["רכב","6,000 / 24,000",25],["✈️ חופשה","800 / 4,000",20]])}<div class="tm-card tm-soft"><div class="tm-row"><span>500 ₪ בחודש</span><b>יעד ב-2027</b></div></div></div>`;
-  if(k === "debts") return `<div class="tm"><div class="tm-hero"><small>סך החובות</small><b>21,375 ₪</b><svg viewBox="0 0 120 30" class="tm-line"><polyline points="2,6 32,11 62,15 92,21 118,26" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${bars([["הלוואת רכב","14,475 ₪",12,"var(--ok)"],["טלפון בתשלומים","2,200 ₪",8,"var(--ok)"]])}</div>`;
-  return `<div class="tm"><div class="tm-hero"><small>ניתוח אוקטובר</small><b style="font-size:19px">עמדת בתקציב</b></div><div class="tm-card"><div class="tm-row"><span>בגדים וקניות</span><b style="color:var(--rose)">חריגה 200</b></div><div class="tm-row"><span>בילויים</span><b style="color:var(--ok)">נשאר 350</b></div></div><div class="tm-card tm-soft"><div class="tm-row"><span>להעלות יעד ל-450 ₪?</span><b style="color:var(--seal)">אישור</b></div></div></div>`;
+  if(k === "save") return `<div class="tm">${bars([["קרן חירום","1,500 / 3,000",50],["✈️ חופשה","800 / 4,000",20]])}${bars([["הלוואת רכב","נגמרת ב-2027",70,"var(--ok)"]])}</div>`;
+  if(k === "an") return `<div class="tm"><div class="tm-seg"><span>סיכום</span><span class="on">תכנון</span><span>חיסכון</span></div><div class="tm-card"><div class="tm-row"><span><i class="tm-dot" style="background:#E5484D"></i>חיסכון: 0% מההכנסה</span></div><div class="tm-row"><span><i class="tm-dot" style="background:#F5A524"></i>דיור: 35% מההכנסה</span></div><div class="tm-row"><span><i class="tm-dot" style="background:#12AC48"></i>החזרי חובות: 18%</span></div></div><div class="tm-card tm-soft"><div class="tm-row"><span>להוסיף 500 ₪ לחיסכון?</span><b style="color:var(--seal)">אישור</b></div></div></div>`;
+  return "";
 }
 function renderGate(){
   app.innerHTML = `
@@ -2892,30 +2889,11 @@ const COACH = {
     { sel:"[data-catview]", t:"כרטיס קטגוריה", what:"כמה הוצא בקטגוריה, כמה נשאר, והממוצע מהחודשים הקודמים.", why:"כאן רואים איפה הכסף בורח.", act:"לחיצה מראה את כל ההוצאות שלה וגרף. בכפתור \"עריכה\" משנים שם ויעד, או מסירים קטגוריה שלא שייכת לכם." },
     { sel:"#addEnv", t:"הוספת קטגוריה", what:"קטגוריה חדשה, למשל דלק או מתנות.", why:"כל אחד מוציא על דברים אחרים.", act:"שם ויעד חודשי, וזהו." }
   ],
-  ob_fixed: [
-    { sel:"#obList .ob-fx", t:"רק מה שאתם באמת משלמים", what:"הזינו סכום ליד כל הוצאה שיורדת מהחשבון כל חודש. השורה מסתמנת לבד, ומתחתיה בוחרים יום חיוב.", why:"מה שנשאר בלי סכום לא ייכנס להוצאות הקבועות.", act:"העיפרון משנה את השם, ה־× מוחק את השורה." },
-    { sel:".ob-sug", t:"להוסיף עוד", what:"הוצאות נפוצות כמו ביטוח רכב, ביטוח חיים או ארנונה.", why:"לכל אחד יש הוצאות אחרות.", act:"לחיצה מוסיפה שורה. משהו אחר? כותבים שם ולוחצים \"הוספה\"." }
-  ],
-  ob_saving: [
-    { sel:"#obMain .mg-name", t:"המטרה הראשית", what:"בשביל מה חוסכים: דירה, רכב, לימודים, או סתם חיסכון כללי.", why:"עם מטרה ברורה קל יותר להתמיד.", act:"כותבים שם. אין מטרה? \"חיסכון כללי\"." },
-    { sel:"#obMain .ob-goal-grid", t:"יעד, תקופה ומה כבר יש", what:"כמה רוצים להגיע, מתי מתחילים ומתי צריך את הכסף, וכמה כבר יש בצד.", why:"מזה מחושב כמה לחסוך בחודש.", act:"\"כבר יש בחיסכון\" יורד מהיעד, ונכנס כנקודת פתיחה." },
-    { sel:"#obMain .mg-monthly", t:"לחסוך בחודש", what:"מחושב לבד: מה שחסר ליעד, לחלק במספר החודשים.", why:"הסכום הזה נשמר בצד ראשון, לפני ההוצאות.", act:"אפשר לשנות ידנית. בשלב הבא מוסיפים מטרות נוספות, כמו קרן חירום." }
-  ],
-  ob_debts: [
-    { sel:"#obDebts .ob-debt", t:"כרטיס הלוואה", what:"כל הלוואה או עסקה בתשלומים בכרטיס משלה. בוחרים סוג ושם, וה־× מוחק.", why:"ככה רואים כל חוב לחוד, ומתי הוא נגמר.", act:"את הפרטים מעתיקים מאפליקציית הבנק או מחוזה ההלוואה." },
-    { sel:"#obDebts .ld-track, #obDebts .ld-dates", t:"מסלול, ריבית ותאריכים", what:"המסלול (פריים, קבועה, משתנה, צמודה, או מסלול אחר), הריבית השנתית, ומתי ההלוואה התחילה ומתי היא נגמרת.", why:"מאלה מחושב ההחזר החודשי.", act:"בפריים, משתנה וצמודה הריבית זזה, אז החישוב הוא הערכה." },
-    { sel:"#obDebts .ld-out", t:"החזר ויתרה", what:"ההחזר החודשי מחושב לבד. \"כבר שילמתי\" ממולא בהערכה לפי התאריכים.", why:"ככה האפליקציה יודעת כמה באמת נשאר לשלם.", act:"יש מספר מדויק מהבנק? מזינים אותו במקום ההערכה." },
-    { sel:"#obDebts .ld-day", t:"יום חיוב", what:"באיזה יום בחודש ההחזר יורד מהחשבון.", why:"ביום הזה ההחזר מסומן \"שולם\" לבד בהוצאות הקבועות, והיתרה יורדת.", act:"בלי יום חיוב, ההחזר מסומן בתחילת החודש." }
-  ],
-  ob_goals: [
-    { sel:"#obGoals .ob-goal", t:"מטרת חיסכון", what:"קופה שכסף נכנס אליה כל חודש: קרן חירום, או הוצאה שיודעים שתגיע, כמו אגרת רכב.", why:"כשההוצאה מגיעה, הכסף כבר מחכה ולא יוצא מהחודש השוטף.", act:"העיפרון משנה את השם, ה־× מוחק את המטרה." },
-    { sel:"#obGoals .ob-goal-grid", t:"יעד ותקופה", what:"כמה צריך, מתי מתחילים לחסוך ומתי צריך את הכסף.", why:"ככה האפליקציה יודעת כמה לשים בצד כל חודש.", act:"ההפרשה מחושבת לבד: 1,440 ₪ ל־12 חודשים = 120 ₪ בחודש. אפשר לשנות אותה ידנית." },
-    { sel:".ob-sug", t:"להוסיף עוד", what:"מטרות נפוצות כמו חופשה, חגים או ביטוחים שנתיים.", why:"הוצאה גדולה שמחולקת לחודשים לא מפילה את התקציב.", act:"לחיצה מוסיפה מטרה. משהו אחר? כותבים שם ולוחצים \"הוספה\". הכסף נכנס למטרות רק מתוך מה שבאמת נחסך." }
-  ],
-  ob_cats: [
-    { sel:"#obList .ob-fx", t:"תקציב לכל סוג הוצאה", what:"כמה אתם מוציאים בערך בחודש על כל קטגוריה. מזינים סכום והשורה מסתמנת לבד.", why:"רק קטגוריות עם סכום ייכנסו לאפליקציה.", act:"העיפרון משנה את השם, ה־× מוחק את השורה." },
-    { sel:".ob-sug", t:"להוסיף עוד", what:"קטגוריות נפוצות כמו דלק, חניה או בריאות ותרופות.", why:"כל משפחה מוציאה על דברים אחרים.", act:"לחיצה מוסיפה שורה. משהו אחר? כותבים שם ולוחצים \"הוספה\"." }
-  ],
+
+
+
+
+
   budget_fixed: [
     { sel:".tsum", t:"סיכום ההוצאות הקבועות", what:"כמה מהתשלומים הקבועים כבר ירדו החודש, מתוך כל המתוכנן.", why:"רואים מה עוד צפוי לרדת מהחשבון.", act:"מתעדכן לבד ביום החיוב של כל תשלום." },
     { sel:".frow .cmain small", t:"חויב או עדיין לא", what:"מתחת לשם: \"עדיין לא חויב · יחויב ב-...\", ואחרי יום החיוב \"חויב אוטומטית\".", why:"ככה רואים מה כבר ירד מהחשבון ומה עוד צפוי.", act:"אין יום חיוב? לוחצים על השורה ובוחרים יום." },
@@ -3000,7 +2978,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 121;
+const APP_VERSION = 122;
 const WHATS_NEW = [
   { v:118, ic:"chart-pie", t:"ניתוח החודש מסודר יותר", d:"הניתוח מחולק עכשיו ל-3 לשוניות: סיכום, תכנון וחיסכון. בתכנון, מה שצריך לבדוק פתוח, והשאר מקופל." },
   { v:117, ic:"calculator", t:"תכנון מקצועי לחודש הבא", d:"בניתוח החודש יש עכשיו בדיקה של התכנון: חלוקת ההכנסה לצרכים, רצונות וחיסכון, דיור וחובות מתוך ההכנסה, שיעור החיסכון, כסף שמתפנה בקרוב, מנויים וקטגוריות שעולות. כל המלצה מגיעה עם סכום, ולחלק יש כפתור שמעדכן את החודש הבא. ויש גם כרטיס \"איך לחסוך\": מאיפה אפשר לחסוך, ומה סכום נוסף בחודש עושה לכרית הביטחון, להלוואות וליעדים." },
@@ -3725,7 +3703,7 @@ function obMainCalc(m){ const n = obGoalMonths(m), left = Math.max(0, num(m.targ
 function obMainMonthly(){ const m = obMain(), c = obMainCalc(m); return m.payManual ? num(m.monthly) : c.auto; }
 function obGoalsMonthly(){ return (ob.goals || []).filter(g => g.on).reduce((a,g) => a + num(g.monthly), 0); }
 function obSavingTotal(){ return obMainMonthly() + (ob.goalsSeen ? obGoalsMonthly() : 0); }
-const OB_ORDER = [0, 1, 5, 2, 3, 4];   // income, saving, more goals, fixed, debts, categories
+const OB_ORDER = [0, 1, 2, 3, 4];   // income, saving goals (main and more), fixed, debts, categories
 function obNewGoal(name, target, months){
   const start = obStartYM();
   const g = { id:uid(), name, on: target > 0, target: target ? String(target) : "", monthly:"", start, end: months ? shiftYM(start, months - 1) : "" };
@@ -3744,8 +3722,8 @@ function renderOnboarding(){
   if(ob.pstep < 2){ renderProfileStep(); return; }
   if(!ob.debts){ ob.debts = []; ob.hasDebts = null; }
   if(!ob.goals) ob.goals = [obNewGoal("קרן חירום", 3000, 6)];
-  const s = OB_ORDER[ob.step], STEPS = 6, isLast = ob.step === STEPS - 1;
-  if(s === 5) ob.goalsSeen = true;
+  const s = OB_ORDER[ob.step], STEPS = 5, isLast = ob.step === STEPS - 1;
+  if(s === 1) ob.goalsSeen = true;
   const editListHTML = key => {
     const items = key === "fixed" ? ob.fixed : ob.cats;
     const have = new Set(items.map(f => f.name));
@@ -3804,8 +3782,39 @@ function renderOnboarding(){
         <label class="mg-monthly"><span>לחסוך בחודש</span><input class="field" data-m="monthly" inputmode="decimal" placeholder="₪" value="${m.payManual ? esc(m.monthly) : (mc.auto || "")}"></label>
         <p class="ob-goal-calc" id="obMainCalc"></p>
       </div>
-      <div class="err" id="obErr"></div>
-      <div class="ob-note" id="obNote"></div>`;
+      <h2 class="ob-h2">עוד מטרות (לא חובה)</h2>
+      <p class="lead ob-lead2">מלבד ${esc(obMain().name.trim() || "המטרה הראשית")}: קרן חירום, וגם הוצאות שיודעים שיגיעו, כמו אגרת רכב או חופשה. מזינים יעד ותקופה, וההפרשה מחושבת לבד ומתווספת לחיסכון החודשי. אפשר לדלג.</p>
+      <div id="obGoals">${ob.goals.map(g => {
+        const st = obStartYM(), n = obGoalMonths(g);
+        const startOpts = Array.from({length:24}, (_, i) => shiftYM(st, i));
+        if(g.start && !startOpts.includes(g.start)) startOpts.unshift(g.start);
+        const endOpts = Array.from({length:60}, (_, i) => shiftYM(g.start || st, i));
+        const opt = (v, cur) => `<option value="${v}" ${v === cur ? "selected" : ""}>${ymLabel(v)}</option>`;
+        return `
+        <div class="ob-goal" data-id="${g.id}">
+          <div class="ob-goal-top">
+            ${ob.renaming === g.id
+              ? `<input class="field" data-g="name" value="${esc(g.name)}" aria-label="שם המטרה">`
+              : `<label class="ob-goal-name"><input type="checkbox" ${g.on ? "checked" : ""} data-g="on"><span>${goalIcon(g.name)} ${esc(g.name)}</span></label>
+            <button type="button" class="ob-ic" data-g="rename" aria-label="שינוי השם ${esc(g.name)}">${svgIcon("pen-line", 17)}</button>`}
+            <button type="button" class="ob-ic" data-g="del" aria-label="מחיקת ${esc(g.name)}">×</button>
+          </div>
+          <div class="ob-goal-grid">
+            <label class="g-target"><span>סכום יעד</span><input class="field" data-g="target" inputmode="decimal" placeholder="₪" value="${esc(g.target)}"></label>
+            <label><span>מתחיל</span><select class="field" data-g="start">${startOpts.map(v => opt(v, g.start)).join("")}</select></label>
+            <label><span>מסתיים</span><select class="field" data-g="end"><option value="" ${g.end ? "" : "selected"}>בלי תאריך</option>${endOpts.map(v => opt(v, g.end)).join("")}</select></label>
+            <label class="g-monthly"><span>הפרשה בחודש</span><input class="field" data-g="monthly" inputmode="decimal" placeholder="₪" value="${esc(g.monthly)}"></label>
+          </div>
+          <p class="ob-goal-calc">${n && num(g.target) > 0 ? `${money(num(g.target))} ÷ ${n} חודשים = <b>${money(Math.ceil(num(g.target) / n))}</b> בחודש` : num(g.target) > 0 ? "בלי תאריך סיום: הזינו כמה להפריש בחודש" : ""}</p>
+        </div>`; }).join("")}
+      </div>
+      ${(() => { const have = new Set(ob.goals.map(g => g.name)); const sug = GOAL_SUGGEST.filter(([n]) => !have.has(n) && !(ob.noCar && /רכב/.test(n))); return sug.length ? `<div class="ob-sug"><span>עוד מטרות נפוצות, לחיצה מוסיפה:</span><div class="ob-chips">${sug.map(([n]) => `<button type="button" data-gsug="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div></div>` : ""; })()}
+      <div class="ob-add">
+        <input class="field" id="obNewGoal" placeholder="שם של מטרה אחרת" aria-label="מטרה חדשה">
+        <button type="button" id="obAddGoal">הוספה</button>
+      </div>
+      <div class="ob-sum" id="obSum"></div>
+      <div class="err" id="obErr"></div>`;
   } else if(s === 2){
     body = `
       <div class="ob-ill">${ill("fixed")}</div>
@@ -3842,42 +3851,6 @@ function renderOnboarding(){
       <p class="hint">שימו לב: אם כבר הזנתם החזר של הלוואה בהוצאות הקבועות, חזרו צעד אחד ובטלו אותו שם, כדי שלא ייספר פעמיים.</p>
       <div class="ob-sum" id="obSum"></div>` : ob.hasDebts === false ? `<p class="hint" style="margin-top:14px">מעולה. אם ייווצר חוב בהמשך, מוסיפים אותו בדף החיסכון ← חובות.</p>` : ""}
       <div class="err" id="obErr"></div>`;
-  } else if(s === 5){
-    body = `
-      <div class="ob-ill">${ill("goals")}</div>
-      <div class="ob-kicker">מטרות נוספות</div>
-      <h1>עוד מטרות חיסכון?</h1>
-      <p class="lead">מלבד ${esc(obMain().name.trim() || "המטרה הראשית")}: קרן חירום, וגם הוצאות שיודעים שיגיעו, כמו אגרת רכב או חופשה. מזינים יעד ותקופה, וההפרשה מחושבת לבד ומתווספת לחיסכון החודשי. אפשר לדלג.</p>
-      <div id="obGoals">${ob.goals.map(g => {
-        const st = obStartYM(), n = obGoalMonths(g);
-        const startOpts = Array.from({length:24}, (_, i) => shiftYM(st, i));
-        if(g.start && !startOpts.includes(g.start)) startOpts.unshift(g.start);
-        const endOpts = Array.from({length:60}, (_, i) => shiftYM(g.start || st, i));
-        const opt = (v, cur) => `<option value="${v}" ${v === cur ? "selected" : ""}>${ymLabel(v)}</option>`;
-        return `
-        <div class="ob-goal" data-id="${g.id}">
-          <div class="ob-goal-top">
-            ${ob.renaming === g.id
-              ? `<input class="field" data-g="name" value="${esc(g.name)}" aria-label="שם המטרה">`
-              : `<label class="ob-goal-name"><input type="checkbox" ${g.on ? "checked" : ""} data-g="on"><span>${goalIcon(g.name)} ${esc(g.name)}</span></label>
-            <button type="button" class="ob-ic" data-g="rename" aria-label="שינוי השם ${esc(g.name)}">${svgIcon("pen-line", 17)}</button>`}
-            <button type="button" class="ob-ic" data-g="del" aria-label="מחיקת ${esc(g.name)}">×</button>
-          </div>
-          <div class="ob-goal-grid">
-            <label class="g-target"><span>סכום יעד</span><input class="field" data-g="target" inputmode="decimal" placeholder="₪" value="${esc(g.target)}"></label>
-            <label><span>מתחיל</span><select class="field" data-g="start">${startOpts.map(v => opt(v, g.start)).join("")}</select></label>
-            <label><span>מסתיים</span><select class="field" data-g="end"><option value="" ${g.end ? "" : "selected"}>בלי תאריך</option>${endOpts.map(v => opt(v, g.end)).join("")}</select></label>
-            <label class="g-monthly"><span>הפרשה בחודש</span><input class="field" data-g="monthly" inputmode="decimal" placeholder="₪" value="${esc(g.monthly)}"></label>
-          </div>
-          <p class="ob-goal-calc">${n && num(g.target) > 0 ? `${money(num(g.target))} ÷ ${n} חודשים = <b>${money(Math.ceil(num(g.target) / n))}</b> בחודש` : num(g.target) > 0 ? "בלי תאריך סיום: הזינו כמה להפריש בחודש" : ""}</p>
-        </div>`; }).join("")}
-      </div>
-      ${(() => { const have = new Set(ob.goals.map(g => g.name)); const sug = GOAL_SUGGEST.filter(([n]) => !have.has(n) && !(ob.noCar && /רכב/.test(n))); return sug.length ? `<div class="ob-sug"><span>עוד מטרות נפוצות, לחיצה מוסיפה:</span><div class="ob-chips">${sug.map(([n]) => `<button type="button" data-gsug="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div></div>` : ""; })()}
-      <div class="ob-add">
-        <input class="field" id="obNewGoal" placeholder="שם של מטרה אחרת" aria-label="מטרה חדשה">
-        <button type="button" id="obAddGoal">הוספה</button>
-      </div>
-      <div class="ob-sum" id="obSum"></div>`;
   } else {
     body = `
       <div class="ob-ill">${ill("variable")}</div>
@@ -3892,7 +3865,7 @@ function renderOnboarding(){
       ${body}
       <div class="ob-foot">
         <button class="btn btn-ghost" id="obBack">חזרה</button>
-        <button class="btn btn-primary" id="obNext">${!isLast ? ((s === 5 && !ob.goals.some(g => g.on)) || (s === 3 && ob.hasDebts === null) ? "דלג" : "המשך") : "סיום ומעבר לדף הבית"}</button>
+        <button class="btn btn-primary" id="obNext">${!isLast ? ((s === 3 && ob.hasDebts === null) ? "דלג" : "המשך") : "סיום ומעבר לדף הבית"}</button>
       </div>
     </div>`;
 
@@ -3927,7 +3900,6 @@ function renderOnboarding(){
       };
       dw.addEventListener("input", onD); dw.addEventListener("change", onD);
       dw.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { ob.debts = ob.debts.filter(x => x.id !== b.dataset.del); if(!ob.debts.length) ob.hasDebts = null; renderOnboarding(); });
-      maybeCoach("ob_debts");
       document.getElementById("obAddDebt").onclick = () => { ob.debts.push({ id:uid(), type:"loan", name:"", bal:"", pay:"", start:"", end:"" }); renderOnboarding(); const ns = app.querySelectorAll("[data-f=name]"); ns[ns.length-1].focus(); };
     }
     updateObSum();
@@ -3952,9 +3924,8 @@ function renderOnboarding(){
     };
     mw.addEventListener("input", onM); mw.addEventListener("change", onM);
     paint();
-    maybeCoach("ob_saving");
   }
-  if(s === 5){
+  if(s === 1){
     const gw = document.getElementById("obGoals");
     const onG = e => {
       const row = e.target.closest(".ob-goal"); if(!row) return;
@@ -3986,7 +3957,6 @@ function renderOnboarding(){
       renderOnboarding();
       const t = app.querySelectorAll("[data-g=target]"); t[t.length-1].focus();
     });
-    maybeCoach("ob_goals");
     const addG = () => { const f = document.getElementById("obNewGoal"), name = f.value.trim(); if(!name) return; ob.goals.push(obNewGoal(name, 0, 12)); renderOnboarding(); const t = app.querySelectorAll("[data-g=target]"); t[t.length-1].focus(); };
     document.getElementById("obAddGoal").onclick = addG;
     document.getElementById("obNewGoal").addEventListener("keydown", e => { if(e.key === "Enter") addG(); });
@@ -4024,7 +3994,6 @@ function renderOnboarding(){
         renderOnboarding();
         const fields = app.querySelectorAll("[data-act=budget]"); fields[fields.length-1].focus();
       });
-      maybeCoach(s === 2 ? "ob_fixed" : "ob_cats");
     }
     const addNew = () => {
       const f = document.getElementById("obNew"); const name = f.value.trim();
@@ -4076,6 +4045,7 @@ function renderOnboarding(){
 }
 function obFixedTotal(){ return ob.fixed.filter(c => c.on).reduce((a,c) => a + num(c.budget), 0); }
 function updateObNote(){
+  updateObSum();
   const n = document.getElementById("obNote");
   if(n){
     const sv = obSavingTotal(), left = num(ob.income) - sv;
@@ -4094,7 +4064,7 @@ function updateObSum(){
     el.innerHTML = `החזרים חודשיים: <b>${money(pay)}</b>. אחרי החיסכון, הקבועות וההחזרים נשארים <b${rest < 0 ? ' style="color:var(--rose)"' : ""}>${money(rest)}</b> להוצאות משתנות.`;
     return;
   }
-  if(st === 5){
+  if(st === 1){
     const main = obMainMonthly(), extra = obGoalsMonthly(), tot = main + extra, left = num(ob.income) - tot;
     el.innerHTML = `חיסכון בחודש: ${esc(obMain().name.trim() || "המטרה הראשית")} <b>${money(main)}</b>${extra ? ` + מטרות נוספות <b>${money(extra)}</b> = <b>${money(tot)}</b>` : ""}. ` +
       (left >= 0 ? `נשארים להוצאות <b>${money(left)}</b>.` : `זה יותר מההכנסה ב-<b style="color:var(--rose)">${money(-left)}</b>.`);
