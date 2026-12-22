@@ -2070,6 +2070,23 @@ h3 .mdot{vertical-align:middle;margin-inline-end:8px}
 .pl-sub{font-size:15px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 .pl-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--seal);border-top:1px solid var(--line)}
 .pl-more[open] summary{margin-bottom:0}
+.sv-top{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px;font-size:14px;color:var(--ink-2)}
+.sv-top b{font-size:30px;font-weight:800;color:var(--ok)}
+.sv-src{list-style:none;margin:0;padding:0}
+.sv-src li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sv-src li > span{display:flex;flex-direction:column;min-width:0}
+.sv-src small{color:var(--ink-2);font-size:13px;line-height:1.45}
+.sv-src li > b{white-space:nowrap;font-size:16px}
+.sv-fr{margin:8px 0 0;font-size:14px;color:var(--ink-2);line-height:1.5}
+.sv-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.sv-chips .chip{min-height:44px;font-weight:700;color:var(--ink);cursor:pointer}
+.sv-chips .chip[aria-pressed="true"]{background:var(--seal);color:var(--on-seal);border-color:var(--seal)}
+.sv-acc{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.sv-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0}
+.sv-cmp div{background:var(--paper);border-radius:12px;padding:8px 10px}
+.sv-cmp .sv-new{background:var(--ok-soft)}
+.sv-cmp dt{font-size:12px;color:var(--ink-2)}
+.sv-cmp dd{margin:2px 0 0;font-size:14px;font-weight:700;line-height:1.4}
 .pl-legal{margin:10px 0 0;font-size:12px;color:var(--ink-2);line-height:1.5}
 /* v115: phone-sized type and pictures (about 20-25% smaller). Text size and tap areas stay as they are. */
 .h2-num{font-size:36px}
@@ -2968,7 +2985,7 @@ function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen &&
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
 const APP_VERSION = 117;
 const WHATS_NEW = [
-  { v:117, ic:"calculator", t:"תכנון מקצועי לחודש הבא", d:"בניתוח החודש יש עכשיו בדיקה של התכנון: חלוקת ההכנסה לצרכים, רצונות וחיסכון, דיור וחובות מתוך ההכנסה, שיעור החיסכון, כסף שמתפנה בקרוב, מנויים וקטגוריות שעולות. כל המלצה מגיעה עם סכום, ולחלק יש כפתור שמעדכן את החודש הבא." },
+  { v:117, ic:"calculator", t:"תכנון מקצועי לחודש הבא", d:"בניתוח החודש יש עכשיו בדיקה של התכנון: חלוקת ההכנסה לצרכים, רצונות וחיסכון, דיור וחובות מתוך ההכנסה, שיעור החיסכון, כסף שמתפנה בקרוב, מנויים וקטגוריות שעולות. כל המלצה מגיעה עם סכום, ולחלק יש כפתור שמעדכן את החודש הבא. ויש גם כרטיס \"איך לחסוך\": מאיפה אפשר לחסוך, ומה סכום נוסף בחודש עושה לכרית הביטחון, להלוואות וליעדים." },
   { v:116, ic:"chart-pie", t:"20 קטגוריות חדשות", d:"בבחירת קטגוריה יש עכשיו 30 קטגוריות, כל אחת עם אייקון וצבע משלה: ביגוד, טיפוח, ספורט, חופשות, מתנות, ילדים, חיות מחמד, ניקיון, תחזוקת הבית, גינה, עסק, משרד, עמלות בנק, ביטוחים, מיסים, תרומות, יצירה, משחקים, מוזיקה ומשלוחים. הוצאות מתחלקות אליהן לבד לפי השם, ומה שבחרתם ידנית נשאר כמו שהוא." },
   { v:115, ic:"smartphone", t:"מסך נקי ומסודר יותר", d:"הסכומים הגדולים, התמונות והאייקונים קטנו מעט, כך שנכנס יותר למסך הטלפון ופחות צריך לגלול." },
   { v:114, ic:"sparkles", t:"מטבעות בכניסה", d:"במסך הפתיחה, אחרי הקשת הקוד, המטבעות של הלוגו זזים: המטבע למעלה מתהפך, ערימת המטבעות למטה קופצת, ומטבעות נופלים לתוך הארנק." },
@@ -3157,6 +3174,7 @@ const HELP = {
   yrdebt: ["סך החובות", "כל ההלוואות, התשלומים והמינוס יחד. כל סימון \"שולם\" בהוצאות הקבועות מוריד את היתרה."],
   smsave: ["החיסכון של החודש", "מה ששמתם בצד: יעד החיסכון וההפקדות לקופות, ועוד מה שהעברתם לחיסכון ממה שנשאר. אם בפועל העברתם סכום אחר, לוחצים \"עדכון\"."],
   smsug:  ["תכנון לחודש הבא", "בדיקה של התכנון לפי כללי אצבע מקובלים: חלוקת ההכנסה 50/30/20 (צרכים, רצונות, חיסכון), דיור עד 30% מההכנסה, החזרי חובות עד 30%, וחיסכון של לפחות 10%. היא מראה גם כסף שמתפנה בקרוב, מנויים, קטגוריות שעולות והוצאות קבועות שעלו. ירוק תקין, כתום לבדוק, אדום דחוף. הכול מחושב בטלפון, וזה מידע כללי ולא ייעוץ."],
+  smsave2: ["איך לחסוך", "מאיפה אפשר לחסוך עוד: כסף שלא שובץ, יעדים שלא מנוצלים, ו-10% פחות ב-3 הרצונות הגדולים. בוחרים סכום, ורואים מה הוא עושה: מתי כרית הביטחון תגיע ל-3 ול-6 חודשים של צרכים, מתי ההלוואה עם הריבית הגבוהה תיגמר וכמה ריבית נחסכת, ומתי מגיעים ליעדים. הכול בלי ריבית או תשואה על החיסכון. מידע כללי, לא ייעוץ."],
 };
 function qh(key, light){ return `<button type="button" class="qh${light ? " qh-l" : ""}" data-help="${key}" aria-label="הסבר: ${HELP[key][0]}">?</button>`; }
 function closeHelp(){ const t = app.querySelector(".qtip"); if(t) t.remove(); app.querySelectorAll(".qh.on").forEach(b => b.classList.remove("on")); }
@@ -6523,7 +6541,7 @@ function planData(ym){
   }));
   const order = { bad:0, warn:1, info:2, ok:3 };
   checks.sort((a,b) => order[a.lv] - order[b.lv]);
-  return { inc, needs, wants, debt, save, left, pN, pW, pS, next, nextName, checks };
+  return { inc, needs, wants, debt, save, left, by, pN, pW, pS, next, nextName, checks };
 }
 const PL_LV = { ok:"תקין", warn:"לבדוק", bad:"דחוף", info:"לידיעה" };
 function planCardHTML(ym, sugg){
@@ -6560,6 +6578,113 @@ function planCardHTML(ym, sugg){
       <p class="hint" style="margin-top:12px">שינוי שתאשרו כאן מעדכן את התכנון של ${p.nextName}.</p>
       <p class="pl-legal">מידע כללי לתכנון התקציב, לפי כללי אצבע מקובלים. זה לא ייעוץ פיננסי ולא ייעוץ השקעות.</p>
     </section>`;
+}
+/* ---------- "how to save": where the money can come from, and what an extra amount a month does ----------
+   No returns or interest on the saving itself (that would be investment advice); loan interest is from the loan's own rate. */
+function cushionNow(){ return (state.savedBefore || 0) + Object.keys(state.months).reduce((a, k) => { const v = savedValue(k); return a + (v != null ? v : 0); }, 0); }
+function monthsTo(need, per){ return need <= 0 ? 0 : per > 0 ? Math.ceil(need / per - 1e-9) : null; }
+function saveData(ym, sugg){
+  const p = planData(ym); if(!p.inc) return null;
+  const src = [];
+  const left = floor50(Math.max(0, p.left)); if(left > 0) src.push({ t:"כסף שלא שובץ", d:"מה שנשאר מההכנסה אחרי כל התכנון", a:left });
+  const un = sugg.filter(x => x.kind === "down").reduce((a, x) => a + x.move, 0);
+  if(un > 0) src.push({ t:"יעדים שלא מנוצלים", d:`${sugg.filter(x => x.kind === "down").length} קטגוריות שבהן מוציאים בממוצע פחות מהיעד`, a:un });
+  const top = Object.keys(p.by).filter(k => !PL_NEEDS.has(k)).sort((a,b) => p.by[b] - p.by[a]).slice(0, 3)
+    .map(k => ({ k, a: Math.round(p.by[k] * 0.1 / 10) * 10 })).filter(x => x.a >= 10);
+  const cut = top.reduce((a, x) => a + x.a, 0);
+  if(cut > 0) src.push({ t:"צמצום של 10% ברצונות", d: top.map(x => `${mcatInfo(x.k).t} ${money(x.a)}`).join(", "), a:cut });
+  const gap = p.left < -0.5 ? Math.ceil(-p.left) : 0;
+  if(gap > 0) src.push({ t:"קודם מכסים את הגירעון", d:"התכנון גדול מההכנסה, אז החיסכון הראשון סוגר את הפער", a:-gap });
+  const total = Math.max(0, floor50(src.reduce((a, x) => a + x.a, 0)));
+  const end12 = shiftYM(ym, 12), fr = freeUpList().filter(x => x.ym >= ym && x.ym <= end12);
+  return { p, src, total, fr };
+}
+function simChips(total){ return Array.from(new Set([200, 500, 1000, total > 0 ? total : null].filter(Boolean))).sort((a,b) => a - b); }
+function saveSimHTML(ym, X){
+  const cur = curYM(), m = monthData(ym), p = planData(ym), base = m.saving || 0, lab = k => k ? ymLabel(k) : "";
+  const at = (n) => n == null ? null : n === 0 ? "כבר עכשיו" : ymLabel(shiftYM(cur, n - 1));
+  const rows = [];
+  /* emergency cushion: months of needs */
+  const need = p.needs + p.debt, cn = cushionNow(), have = need > 0 ? Math.floor(cn / need * 10) / 10 : 0;
+  if(need > 0){
+    const t3 = need * 3, t6 = need * 6;
+    const w = (t, per) => at(monthsTo(t - cn, per));
+    const lv = have >= 6 ? "ok" : have >= 3 ? "info" : "warn";
+    rows.push({ lv, t:`כרית ביטחון: ${String(have).replace(/\.0$/, "")} חודשים`, d:`יש ${money(Math.round(cn))}. חודש של צרכים הוא ${money(Math.round(need))}. מקובל לפחות 3 חודשים (${money(Math.round(t3))}), ומומלץ 6 (${money(Math.round(t6))}).`,
+      cmp: have >= 6 ? null : [["היום", (cn < t3 ? `3 חודשים: ${w(t3, base) || "לא בקצב הנוכחי"}. ` : "") + `6 חודשים: ${w(t6, base) || "לא בקצב הנוכחי"}`],
+                                [`עם ${money(X)} נוספים`, (cn < t3 ? `3 חודשים: ${w(t3, base + X)}. ` : "") + `6 חודשים: ${w(t6, base + X)}`]] });
+  }
+  /* debts: overdraft first, then the highest interest */
+  const act = debts().filter(d => !d.done && debtBalance(d) > 0.5);
+  const od = act.filter(d => d.type === "overdraft").sort((a,b) => (b.rate || 0) - (a.rate || 0) || debtBalance(b) - debtBalance(a))[0];
+  if(od){ const B = debtBalance(od), r = (od.rate || 0) / 1200;
+    let n = 0, b = B; while(b > 0.5 && n < 600){ b = b * (1 + r) - X; n++; }
+    rows.push({ lv:"bad", t:`קודם כל: ${esc(od.name)}`, d:`מינוס של ${money(Math.round(B))}. במינוס הריבית בדרך כלל הכי גבוהה, ולכן סוגרים אותו ראשון.`, cmp:[[`עם ${money(X)} בחודש`, n < 600 ? `נסגר ב${ymLabel(shiftYM(cur, n - 1))}` : "לא נסגר בסכום הזה"]] });
+  } else {
+    const ln = act.filter(d => d.type === "loan" && (d.rate || 0) > 0 && (d.payment || 0) > 0).sort((a,b) => b.rate - a.rate || debtBalance(b) - debtBalance(a))[0];
+    if(ln){ const base0 = debtEtaBase(ln);
+      if(base0 && !base0.never && !base0.done){
+        const B = debtBalance(ln), from = debtFrom(ln), s0 = loanSim(B, ln.rate, ln.payment, from, base0.n, []), s1 = loanSim(B, ln.rate, ln.payment + X, from, base0.n, []);
+        const saved = Math.max(0, Math.round(s0.total - s1.total));
+        rows.push({ lv:"info", t:`${esc(ln.name)}: הריבית הגבוהה ביותר (${pc(ln.rate)})`, d:`יתרה ${money(Math.round(B))}, החזר ${money(ln.payment)} בחודש. מוסיפים קודם להלוואה עם הריבית הכי גבוהה.`,
+          cmp:[["היום", `נגמרת ב${ymLabel(s0.end)}`], [`עם ${money(X)} נוספים`, `נגמרת ב${ymLabel(s1.end)}${saved >= 10 ? `, חוסכים כ-${money(saved)} ריבית` : ""}`]] });
+      }
+    }
+  }
+  /* goals and pots with a target */
+  const GP = goals().length ? goalProgress() : null;
+  goals().filter(g => g.target > 0).forEach(g => {
+    const left = Math.max(0, g.target - (GP.cur[g.id] || 0)); if(left <= 0) return;
+    rows.push({ lv:"info", t:`יעד: ${esc(g.name)}`, d:`חסרים ${money(Math.round(left))} מתוך ${money(g.target)}.`,
+      cmp:[["היום", g.monthly > 0 ? `בערך ב${at(monthsTo(left, g.monthly))}` : "אין הפקדה חודשית"], [`עם ${money(X)} נוספים`, `בערך ב${at(monthsTo(left, (g.monthly || 0) + X))}`]] });
+  });
+  funds().filter(f => f.target > 0).forEach(f => {
+    const bal = fundBal(f), left = Math.max(0, f.target - bal); if(left <= 0) return;
+    const dep = fundDep(f, cur) || 0;
+    rows.push({ lv:"info", t:`קופה: ${esc(f.name)}`, d:`יש ${money(Math.round(bal))} מתוך ${money(f.target)}.`,
+      cmp:[["היום", dep > 0 ? `בערך ב${at(monthsTo(left, dep))}` : "אין הפקדה חודשית"], [`עם ${money(X)} נוספים`, `בערך ב${at(monthsTo(left, dep + X))}`]] });
+  });
+  const key = ym + ":sv", done = (state.applied || {})[key];
+  return `
+      <p class="sv-acc">${money(X)} בחודש הם ${money(X * 12)} בשנה, ו-${money(X * 60)} בחמש שנים (בלי ריבית).</p>
+      <ul class="pl-list">${rows.map(r => `
+        <li class="pl-row lv-${r.lv}">
+          <span class="pl-dot" aria-hidden="true"></span>
+          <div class="pl-tx"><b><span class="sr-only">${PL_LV[r.lv]}: </span>${r.t}</b><p>${r.d}</p>
+            ${r.cmp ? `<dl class="sv-cmp">${r.cmp.map(([a, b], i) => `<div class="${i ? "sv-new" : ""}"><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : ""}
+          </div>
+        </li>`).join("")}
+      </ul>
+      ${done ? `<p class="hint">הוספתם לחיסכון של ${monthNameOf(shiftYM(ym, 1))}.</p>` : `<button class="btn btn-primary pl-act sv-apply" data-svamt="${X}">להוסיף ${money(X)} ליעד החיסכון ב${monthNameOf(shiftYM(ym, 1))}</button>`}`;
+}
+function saveCardHTML(ym, sugg){
+  const s = saveData(ym, sugg); if(!s) return "";
+  ui.simX = ui.simX || {};
+  const chips = simChips(s.total), X = chips.includes(ui.simX[ym]) ? ui.simX[ym] : (s.total > 0 ? s.total : 500);
+  return `
+    <section class="card sm-card pl-card sv-card" data-c="sm-save2">
+      <div class="card-head sm-h">${pic("piggy", 40)}<h2>איך לחסוך${qh("smsave2")}</h2></div>
+      <div class="sv-top">${s.total > 0 ? `<span>אפשר לחסוך עוד עד</span><b>${money(s.total)}</b><span>בחודש, ${money(s.total * 12)} בשנה</span>` : `<span>${s.src.some(x => x.a < 0) ? "גם אחרי הצמצומים התכנון עדיין גדול מההכנסה. כדאי לעבור על ההוצאות הגדולות בכרטיס התכנון." : "התכנון צמוד. כדי לחסוך יותר צריך לקצץ בהוצאות או להגדיל הכנסה."}</span>`}</div>
+      ${s.src.length ? `<ul class="sv-src">${s.src.map(x => `<li><span><b>${x.t}</b><small>${x.d}</small></span><b class="${x.a < 0 ? "st-over" : "st-ok"}">${x.a < 0 ? "−" : ""}${money(Math.abs(x.a))}</b></li>`).join("")}</ul>` : ""}
+      ${s.fr.length ? `<p class="sv-fr">ובהמשך: ${s.fr.map(x => `מ${ymLabel(x.after)} מתפנים ${money(x.amt)} (${esc(x.d.name)})`).join(", ")}.</p>` : ""}
+      <h3 class="pl-sub">מה אם אחסוך עוד בכל חודש?</h3>
+      <div class="sv-chips" role="group" aria-label="סכום חיסכון נוסף בחודש">${chips.map(c => `<button type="button" class="chip" data-simx="${c}" aria-pressed="${c === X}">${money(c)}${c === s.total && s.total > 0 ? " (מחושב)" : ""}</button>`).join("")}</div>
+      <div id="svSim">${saveSimHTML(ym, X)}</div>
+      <p class="pl-legal">החישובים הם הערכה בלי ריבית או תשואה על החיסכון. זה מידע כללי לתכנון התקציב, לא ייעוץ פיננסי ולא ייעוץ השקעות.</p>
+    </section>`;
+}
+function bindSaveCard(ym){
+  const box = document.getElementById("svSim"); if(!box) return;
+  const bindApply = () => { const b = box.querySelector(".sv-apply"); if(b) b.onclick = () => {
+    const next = shiftYM(ym, 1), nm = monthData(next), amt = Number(b.dataset.svamt);
+    nm.saving = (nm.saving || 0) + amt; state.applied = state.applied || {}; state.applied[ym + ":sv"] = true;
+    save(); renderApp(); toast(`יעד החיסכון של ${monthNameOf(next)} עלה ב-${fmt(amt)} ₪`); }; };
+  app.querySelectorAll("[data-simx]").forEach(c => c.onclick = () => {
+    const X = Number(c.dataset.simx); ui.simX = ui.simX || {}; ui.simX[ym] = X;
+    app.querySelectorAll("[data-simx]").forEach(o => o.setAttribute("aria-pressed", String(o === c)));
+    box.innerHTML = saveSimHTML(ym, X); bindApply();
+  });
+  bindApply();
 }
 function applyPlan(b, ym){
   const next = shiftYM(ym, 1), nm = monthData(next), amt = Number(b.dataset.plamt);
@@ -6641,6 +6766,7 @@ function monthSummaryHTML(ym){
     </section>` : ""}
 
     ${planCardHTML(ym, d.sugg)}
+    ${saveCardHTML(ym, d.sugg)}
     <button class="btn btn-primary sm-done" id="smDone">סיום</button>`;
 }
 function applySuggestion(key, id, to, move, ym){
@@ -7340,6 +7466,7 @@ function bindSummary(){
   const se = document.getElementById("smSaveEdit"); if(se) se.onclick = () => openSaveSheet(ym);
   app.querySelectorAll("[data-sg]").forEach(b => b.onclick = () => applySuggestion(b.dataset.sg, b.dataset.sgid, Number(b.dataset.sgto), Number(b.dataset.sgmove || 0), ym));
   app.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => applyPlan(b, ym));
+  bindSaveCard(ym);
   app.querySelectorAll("[data-sgno]").forEach(b => b.onclick = () => { state.applied = state.applied || {}; state.applied[b.dataset.sgno] = true; save(); renderApp(); toast("נשאר כמו שהוא"); });
 }
 function bindApp(){
