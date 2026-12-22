@@ -317,8 +317,6 @@ select.field{appearance:none;-webkit-appearance:none}
 .pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pchips button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 14.5px var(--font);min-height:40px;transition:background .15s,border-color .15s}
 .pchips button[aria-checked=true]{background:var(--seal);border-color:var(--seal);color:var(--on-seal,#fff)}
-.kids{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:14.5px}
-.kids[hidden]{display:none}
 .stepper{display:flex;align-items:center;gap:12px}
 .stepper button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:700 18px var(--font)}
 .stepper b{min-width:16px;text-align:center;font-size:17px}
@@ -2805,7 +2803,7 @@ function renderIntro(){
         <div class="wl-points">
           <div class="wp wp1"><span class="wp-ic">${svgIcon("chart-pie", 22)}</span><p><b>כמה נשאר להוציא</b><small>מספר אחד ברור, בכל רגע של החודש</small></p></div>
           <div class="wp wp2"><span class="wp-ic">${svgIcon("zap", 22)}</span><p><b>הוצאה בכמה שניות</b><small>סכום, קטגוריה, שמירה. זהו.</small></p></div>
-          <div class="wp wp3"><span class="wp-ic">${svgIcon("target", 22)}</span><p><b>חיסכון, מטרות והלוואות</b><small>רואים אותם מתקדמים מחודש לחודש</small></p></div>
+          <div class="wp wp3"><span class="wp-ic">${svgIcon("target", 22)}</span><p><b>חיסכון, מטרות והלוואות</b><small>רואים אותם מתקדמים, ומקבלים תכנון לחודש הבא</small></p></div>
         </div>
         <button class="wl-go" id="wlGo">בואו נכיר</button>
         <button class="wl-link" id="obRestore">יש לי קובץ גיבוי</button>
@@ -3429,15 +3427,15 @@ setInterval(() => {
 /* ================= ONBOARDING ================= */
 /* ---------- profile: who the user is, so the app can fit their life ---------- */
 const PROFILE_Q = [
-  { k:"household", t:"מי גר איתך בבית?", why:"כשיש ילדים נוסיף קטגוריות של גן, חוגים וילדים, ונתאים את קרן החירום לגודל המשפחה.",
+  { k:"household", t:"מי גר איתכם בבית?", why:"כשיש ילדים נוסיף הוצאה קבועה של גן, צהרון וחוגים, וקטגוריה של ילדים.",
     opts:[["single","לבד"],["couple","זוג"],["family","משפחה עם ילדים"]] },
   { k:"incomeType", t:"איך מגיעה ההכנסה?", why:"בהכנסה שמשתנה נתכנן לפי החודש הנמוך. לעצמאים נוסיף הפרשה למס ולביטוח לאומי.",
     opts:[["salary","משכורת קבועה"],["hourly","לפי שעות או משמרות"],["self","עצמאי/ת"],["pension","קצבה או פנסיה"]] },
   { k:"housing", t:"איפה גרים?", why:"נשאיר בהוצאות הקבועות רק את מה שרלוונטי: שכירות, משכנתא, או בלי.",
     opts:[["rent","בשכירות"],["mortgage","עם משכנתא"],["none","בלי הוצאת דיור"]] },
-  { k:"car", t:"יש לך רכב?", why:"בלי רכב, לא נוסיף שורות של רכב, דלק וטיפולים.",
+  { k:"car", t:"יש לכם רכב?", why:"בלי רכב, לא נוסיף שורות של רכב, דלק וטיפולים.",
     opts:[["yes","כן"],["no","לא"]] },
-  { k:"focus", t:"מה הכי חשוב לך עכשיו?", why:"דף הבית והטיפים יתמקדו בזה. במינוס או בהלוואות, נבקש את החובות כבר בהקמה.",
+  { k:"focus", t:"מה הכי חשוב לכם עכשיו?", why:"המטרה תופיע בדף הבית. במינוס או בהלוואות, נבקש את פרטי החובות כבר עכשיו.",
     opts:[["overdraft","לצאת מהמינוס"],["loans","לסגור הלוואות"],["goal","לחסוך למטרה"],["order","לעשות סדר בכסף"]] }
 ];
 const FOCUS_TXT = { overdraft:"לצאת מהמינוס", loans:"לסגור הלוואות", goal:"לחסוך למטרה", order:"לעשות סדר בכסף" };
@@ -3447,7 +3445,6 @@ function profileQHTML(p){
       <div class="pq-h"><b>${q.t}</b><button type="button" class="pq-why" data-why="${q.k}" aria-expanded="false">למה שואלים?</button></div>
       <p class="pq-ex" id="why-${q.k}" hidden>${q.why}</p>
       <div class="pchips" role="radiogroup" aria-label="${q.t}">${q.opts.map(([v, l]) => `<button type="button" role="radio" data-pq="${q.k}" data-v="${v}" aria-checked="${p[q.k] === v}">${l}</button>`).join("")}</div>
-      ${q.k === "household" ? `<div class="kids" ${p.household === "family" ? "" : "hidden"}><span>כמה ילדים?</span><div class="stepper"><button type="button" data-kids="-1" aria-label="פחות">−</button><b id="kidsN">${p.kids || 1}</b><button type="button" data-kids="1" aria-label="יותר">+</button></div></div>` : ""}
     </section>`).join("");
 }
 function bindProfileQ(p, root){
@@ -3455,10 +3452,8 @@ function bindProfileQ(p, root){
     const k = b.dataset.pq, v = b.dataset.v;
     p[k] = p[k] === v ? null : v;
     root.querySelectorAll(`[data-pq="${k}"]`).forEach(x => x.setAttribute("aria-checked", x.dataset.v === p[k]));
-    if(k === "household"){ const kd = root.querySelector(".kids"); if(kd) kd.hidden = p.household !== "family"; if(p.household === "family" && !p.kids) p.kids = 1; }
   });
   root.querySelectorAll("[data-why]").forEach(b => b.onclick = () => { const ex = root.querySelector("#why-" + b.dataset.why); ex.hidden = !ex.hidden; b.setAttribute("aria-expanded", !ex.hidden); });
-  root.querySelectorAll("[data-kids]").forEach(b => b.onclick = () => { p.kids = Math.max(1, Math.min(9, (p.kids || 1) + Number(b.dataset.kids))); root.querySelector("#kidsN").textContent = p.kids; });
 }
 /* Tailor the onboarding lists to the answers. Safe to run again: it rebuilds from the defaults and keeps what was typed. */
 function applyProfile(){
@@ -3494,7 +3489,7 @@ function greetingWord(){ const h = new Date().getHours(); return h < 5 ? "ליל
 function greetHTML(){
   const p = state.profile;
   if(p && p.first) return `<div class="greet"><button type="button" class="gr-avb" id="grProfile" aria-label="עריכת הפרופיל שלי">${avatarHTML(58, "gr-av")}</button><div class="gr-t"><b>${greetingWord()}, ${esc(p.first)} 👋</b>${p.focus ? `<span>${pic("target", 18)} המטרה שלך <i aria-hidden="true">•</i> <em>${FOCUS_TXT[p.focus]}</em></span>` : ""}</div></div>`;
-  if(!state.profileDismissed) return `<button class="greet-card" id="profileCta"><span class="gc-ic">${svgIcon("sparkles")}</span><span class="gc-t"><b>ספרו לנו קצת עליכם</b><small>כמה שאלות קצרות, כדי שנתאים לכם את האפליקציה</small></span><i class="gc-x" id="profileX" role="button" aria-label="לא עכשיו">×</i></button>`;
+  if(!state.profileDismissed) return `<button class="greet-card" id="profileCta"><span class="gc-ic">${svgIcon("sparkles")}</span><span class="gc-t"><b>ספרו קצת על עצמכם</b><small>כמה שאלות קצרות, כדי שנתאים לכם את האפליקציה</small></span><i class="gc-x" id="profileX" role="button" aria-label="לא עכשיו">×</i></button>`;
   return "";
 }
 function openProfileSheet(){
@@ -3633,22 +3628,22 @@ function renderProfileStep(){
     body = `
       <div class="ob-ill">${ill("hello")}</div>
       <div class="ob-kicker">נעים להכיר</div>
-      <h1>איך קוראים לך?</h1>
-      <p class="lead">כדי שהאפליקציה תפנה אליך בשם, ותתאים את עצמה אליך.</p>
+      <h1>איך קוראים לכם?</h1>
+      <p class="lead">כדי שהאפליקציה תפנה אליכם בשם, ותתאים את עצמה אליכם.</p>
       <div class="pname">
         <label class="rem-f"><span>שם פרטי</span><input id="obFirst" value="${esc(p.first || "")}" autocomplete="given-name" placeholder="למשל דנה" enterkeyhint="next"></label>
         <label class="rem-f"><span>שם משפחה (לא חובה)</span><input id="obLast" value="${esc(p.last || "")}" autocomplete="family-name" enterkeyhint="done"></label>
       </div>
       <label class="ob-agree"><input type="checkbox" id="obAgree" ${ob.agreed ? "checked" : ""}><span>קראתי ואישרתי את <a href="https://nihul-taktziv.github.io/terms.html" target="_blank" rel="noopener">תנאי השימוש</a> ואת <a href="https://nihul-taktziv.github.io/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a>. האפליקציה היא כלי עזר, ואינה ייעוץ פיננסי.</span></label>
       <div class="err" id="obErr"></div>
-      <p class="pf-note">${svgIcon("shield", 15)} אין הרשמה ואין שרת. הפרטים נשמרים רק בטלפון שלך.</p>
+      <p class="pf-note">${svgIcon("shield", 15)} אין הרשמה ואין שרת. הפרטים נשמרים רק בטלפון שלכם.</p>
       <button class="pin-link ob-back-tour" id="obTour">חזרה לסיור ההיכרות</button>`;
   } else {
     body = `
       <div class="ob-ill">${ill("about")}</div>
-      <div class="ob-kicker">ספרו לנו קצת עליכם</div>
+      <div class="ob-kicker">ספרו קצת על עצמכם</div>
       <h1>${p.first ? esc(p.first) + ", כמה" : "כמה"} שאלות קצרות</h1>
-      <p class="lead">לפי התשובות נכין לכם רשימת הוצאות שמתאימה לחיים שלכם. כל שאלה אפשר לדלג.</p>
+      <p class="lead">לפי התשובות האפליקציה תכין לכם רשימת הוצאות שמתאימה לחיים שלכם. כל שאלה אפשר לדלג. התשובות נשמרות רק בטלפון.</p>
       ${profileQHTML(p)}`;
   }
   const answered = PROFILE_Q.some(q => p[q.k]);
@@ -3764,7 +3759,7 @@ function renderOnboarding(){
       <div class="amount"><input id="obIn" inputmode="decimal" placeholder="0" value="${esc(ob.income)}" aria-label="הכנסה חודשית"><span>₪</span></div>
       <div class="err" id="obErr"></div>
       <label class="switch inc-var"><span>ההכנסה שלי משתנה מחודש לחודש<small class="hint" style="display:block;margin:0">למשל שכר לפי שעות, משמרות או עבודה עצמאית</small></span><input type="checkbox" id="obVar" ${ob.incomeVar ? "checked" : ""}></label>
-      <label class="lbl" for="obDay" style="margin-top:18px">באיזה יום בחודש נכנסת המשכורת?</label>
+      <label class="lbl" for="obDay" style="margin-top:18px">באיזה יום בחודש נכנסת ${({ pension:"הקצבה", self:"ההכנסה", hourly:"המשכורת", salary:"המשכורת" })[(ob.profile || {}).incomeType] || "המשכורת"}?</label>
       <select class="field" id="obDay">${Array.from({length:28}, (_, i) => `<option value="${i+1}" ${(ob.cycleDay || 1) === i+1 ? "selected" : ""}>${i+1} בחודש</option>`).join("")}</select>
       <p class="hint">החודש באפליקציה יתחיל ביום הזה, כך שהמשכורת וההוצאות שהיא מממנת יהיו באותו חודש.</p>
       <button class="pin-link ob-back-tour" id="obTour">חזרה לסיור ההיכרות</button>`;
@@ -5398,7 +5393,7 @@ function summaryCardHTML(r, ym){
       ${verdict}
       <button class="an-btn wf-an" id="openSummary">
         ${pic("target", 52)}
-        <span class="an-t"><b>ניתוח החודש והמלצות</b><small>איפה חרגתי, כמה חסכתי, ומה כדאי לשנות בחודש הבא</small></span>
+        <span class="an-t"><b>ניתוח החודש והמלצות</b><small>סיכום החודש, תכנון לחודש הבא ואיך לחסוך</small></span>
         ${ICONS.next}
       </button>
     </section>`;
@@ -5594,7 +5589,7 @@ function bankHeroHTML(statsHTML, ym){
       </div>
       <div class="bk2-an-w"><button class="an-btn wf-an" id="openSummary">
         ${pic("target", 52)}
-        <span class="an-t"><b>ניתוח החודש והמלצות</b><small>איפה חרגתי, כמה חסכתי, ומה כדאי לשנות בחודש הבא</small></span>
+        <span class="an-t"><b>ניתוח החודש והמלצות</b><small>סיכום החודש, תכנון לחודש הבא ואיך לחסוך</small></span>
         ${ICONS.next}
       </button></div>
       ${statsHTML}
