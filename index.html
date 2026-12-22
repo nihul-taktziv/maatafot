@@ -2053,8 +2053,8 @@ h3 .mdot{vertical-align:middle;margin-inline-end:8px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .pl-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--line);margin:4px 0 10px}
 .pl-bar i{display:block;height:100%}
-.pl-n{background:#2864F5}.pl-w{background:#F4328E}.pl-s{background:#12AC48}
-.pl-leg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.pl-n{background:#2864F5}.pl-d{background:#F08A00}.pl-w{background:#F4328E}.pl-s{background:#12AC48}
+.pl-leg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
 .pl-leg span{display:flex;flex-direction:column;align-items:flex-start;font-size:13px;color:var(--ink-2);line-height:1.35}
 .pl-leg span i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-bottom:2px}
 .pl-leg b{font-size:18px;color:var(--ink);font-weight:800}
@@ -3001,7 +3001,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 118;
+const APP_VERSION = 119;
 const WHATS_NEW = [
   { v:118, ic:"chart-pie", t:"ניתוח החודש מסודר יותר", d:"הניתוח מחולק עכשיו ל-3 לשוניות: סיכום, תכנון וחיסכון. בתכנון, מה שצריך לבדוק פתוח, והשאר מקופל." },
   { v:117, ic:"calculator", t:"תכנון מקצועי לחודש הבא", d:"בניתוח החודש יש עכשיו בדיקה של התכנון: חלוקת ההכנסה לצרכים, רצונות וחיסכון, דיור וחובות מתוך ההכנסה, שיעור החיסכון, כסף שמתפנה בקרוב, מנויים וקטגוריות שעולות. כל המלצה מגיעה עם סכום, ולחלק יש כפתור שמעדכן את החודש הבא. ויש גם כרטיס \"איך לחסוך\": מאיפה אפשר לחסוך, ומה סכום נוסף בחודש עושה לכרית הביטחון, להלוואות וליעדים." },
@@ -6493,14 +6493,15 @@ function planData(ym){
   const r = calc(ym), m = r.m, next = shiftYM(ym, 1), nextName = monthNameOf(next);
   const inc = r.incomePlan - r.bizHoldPlan > 0 ? r.incomePlan - r.bizHoldPlan : r.incomeEff - r.bizHold;
   const by = {}, add = (k, a) => { if(a > 0) by[k] = (by[k] || 0) + a; };
-  let needs = 0, wants = 0, debt = 0; const subs = [];
+  let needs = 0, wants = 0, debt = 0; const subs = [], comm = [];
   ["fixed","extra"].forEach(k => m.lines[k].forEach(l => {
     const a = l.actual != null ? l.actual : (l.plan || 0); if(!(a > 0)) return;
     const g = lineGroup(l);
     if(g === "inst" || g === "loan"){ debt += a; return; }
     const c = mcatLine(l); add(c, a);
     if(PL_NEEDS.has(c)) needs += a; else wants += a;
-    if(g === "fixed" && PL_SUBS.has(c)) subs.push({ name:l.name, a });
+    if(g === "fixed" && c === "communication") comm.push({ name:l.name, a });
+    else if(g === "fixed" && PL_SUBS.has(c)) subs.push({ name:l.name, a });
   }));
   const ids = Array.from(new Set([...Object.keys(m.env), ...Object.keys(r.byCat)]));
   ids.forEach(id => { const c = catById(id); if(!c) return; const a = Math.max(m.env[id] || 0, r.byCat[id] || 0); if(!(a > 0)) return;
@@ -6513,34 +6514,42 @@ function planData(ym){
   /* 1. deficit */
   if(left < -0.5){
     const top = Object.keys(by).filter(k => !PL_NEEDS.has(k)).sort((a,b) => by[b] - by[a]).slice(0, 3);
-    ck("deficit", "bad", `התכנון גדול מההכנסה ב-${money(-left)}`, `ההוצאות והחיסכון יחד: ${money(total)}, ההכנסה: ${money(inc)}.${top.length ? ` הרצונות הגדולים: ${top.map(k => `${mcatInfo(k).t} ${money(by[k])}`).join(", ")}. משם הכי קל לקצץ.` : ""}`);
+    const soFar = ym === curYM() && !m.closed && r.avail >= 0 ? `עד עכשיו הוצאת פחות, ונשארו ${money(r.avail)}. אבל אם כל היעדים ינוצלו עד סוף החודש, יחסרו ${money(-left)}. ` : "";
+    ck("deficit", "bad", `התכנון גדול מההכנסה ב-${money(-left)}`, `${soFar}ההוצאות והחיסכון המתוכננים יחד: ${money(total)}, ההכנסה: ${money(inc)}.${top.length ? ` הרצונות הגדולים: ${top.map(k => `${mcatInfo(k).t} ${money(by[k])}`).join(", ")}. משם הכי קל לקצץ.` : ""}`);
   } else ck("deficit", "ok", "ההכנסה מכסה את כל התכנון", left >= 1 ? `אחרי ההוצאות והחיסכון נשארים ${money(left)} שלא שובצו.` : "כל ההכנסה מתוכננת.");
   /* 2. 50/30/20 */
   const pN = pct(needs + debt, inc), pW = pct(wants, inc), pS = pct(save, inc);
-  const offs = []; if(pN > 60) offs.push(`הצרכים ${pc(pN)}, מעל ${pc(60)}`); if(pW > 35) offs.push(`הרצונות ${pc(pW)}, מעל ${pc(35)}`);
-  ck("split", offs.length ? "warn" : "ok", `חלוקת ההכנסה: צרכים ${pc(pN)}, רצונות ${pc(pW)}, חיסכון ${pc(pS)}`,
-    offs.length ? `${offs.join(" ו")}. החלוקה המקובלת היא ${pc(50)} צרכים, ${pc(30)} רצונות ו-${pc(20)} חיסכון.` : "קרוב לחלוקה המקובלת: ${pc(50)} צרכים, ${pc(30)} רצונות ו-${pc(20)} חיסכון.");
+  const offs = []; if(pN > 60) offs.push(`הצרכים והחובות ${pc(pN)}, מעל ${pc(60)}`); if(pW > 35) offs.push(`הרצונות ${pc(pW)}, מעל ${pc(35)}`);
+  const pNo = pct(needs, inc), pD = pct(debt, inc);
+  ck("split", offs.length ? "warn" : "ok", `חלוקת ההכנסה: צרכים וחובות ${pc(pN)}, רצונות ${pc(pW)}, חיסכון ${pc(pS)}`,
+    offs.length ? `${offs.join(" ו")}${debt > 0 ? ` (צרכים ${pc(pNo)} וחובות ${pc(pD)})` : ""}. החלוקה המקובלת היא ${pc(50)} צרכים וחובות, ${pc(30)} רצונות ו-${pc(20)} חיסכון.` : `קרוב לחלוקה המקובלת: ${pc(50)} צרכים, ${pc(30)} רצונות ו-${pc(20)} חיסכון.`);
   /* 3. housing */
   const h = by.housing || 0;
   if(h > 0){ const p = pct(h, inc); ck("housing", p > 40 ? "bad" : p > 30 ? "warn" : "ok", `דיור: ${pc(p)} מההכנסה`, p > 30 ? `${money(h)} בחודש. מקובל עד ${pc(30)}. כשהדיור גבוה, כדאי לחפש חיסכון בחשבונות ובשאר ההוצאות הקבועות.` : `${money(h)} בחודש. בטווח המקובל, עד ${pc(30)}.`); }
   /* 4. debt payments */
   if(debt > 0){ const p = pct(debt, inc); ck("debt", p > 40 ? "bad" : p > 30 ? "warn" : "ok", `החזרי חובות: ${pc(p)} מההכנסה`, p > 30 ? `${money(debt)} בחודש. מקובל עד ${pc(30)}. עדיף לא לקחת עסקאות בתשלומים חדשות עד שחלק מהחובות ייגמרו.` : `${money(debt)} בחודש. בטווח המקובל, עד ${pc(30)}.`); }
+  const end3 = shiftYM(ym, 3), fr = freeUpList().filter(x => x.ym >= ym && x.ym <= end3), frSum = Math.round(fr.reduce((a,x) => a + x.amt, 0) * 100) / 100;
+  const gap = left < -0.5 ? -left : 0, frSave = Math.max(0, frSum - gap), frWhen = fr.length ? monthNameOf(fr.reduce((a,x) => x.after > a ? x.after : a, fr[0].after)) : "";
   /* 5. saving rate */
   { const p = pct(save, inc), need = Math.max(0, inc * 0.1 - save), room = floor50(Math.max(0, left)), key = ym + ":pl:save";
     if(p < 10){
       const amt = Math.min(Math.max(50, Math.ceil(need / 50) * 50), room);
-      ck("save", save > 0 ? "warn" : "bad", `חיסכון: ${pc(p)} מההכנסה`, `מקובל לחסוך לפחות ${pc(10)}, כלומר ${money(Math.round(inc * 0.1))} בחודש.${amt > 0 ? ` מהכסף שלא שובץ אפשר להוסיף ${money(amt)}.` : " כדי להגיע לזה צריך לקצץ בהוצאות."}`,
+      ck("save", save > 0 ? "warn" : "bad", `חיסכון: ${pc(p)} מההכנסה`, `מקובל לחסוך לפחות ${pc(10)}, כלומר ${money(Math.round(inc * 0.1))} בחודש.${amt > 0 ? ` מהכסף שלא שובץ אפשר להוסיף ${money(amt)}.` : frSave >= 50 ? ` עד ${frWhen} מתפנים ${money(frSum)} בחודש${gap ? `, ואחרי סגירת הגירעון נשארים ${money(Math.round(frSave))}` : ""}. אם תעביר ${frSave >= need ? `${money(Math.ceil(need / 50) * 50)} מהם לחיסכון, תגיע ל-${pc(10)}` : `אותם לחיסכון, תגיע ל-${pc(pct(save + frSave, inc))}`}.` : " כדי להגיע לזה צריך לקצץ בהוצאות."}`,
         amt > 0 && !applied[key] ? { kind:"save", key, amt, label:`להוסיף ${money(amt)} לחיסכון ב${nextName}` } : null);
-    } else ck("save", "ok", `חיסכון: ${pc(p)} מההכנסה`, p >= 20 ? "מעל היעד המקובל של ${pc(20)}." : `מעל המינימום של ${pc(10)}. המטרה המקובלת היא ${pc(20)}, ${money(Math.round(inc * 0.2))} בחודש.`,
+    } else ck("save", "ok", `חיסכון: ${pc(p)} מההכנסה`, p >= 20 ? `מעל היעד המקובל של ${pc(20)}.` : `מעל המינימום של ${pc(10)}. המטרה המקובלת היא ${pc(20)}, ${money(Math.round(inc * 0.2))} בחודש.`,
         room >= 100 && p < 20 && !applied[key] ? { kind:"save", key, amt:Math.min(room, Math.ceil(Math.max(0, inc * 0.2 - save) / 50) * 50), label:`להוסיף ${money(Math.min(room, Math.ceil(Math.max(0, inc * 0.2 - save) / 50) * 50))} לחיסכון ב${nextName}` } : null);
   }
   /* 6. money that frees up soon */
-  const end3 = shiftYM(ym, 3), fr = freeUpList().filter(x => x.ym >= ym && x.ym <= end3);
-  if(fr.length){ const sum = Math.round(fr.reduce((a,x) => a + x.amt, 0) * 100) / 100;
-    ck("free", "info", `בקרוב מתפנים ${money(sum)} בחודש`, `${fr.map(x => `${esc(x.d.name)} מסתיים ב${monthNameOf(x.ym)} (${money(x.amt)})`).join(", ")}. כדאי להעביר את הסכום לחיסכון כשהוא מתפנה, לפני שמתרגלים להוציא אותו.`); }
+  if(fr.length){ const sum = frSum;
+    const tip = !gap ? "כדאי להעביר את הסכום לחיסכון כשהוא מתפנה, לפני שמתרגלים להוציא אותו."
+      : sum <= gap ? `הכסף הזה יכסה ${sum < gap - 0.5 ? "חלק מ" : "את "}הגירעון (${money(gap)}).`
+      : `קודם הכסף הזה יסגור את הגירעון (${money(gap)}). את השאר, ${money(Math.round(frSave))}, כדאי להעביר לחיסכון לפני שמתרגלים להוציא אותו.`;
+    ck("free", "info", `בקרוב מתפנים ${money(sum)} בחודש`, `${fr.map(x => `${esc(x.d.name)} מסתיים ב${monthNameOf(x.ym)} (${money(x.amt)})`).join(", ")}. ${tip}`); }
   /* 7. subscriptions */
   if(subs.length >= 2){ const s = subs.reduce((a,x) => a + x.a, 0);
     ck("subs", "info", `${subs.length} מנויים: ${money(s)} בחודש, ${money(s * 12)} בשנה`, `${subs.map(x => esc(x.name)).join(", ")}. שווה לעבור עליהם ולבטל את מה שלא משתמשים בו.`); }
+  if(comm.length){ const s = comm.reduce((a,x) => a + x.a, 0);
+    ck("comm", "info", `תקשורת: ${money(s)} בחודש, ${money(s * 12)} בשנה`, `${comm.map(x => esc(x.name)).join(", ")}. שווה לבדוק פעם בשנה מחיר מול חברות אחרות. לפעמים אפשר לקבל מחיר נמוך יותר.`); }
   /* 8. categories that keep going up */
   const ks = Object.keys(state.months).filter(k => k <= ym && isTracked(k)).sort().slice(-3);
   if(ks.length === 3){
@@ -6560,7 +6569,7 @@ function planData(ym){
   }));
   const order = { bad:0, warn:1, info:2, ok:3 };
   checks.sort((a,b) => order[a.lv] - order[b.lv]);
-  return { inc, needs, wants, debt, save, left, by, pN, pW, pS, next, nextName, checks };
+  return { inc, needs, wants, debt, save, left, by, pN, pNo, pD, pW, pS, next, nextName, checks };
 }
 const PL_LV = { ok:"תקין", warn:"לבדוק", bad:"דחוף", info:"לידיעה" };
 function planCardHTML(ym, sugg){
@@ -6577,11 +6586,12 @@ function planCardHTML(ym, sugg){
     <section class="card sm-card pl-card" data-c="sm-sug">
       <div class="card-head sm-h">${pic("insight", 40)}<h2>תכנון ל${p.nextName}${qh("smsug")}</h2><span>${!p.inc ? "" : n ? (n === 1 ? "דבר אחד לבדוק" : n + " דברים לבדוק") : "התכנון מאוזן"}</span></div>
       ${!p.inc ? `<p class="hint" style="margin:0">כדי לבדוק את התכנון צריך הכנסה לחודש. מוסיפים אותה בדף הבית.</p>` : `
-      <div class="pl-bar" role="img" aria-label="צרכים ${p.pN}%, רצונות ${p.pW}%, חיסכון ${p.pS}%">
-        <i class="pl-n" style="width:${w(p.needs + p.debt)}%"></i><i class="pl-w" style="width:${w(p.wants)}%"></i><i class="pl-s" style="width:${w(p.save)}%"></i>
+      <div class="pl-bar" role="img" aria-label="צרכים ${p.pNo}%, חובות ${p.pD}%, רצונות ${p.pW}%, חיסכון ${p.pS}%">
+        <i class="pl-n" style="width:${w(p.needs)}%"></i><i class="pl-d" style="width:${w(p.debt)}%"></i><i class="pl-w" style="width:${w(p.wants)}%"></i><i class="pl-s" style="width:${w(p.save)}%"></i>
       </div>
       <div class="pl-leg">
-        <span><i class="pl-n"></i>צרכים <b>${pc(p.pN)}</b><small>מקובל ${pc(50)}</small></span>
+        <span><i class="pl-n"></i>צרכים <b>${pc(p.pNo)}</b><small>עם חובות ${pc(50)}</small></span>
+        <span><i class="pl-d"></i>חובות <b>${pc(p.pD)}</b><small>עד ${pc(30)}</small></span>
         <span><i class="pl-w"></i>רצונות <b>${pc(p.pW)}</b><small>מקובל ${pc(30)}</small></span>
         <span><i class="pl-s"></i>חיסכון <b>${pc(p.pS)}</b><small>מקובל ${pc(20)}</small></span>
       </div>
