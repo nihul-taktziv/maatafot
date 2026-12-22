@@ -2086,6 +2086,24 @@ h3 .mdot{vertical-align:middle;margin-inline-end:8px}
 .sv-cmp .sv-new{background:var(--ok-soft)}
 .sv-cmp dt{font-size:12px;color:var(--ink-2)}
 .sv-cmp dd{margin:2px 0 0;font-size:14px;font-weight:700;line-height:1.4}
+.sm-tabs{margin:4px 0 12px}
+.sm-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-weight:600;cursor:pointer}
+.sm-badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#C8102E;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.pl-det > summary{list-style:none;display:flex;align-items:flex-start;gap:10px;cursor:pointer;min-height:28px}
+.pl-det > summary::-webkit-details-marker{display:none}
+.pl-det > summary b{flex:1;line-height:1.45}
+.pl-det > summary::after{content:"";width:8px;height:8px;margin-top:6px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(45deg);transition:transform .2s;flex:none}
+.pl-det[open] > summary::after{transform:rotate(-135deg);margin-top:9px}
+.pl-det > .pl-tx{padding-inline-start:22px}
+.pl-row:has(.pl-det){display:block}
+.sv-tbl{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+.sv-tbl th,.sv-tbl td{padding:9px 4px;border-top:1px solid var(--line);text-align:start;vertical-align:top}
+.sv-tbl thead th{font-size:12px;color:var(--ink-2);font-weight:600;border-top:0}
+.sv-tbl tbody th{font-weight:400}
+.sv-tbl tbody th b{display:block;font-size:14px}
+.sv-tbl tbody th small{color:var(--ink-2);font-size:12px}
+.sv-tbl td{font-weight:700;white-space:nowrap}
+.sv-tbl td.sv-new{color:var(--ok)}
 .pl-legal{margin:10px 0 0;font-size:12px;color:var(--ink-2);line-height:1.5}
 /* v115: phone-sized type and pictures (about 20-25% smaller). Text size and tap areas stay as they are. */
 .h2-num{font-size:36px}
@@ -2960,7 +2978,7 @@ const COACH = {
     { sel:".sm-hero", t:"השורה התחתונה", what:"עמדתם בתקציב או חרגתם, ובכמה.", why:"התשובה הכי חשובה של החודש.", act:"הוצאות בפועל מול התכנון, ומה נשאר." },
     { sel:"[data-c=\"sm-save\"]", t:"החיסכון של החודש", what:"כמה נחסך, ואיך התחלק בין המטרות.", why:"מחושב לבד מההכנסות וההוצאות.", act:"העברתם סכום אחר? \"עדכון\"." },
     { sel:"[data-c=\"sm-cats\"]", t:"הקטגוריות", what:"איפה חרגתם ואיפה נשאר.", why:"מראה בדיוק איפה הכסף ברח.", act:"החריגות מופיעות ראשונות." },
-    { sel:"[data-c=\"sm-sug\"]", t:"תכנון לחודש הבא", what:"בדיקה מקצועית של התכנון והצעות לשינוי.", why:"תקציב שמשתפר מחודש לחודש.", act:"לחיצה על הצעה מעדכנת את החודש הבא." }
+    { sel:".sm-tabs", t:"סיכום, תכנון וחיסכון", what:"הניתוח מחולק ל-3 לשוניות: מה היה בחודש, מה לשנות בחודש הבא, ואיך לחסוך יותר.", why:"המספר האדום על \"תכנון\" אומר כמה דברים כדאי לבדוק." },
   ],
   settings: [
     { sel:"[data-set=\"backup\"]", t:"גיבוי", what:"שמירת כל הנתונים בקובץ, ושחזור ממנו.", why:"הנתונים נשמרים רק בטלפון. בלי גיבוי, החלפת טלפון מוחקת הכול.", act:"פעם בחודש: שמירה ב-iCloud Drive או ב\"קבצים\"." },
@@ -2982,8 +3000,9 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 117;
+const APP_VERSION = 118;
 const WHATS_NEW = [
+  { v:118, ic:"chart-pie", t:"ניתוח החודש מסודר יותר", d:"הניתוח מחולק עכשיו ל-3 לשוניות: סיכום, תכנון וחיסכון. בתכנון, מה שצריך לבדוק פתוח, והשאר מקופל." },
   { v:117, ic:"calculator", t:"תכנון מקצועי לחודש הבא", d:"בניתוח החודש יש עכשיו בדיקה של התכנון: חלוקת ההכנסה לצרכים, רצונות וחיסכון, דיור וחובות מתוך ההכנסה, שיעור החיסכון, כסף שמתפנה בקרוב, מנויים וקטגוריות שעולות. כל המלצה מגיעה עם סכום, ולחלק יש כפתור שמעדכן את החודש הבא. ויש גם כרטיס \"איך לחסוך\": מאיפה אפשר לחסוך, ומה סכום נוסף בחודש עושה לכרית הביטחון, להלוואות וליעדים." },
   { v:116, ic:"chart-pie", t:"20 קטגוריות חדשות", d:"בבחירת קטגוריה יש עכשיו 30 קטגוריות, כל אחת עם אייקון וצבע משלה: ביגוד, טיפוח, ספורט, חופשות, מתנות, ילדים, חיות מחמד, ניקיון, תחזוקת הבית, גינה, עסק, משרד, עמלות בנק, ביטוחים, מיסים, תרומות, יצירה, משחקים, מוזיקה ומשלוחים. הוצאות מתחלקות אליהן לבד לפי השם, ומה שבחרתם ידנית נשאר כמו שהוא." },
   { v:115, ic:"smartphone", t:"מסך נקי ומסודר יותר", d:"הסכומים הגדולים, התמונות והאייקונים קטנו מעט, כך שנכנס יותר למסך הטלפון ופחות צריך לגלול." },
@@ -6565,14 +6584,15 @@ function planCardHTML(ym, sugg){
         <span><i class="pl-w"></i>רצונות <b>${pc(p.pW)}</b><small>מקובל ${pc(30)}</small></span>
         <span><i class="pl-s"></i>חיסכון <b>${pc(p.pS)}</b><small>מקובל ${pc(20)}</small></span>
       </div>
-      <ul class="pl-list">${p.checks.map(c => `
-        <li class="pl-row lv-${c.lv}">
-          <span class="pl-dot" aria-hidden="true"></span>
-          <div class="pl-tx"><b><span class="sr-only">${PL_LV[c.lv]}: </span>${c.t}</b><p>${c.d}</p>
+      ${(() => { const row = c => `
+        <li class="pl-row lv-${c.lv}"><details class="pl-det"${c.lv === "bad" || c.lv === "warn" ? " open" : ""}>
+          <summary><span class="pl-dot" aria-hidden="true"></span><b><span class="sr-only">${PL_LV[c.lv]}: </span>${c.t}</b></summary>
+          <div class="pl-tx"><p>${c.d}</p>
             ${c.act ? `<button class="btn btn-primary pl-act" data-pl="${c.act.kind}" data-plkey="${esc(c.act.key)}" data-plamt="${c.act.amt}"${c.act.kind === "fix" ? ` data-plsec="${c.act.sec}" data-plname="${esc(c.act.name)}"` : ""}>${c.act.label}</button>` : ""}
           </div>
-        </li>`).join("")}
-      </ul>`}
+        </details></li>`;
+        const hot = p.checks.filter(c => c.lv === "bad" || c.lv === "warn"), rest = p.checks.filter(c => !(c.lv === "bad" || c.lv === "warn"));
+        return `<ul class="pl-list">${hot.map(row).join("")}</ul>${rest.length ? (hot.length ? `<details class="pl-more"><summary>עוד ${rest.length === 1 ? "בדיקה אחת" : rest.length + " בדיקות"} תקינות או לידיעה</summary><ul class="pl-list">${rest.map(row).join("")}</ul></details>` : `<ul class="pl-list">${rest.map(row).join("")}</ul>`) : ""}`; })()}`}
       ${sugg.length ? `<h3 class="pl-sub">יעדי קטגוריות</h3>${sgHTML}` : ""}
       <p class="hint" style="margin-top:12px">שינוי שתאשרו כאן מעדכן את התכנון של ${p.nextName}.</p>
       <p class="pl-legal">מידע כללי לתכנון התקציב, לפי כללי אצבע מקובלים. זה לא ייעוץ פיננסי ולא ייעוץ השקעות.</p>
@@ -6631,17 +6651,15 @@ function saveSimHTML(ym, X){
     }
   }
   /* goals and pots with a target */
-  const GP = goals().length ? goalProgress() : null;
+  const GP = goals().length ? goalProgress() : null, tbl = [];
   goals().filter(g => g.target > 0).forEach(g => {
     const left = Math.max(0, g.target - (GP.cur[g.id] || 0)); if(left <= 0) return;
-    rows.push({ lv:"info", t:`יעד: ${esc(g.name)}`, d:`חסרים ${money(Math.round(left))} מתוך ${money(g.target)}.`,
-      cmp:[["היום", g.monthly > 0 ? `בערך ב${at(monthsTo(left, g.monthly))}` : "אין הפקדה חודשית"], [`עם ${money(X)} נוספים`, `בערך ב${at(monthsTo(left, (g.monthly || 0) + X))}`]] });
+    tbl.push({ n:`יעד: ${esc(g.name)}`, s:`חסרים ${money(Math.round(left))}`, a: g.monthly > 0 ? at(monthsTo(left, g.monthly)) : "אין הפקדה", b: at(monthsTo(left, (g.monthly || 0) + X)) });
   });
   funds().filter(f => f.target > 0).forEach(f => {
     const bal = fundBal(f), left = Math.max(0, f.target - bal); if(left <= 0) return;
     const dep = fundDep(f, cur) || 0;
-    rows.push({ lv:"info", t:`קופה: ${esc(f.name)}`, d:`יש ${money(Math.round(bal))} מתוך ${money(f.target)}.`,
-      cmp:[["היום", dep > 0 ? `בערך ב${at(monthsTo(left, dep))}` : "אין הפקדה חודשית"], [`עם ${money(X)} נוספים`, `בערך ב${at(monthsTo(left, dep + X))}`]] });
+    tbl.push({ n:esc(f.name), s:`${money(Math.round(bal))} מתוך ${money(f.target)}`, a: dep > 0 ? at(monthsTo(left, dep)) : "אין הפקדה", b: at(monthsTo(left, dep + X)) });
   });
   const key = ym + ":sv", done = (state.applied || {})[key];
   return `
@@ -6654,6 +6672,9 @@ function saveSimHTML(ym, X){
           </div>
         </li>`).join("")}
       </ul>
+      ${tbl.length ? `<h3 class="pl-sub">מתי מגיעים ליעדים ולקופות</h3>
+      <table class="sv-tbl"><thead><tr><th scope="col">יעד או קופה</th><th scope="col">היום</th><th scope="col">עם ${money(X)}</th></tr></thead>
+        <tbody>${tbl.map(r => `<tr><th scope="row"><b>${r.n}</b><small>${r.s}</small></th><td>${r.a}</td><td class="sv-new">${r.b}</td></tr>`).join("")}</tbody></table>` : ""}
       ${done ? `<p class="hint">הוספתם לחיסכון של ${monthNameOf(shiftYM(ym, 1))}.</p>` : `<button class="btn btn-primary pl-act sv-apply" data-svamt="${X}">להוסיף ${money(X)} ליעד החיסכון ב${monthNameOf(shiftYM(ym, 1))}</button>`}`;
 }
 function saveCardHTML(ym, sugg){
@@ -6696,6 +6717,7 @@ function applyPlan(b, ym){
   state.applied = state.applied || {}; state.applied[b.dataset.plkey] = true;
   save(); renderApp(); toast(`עודכן ל${monthNameOf(next)}`);
 }
+function smTab(){ if(!ui.smTab){ try{ ui.smTab = localStorage.getItem("maatafot-smtab-v1"); }catch(e){} } if(!["sum","plan","save"].includes(ui.smTab)) ui.smTab = "sum"; return ui.smTab; }
 function monthSummaryHTML(ym){
   const d = summaryData(ym), m = d.m, cur = ym === curYM(), mName = monthNameOf(ym);
   const ok = d.diff <= 0;
@@ -6729,6 +6751,10 @@ function monthSummaryHTML(ym){
       <div class="sm-left ${d.r.avail < 0 ? "neg" : ""}"><span>${lineIcon("wallet", 28)}נשאר</span><b>${smoney(d.r.avail)}</b></div>
     </section>
 
+    ${(() => { const nb = planData(ym).checks.filter(x => x.lv === "bad" || x.lv === "warn").length, t = smTab();
+      return `<div class="seg seg-top sm-tabs" role="tablist" aria-label="ניתוח החודש">${[["sum","סיכום",0],["plan","תכנון",nb],["save","חיסכון",0]].map(([k,l,c]) => `<button role="tab" id="smt-${k}" aria-controls="smp-${k}" data-smt="${k}" aria-selected="${t === k}" tabindex="${t === k ? 0 : -1}">${l}${c ? `<span class="sm-badge" aria-label="${c} לבדיקה">${c}</span>` : ""}</button>`).join("")}</div>`; })()}
+
+    <div class="sm-pane" role="tabpanel" id="smp-sum" aria-labelledby="smt-sum"${smTab() === "sum" ? "" : " hidden"}>
     <section class="card sm-card" data-c="sm-save">
       <div class="card-head sm-h">${pic("piggy", 40)}<h2>חיסכון${qh("smsave")}</h2><span>יעד ${money(m.saving)}</span></div>
       ${(() => {
@@ -6753,7 +6779,7 @@ function monthSummaryHTML(ym){
 
     <section class="card sm-card" data-c="sm-cats">
       <div class="card-head sm-h">${pic("wallet", 40)}<h2>קטגוריות${qh("smcats")}</h2><span>${over.length ? (over.length === 1 ? "אחת בחריגה" : over.length + " בחריגה") : "אין חריגות"}</span></div>
-      ${d.cats.filter(x => x.budget > 0).length ? `${over.map(ovAlert).join("")}${under.length ? `<div class="list flat">${under.map(catRow).join("")}</div>` : ""}` : `<p class="hint">לא הוגדרו יעדים לקטגוריות.</p>`}
+      ${d.cats.filter(x => x.budget > 0).length ? `${over.map(ovAlert).join("")}${under.length ? (over.length ? `<details class="pl-more sm-more"><summary>עוד ${under.length === 1 ? "קטגוריה אחת" : under.length + " קטגוריות"} בתקציב</summary><div class="list flat">${under.map(catRow).join("")}</div></details>` : `<div class="list flat">${under.map(catRow).join("")}</div>`) : ""}` : `<p class="hint">לא הוגדרו יעדים לקטגוריות.</p>`}
       ${d.prevCmp ? `<p class="sm-cmp">${d.prevCmp.diff === 0 ? `בהוצאות המשתנות הוצאת בדיוק כמו ב${d.prevCmp.name}.` : d.prevCmp.diff < 0 ? `בהוצאות המשתנות הוצאת <b class="st-ok">${money(-d.prevCmp.diff)} פחות</b> מאשר ב${d.prevCmp.name}.` : `בהוצאות המשתנות הוצאת <b class="st-over">${money(d.prevCmp.diff)} יותר</b> מאשר ב${d.prevCmp.name}.`}</p>` : ""}
     </section>
 
@@ -6764,8 +6790,9 @@ function monthSummaryHTML(ym){
       ${!cur && d.unpaid.length ? `<p class="hint">${d.unpaid.length === 1 ? "תשלום אחד לא סומן כשולם" : d.unpaid.length + " תשלומים לא סומנו כשולמו"}: ${d.unpaid.map(l => esc(l.name)).join(", ")}. אם ירדו, כדאי לסמן אותם בדף ההוצאות.</p>` : ""}
     </section>` : ""}
 
-    ${planCardHTML(ym, d.sugg)}
-    ${saveCardHTML(ym, d.sugg)}
+    </div>
+    <div class="sm-pane" role="tabpanel" id="smp-plan" aria-labelledby="smt-plan"${smTab() === "plan" ? "" : " hidden"}>${planCardHTML(ym, d.sugg)}</div>
+    <div class="sm-pane" role="tabpanel" id="smp-save" aria-labelledby="smt-save"${smTab() === "save" ? "" : " hidden"}>${saveCardHTML(ym, d.sugg) || `<section class="card sm-card"><p class="hint" style="margin:0">כדי לחשב חיסכון צריך הכנסה לחודש. מוסיפים אותה בדף הבית.</p></section>`}</div>
     <button class="btn btn-primary sm-done" id="smDone">סיום</button>`;
 }
 function applySuggestion(key, id, to, move, ym){
@@ -7466,6 +7493,11 @@ function bindSummary(){
   app.querySelectorAll("[data-sg]").forEach(b => b.onclick = () => applySuggestion(b.dataset.sg, b.dataset.sgid, Number(b.dataset.sgto), Number(b.dataset.sgmove || 0), ym));
   app.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => applyPlan(b, ym));
   bindSaveCard(ym);
+  const smTabs = [...app.querySelectorAll("[data-smt]")];
+  const smGo = (b, focus) => { ui.smTab = b.dataset.smt; try{ localStorage.setItem("maatafot-smtab-v1", ui.smTab); }catch(e){}
+    smTabs.forEach(o => { const on = o === b; o.setAttribute("aria-selected", String(on)); o.tabIndex = on ? 0 : -1; document.getElementById("smp-" + o.dataset.smt).hidden = !on; });
+    if(focus) b.focus(); const m = document.getElementById("main"); const tb = b.closest(".sm-tabs"); if(m && tb && tb.getBoundingClientRect().top < 0) tb.scrollIntoView({ block:"start" }); };
+  smTabs.forEach((b, i) => { b.onclick = () => smGo(b); b.onkeydown = e => { const d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; if(d){ e.preventDefault(); smGo(smTabs[(i + d + smTabs.length) % smTabs.length], true); } }; });
   app.querySelectorAll("[data-sgno]").forEach(b => b.onclick = () => { state.applied = state.applied || {}; state.applied[b.dataset.sgno] = true; save(); renderApp(); toast("נשאר כמו שהוא"); });
 }
 function bindApp(){
