@@ -2968,7 +2968,7 @@ function coachKey(){
 function coachSeen(k){ const src = state || ob || {}; return !!(src.coachSeen && src.coachSeen[k]); }
 /* "What's new": shown once after an update. When shipping a user-facing change, bump APP_VERSION
    (same number as the sw.js cache) and add a line at the top of WHATS_NEW. */
-const APP_VERSION = 124;
+const APP_VERSION = 125;
 const WHATS_NEW = [
   { v:118, ic:"chart-pie", t:"ניתוח החודש מסודר יותר", d:"הניתוח מחולק עכשיו ל-3 לשוניות: סיכום, תכנון וחיסכון. בתכנון, מה שצריך לבדוק פתוח, והשאר מקופל." },
   { v:117, ic:"calculator", t:"תכנון מקצועי לחודש הבא", d:"בניתוח החודש יש עכשיו בדיקה של התכנון: חלוקת ההכנסה לצרכים, רצונות וחיסכון, דיור וחובות מתוך ההכנסה, שיעור החיסכון, כסף שמתפנה בקרוב, מנויים וקטגוריות שעולות. כל המלצה מגיעה עם סכום, ולחלק יש כפתור שמעדכן את החודש הבא. ויש גם כרטיס \"איך לחסוך\": מאיפה אפשר לחסוך, ומה סכום נוסף בחודש עושה לכרית הביטחון, להלוואות וליעדים." },
@@ -4216,7 +4216,7 @@ function debtGroupsHTML(active, row){
     const bal = xs.reduce((a, d) => a + debtBalance(d), 0), pay = t === "overdraft" ? 0 : xs.reduce((a, d) => a + (d.payment || 0), 0);
     return `
     <div class="db-group"><h3>${title} <span class="db-n">${xs.length}</span></h3><span>${money(Math.round(bal * 100) / 100)}${pay ? ` · ${money(Math.round(pay * 100) / 100)} בחודש` : ""}</span></div>
-    <div class="list">${xs.map(row).join("")}</div>`;
+    <div class="list" style="${mfeVars()}">${xs.map(row).join("")}</div>`;
   }).join("");
 }
 function debtEta(d){
@@ -4513,7 +4513,7 @@ function debtsHTML(){
     else sub = `${money(d.payment)} בחודש${pendingPrepays(d).length ? `<span class="sep"></span>פירעון מוקדם ב${monthNameOf(pendingPrepays(d)[0].ym)}` : ""}<span class="sep"></span>${eta && eta.never ? `<span class="st-over">ההחזר לא מכסה את הריבית</span>` : eta && eta.ym ? `צפוי להסתיים ב${ymLabel(eta.ym)}` : ""}`;
     return `
       <button class="crow" data-debt="${d.id}">
-        <span class="cico cdot">${mdot(mcatDebt(d))}</span>
+        ${catTile(mcatDebt(d))}
         <span class="cmain"><b>${esc(d.name)}</b><small>${sub}</small></span>
         <span class="camt"><b>${money(B)}</b><small>${meta.t}</small></span>
         ${d.type !== "overdraft" ? `<span class="cbar"><i style="width:${ratio * 100}%;background:var(--ok)"></i></span>` : ""}
@@ -4537,7 +4537,7 @@ function debtsHTML(){
     <div class="sec-head"><h2>החובות שלי${qh("debts")}</h2><button class="link-btn" id="addDebt" data-newdt="${tab}">${PLUS_SM}${T[5]}</button></div>
     ${active.length ? debtGroupsHTML(active, row) : `<div class="list"><div class="empty">${T[4]}</div></div>`}
     ${tab === "loan" && prepayLoans().length ? `<button class="go-list pp-go" id="ppOpen"><span><b>${svgIcon("calculator", 18)}מחשבון פירעון מוקדם</b><small>כמה תחסכו אם תפרעו חלק מהלוואה</small></span>${ICONS.next}</button>` : ""}
-    ${doneDs.length ? `<div class="sec-head"><h2>שולמו</h2></div><div class="list">${doneDs.map(row).join("")}</div>` : ""}
+    ${doneDs.length ? `<div class="sec-head"><h2>שולמו</h2></div><div class="list" style="${mfeVars()}">${doneDs.map(row).join("")}</div>` : ""}
     ${tab === "overdraft" ? `<p class="sec-sub" style="margin-top:12px">את יתרת המינוס בבנק מעדכנים פעם בחודש, בלחיצה עליו או בניתוח החודש.</p>` : ""}`;
 }
 function openDebtSheet(id, newType){
